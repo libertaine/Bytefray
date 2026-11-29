@@ -63,11 +63,10 @@ def test_published_6_0_alpha1_record_page_still_matches_its_own_record() -> None
     assert generated_block(markdown) == render_markdown(load_record(PUBLISHED_6_0_A1_RECORD))
 
 
-def test_record_is_a_candidate_retires_classic_and_names_the_bundled_spectator_build(record: dict) -> None:
-    """The 6.0.0-alpha.2 release-candidate milestone bumped the runtime version and
-    pinned Spectator 0.1.0-alpha.2 (docs/COMPONENT_VERSIONING.md §6)."""
+def test_release_record_retires_classic_and_names_the_bundled_spectator_build(record: dict) -> None:
+    """The release record describes the current runtime and pinned companion."""
 
-    assert record["status"] == "candidate"
+    assert record["status"] == "released"
     assert record["application"]["version"] == "6.0.0-alpha.2"
     assert record["application"]["python_package_version"] == "6.0.0a2"
     assert record["rulesets"]["default"] == "bytefray-rules-6-alpha1"
@@ -127,7 +126,7 @@ def _tampered(record: dict, change) -> list[str]:
         lambda r: r["spectator"]["presentation_protocol"].__setitem__("bytefray_writes", 3),
         lambda r: r["spectator"]["supported_matches"].__setitem__("entrants", ["A", "B", "C"]),
         lambda r: r["application"].__setitem__("python_package_version", "6.0.0-alpha.1"),
-        # A candidate must describe the version this tree builds.
+        # A release record must describe the version this tree builds.
         lambda r: r["application"].update(version="5.1.0-alpha.1", python_package_version="5.1.0a1", git_tag="v5.1.0-alpha.1"),
         lambda r: r.__setitem__("status", "published"),
         # The named Spectator build is the one tools/spectator_companion.json pins.

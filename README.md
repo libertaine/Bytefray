@@ -13,7 +13,7 @@ You write the agents: they maneuver, inspect, and rewrite memory while defending
 
 ## Bytefray 6 Alpha
 
-**Bytefray 6.0.0-alpha.1** is an Alpha preview for Windows. Its one Ruleset is
+**Bytefray 6.0.0-alpha.2** is an experimental preview for Windows x64. Its one Ruleset is
 **Active Sensing (Alpha)** (`bytefray-rules-6-alpha1`): an agent finds its
 opponent only by spending actions on `SENSE`, and the answer arrives later and
 anonymously. It is experimental; matches are short, and defence has not yet
@@ -21,10 +21,11 @@ been shown to change outcomes.
 
 | Release | What it is |
 | --- | --- |
-| **Bytefray 6.0.0-alpha.1** | This preview (Python package `6.0.0a1`, tag `v6.0.0-alpha.1`). Active Sensing only. Installs for your Windows account beside earlier releases and migrates nothing from them. See the [release notes](docs/releases/BYTEFRAY_6_0_0_ALPHA_1_RELEASE_NOTES.md). |
-| **Bytefray 5.1.0-alpha.1** | The previous preview and the last release that runs the **Classic** Ruleset (`bytefray-rules-4`). Keep it installed if you want Classic: 6 Alpha installs beside it and leaves it untouched. |
+| **Bytefray 6.0.0-alpha.2** | Current Alpha preview (Python package `6.0.0a2`). Upgrades Alpha 1 in place and includes Arena Broadcast, tactical feedback and Agent A playback and startup isolation corrections. See the [release notes](docs/releases/BYTEFRAY_6_0_0_ALPHA_2_RELEASE_NOTES.md). |
+| **Bytefray 6.0.0-alpha.1** | Rollback release for the 6 Alpha line. [Download Alpha 1](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.1). |
+| **Bytefray 5.1.0-alpha.1** | The Classic preview and the last release that runs the **Classic** Ruleset (`bytefray-rules-4`). Keep it installed if you want Classic: 6 Alpha installs beside it and leaves it untouched. |
 | **Bytefray 5.0.0** | The latest stable release (Classic). See the [stable `main` branch](https://github.com/libertaine/Bytefray/tree/main). |
-| **Bytefray Spectator** | A separate Godot viewer with its own versions. 6 Alpha bundles Spectator `0.1.0-alpha.1`, the same build as 5.1 Alpha. |
+| **Bytefray Spectator** | A separate Godot viewer with its own versions. Alpha 2 bundles Spectator `0.1.0-alpha.2`. |
 
 What 6 Alpha changes from 5.1 Alpha: Classic and its ten agents are retired
 ([decision record](docs/releases/CLASSIC_RULESET_RETIREMENT.md)); a new
@@ -32,7 +33,7 @@ What 6 Alpha changes from 5.1 Alpha: Classic and its ten agents are retired
 opponent for `bytefray agents test` and Designer; new matches use a 512-cell
 arena by default; and `bytefray agents validate` accepts `SENSE` without
 `--ruleset`. Component versions are listed in the
-[6.0.0-alpha.1 compatibility record](docs/releases/BYTEFRAY_6_0_0_ALPHA_1_COMPATIBILITY.md).
+[6.0.0-alpha.2 compatibility record](docs/releases/BYTEFRAY_6_0_0_ALPHA_2_COMPATIBILITY.md).
 
 How this gameplay came about, and the research behind it, is in the
 [research history](docs/research/BYTEFRAY_RESEARCH_HISTORY.md).
@@ -52,12 +53,14 @@ With Bytefray, you can:
 
 ## Downloads
 
-**Preview: [Bytefray 6.0.0-alpha.1](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.1).**
-On Windows, download `Bytefray-6.0.0-alpha.1-Windows-x64-Setup.exe`. It needs
+**Preview: [Bytefray 6.0.0-alpha.2](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.2).**
+On Windows, download `Bytefray-6.0.0-alpha.2-Windows-x64-Setup.exe`. It needs
 no administrator rights, Python or Godot, and includes Agent Designer, the
 command line, the replay viewer and Bytefray Spectator. The Python wheel
-`bytefray-6.0.0a1-py3-none-any.whl` is on the same release page. Bytefray is
-not published on PyPI.
+`bytefray-6.0.0a2-py3-none-any.whl` is on the same release page. Bytefray is
+not published on PyPI. The release also provides a Linux x86_64 Spectator
+companion for evaluation. Ubuntu 24.04 WSL2 integration was exercised. Native
+Ubuntu desktop, GPU and audio testing is deferred.
 
 **Stable: [Bytefray 5.0.0](https://github.com/libertaine/Bytefray/releases/tag/v5.0.0)** (Classic) ·
 **Classic preview: [Bytefray 5.1.0-alpha.1](https://github.com/libertaine/Bytefray/releases/tag/v5.1.0-alpha.1)** ·
@@ -77,7 +80,7 @@ Use the PySide6 Agent Designer to create agents from templates, configure parame
 
 ### 1. Install
 
-**Windows:** run `Bytefray-6.0.0-alpha.1-Windows-x64-Setup.exe` (see
+**Windows:** run `Bytefray-6.0.0-alpha.2-Windows-x64-Setup.exe` (see
 **Downloads**), then open **Bytefray Agent Designer (6 Alpha)** from the Start
 Menu. The installer is not code-signed, so Windows SmartScreen will warn you
 first; [INSTALL.md](INSTALL.md) explains what it installs and where. To use the
@@ -90,7 +93,7 @@ command line from the installed copy, run `bytefray.exe` in
 python -m venv .venv
 # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 # Linux (bash/sh):    source .venv/bin/activate
-python -m pip install "bytefray-6.0.0a1-py3-none-any.whl[replay,designer]"
+python -m pip install "bytefray-6.0.0a2-py3-none-any.whl[replay,designer]"
 ```
 
 For local repository development: `python -m pip install -e ".[dev,replay,designer]"`.

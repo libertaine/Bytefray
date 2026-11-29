@@ -2,14 +2,23 @@
 
 This changelog records notable user- and developer-visible changes to Bytefray.
 
-## [6.0.0-alpha.1] - unreleased (release candidate)
+## [6.0.0-alpha.2]
+
+- Bundled Spectator 0.1.0-alpha.2 adds the Arena Broadcast presentation and improved tactical feedback, including READ discovery, contact reacquisition and core recovery cues.
+- Agent A chooses its automatic playback speed using the public tick limit. Explicit playback rates persist across perspectives.
+- Direct Agent A opening and reload leave Broadcast data unread until Broadcast is requested. The playback clock excludes preparation time.
+- Active Sensing remains the sole supported Ruleset for the experimental 6 Alpha line. Alpha 1 provides rollback.
+
+See the [release notes](docs/releases/BYTEFRAY_6_0_0_ALPHA_2_RELEASE_NOTES.md)
+and [component compatibility record](docs/releases/BYTEFRAY_6_0_0_ALPHA_2_COMPATIBILITY.md).
+
+## [6.0.0-alpha.1] - 2026-11-18
 
 A small Windows Alpha that **retires Classic** (see "Removed" below) and makes
 the first-use path show a contest. It installs beside Bytefray 5.0 and
 5.1 Alpha and migrates nothing; 5.1.0-alpha.1 stays the release that runs
 Classic. See the [release notes](docs/releases/BYTEFRAY_6_0_0_ALPHA_1_RELEASE_NOTES.md)
 and the [compatibility record](docs/releases/BYTEFRAY_6_0_0_ALPHA_1_COMPATIBILITY.md).
-The date is set at publication.
 
 ### Changed — application version 6.0.0-alpha.1 and a separate Windows product
 

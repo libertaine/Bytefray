@@ -1,15 +1,11 @@
-# Bytefray 6.0.0-alpha.2 — Release Notes (REL-R1 Integration Candidate)
+# Bytefray 6.0.0-alpha.2
 
-**Status: REL-R1 product integration candidate (not published).** REL-R2
-technical and human acceptance qualification (including packaged Windows and
-native Ubuntu desktop/GPU checks) is required before tagging or publication.
-`6.0.0-alpha.1` remains the published rollback baseline.
+Bytefray 6.0.0-alpha.2 is an experimental GitHub prerelease. Bytefray
+6.0.0-alpha.1 is the rollback release, and 5.0.0 remains the stable release.
 
-**Download this (when published):** `Bytefray-6.0.0-alpha.2-Windows-x64-Setup.exe` —
-the only file a Windows user needs. Everything else on the release page (the
-Python wheel and source distribution, `SHA256SUMS`, third-party notices and the
-compliance source archives) is for Python users, verification and licence
-compliance.
+Download the Windows x64 installer for the complete Windows application.
+Python users can install the wheel. The separate Linux x86_64 Spectator
+companion is available for native Ubuntu evaluation.
 
 ## What changed from 6.0.0-alpha.1
 
@@ -75,20 +71,20 @@ license-grant expiration date of **January 13, 2027**.
 **Windows SmartScreen.** The installer is not code-signed. Verify the SHA-256
 against published `SHA256SUMS` before choosing **More info → Run anyway**.
 
-## Known limitations and REL-R2 carry-forward
+## Qualification and limitations
 
-- **Gameplay is experimental.** Active Sensing (Alpha) is the sole Ruleset and
-  remains experimental; Classic (`bytefray-rules-4`) remains retired.
-- **Agent A documented boundary (REL-R1-C2):** warm-reload teardown reflects
-  the previously displayed presentation, Agent A startup scales with Agent A's
-  own fully verified record length, `manifest.json` is parsed in full, and the
-  first switch into Broadcast carries on-demand Broadcast preparation time.
-- **REL-R2 qualification required before publication:** packaged Windows and
-  Ubuntu viewers, native Ubuntu desktop/GPU execution (WSL2 software-rendered
-  testing is supplementary only), packaged Agent A startup/reload timing spot
-  checks, perspective-switching and playback-speed isolation, Windows Sandbox
-  in-place upgrade from `6.0.0-alpha.1`, and full application-level human
-  acceptance.
+- Windows uses the original 6.0.0.1020 installer. The build provenance on the release page records installed Windows Sandbox results and the exact build hashes.
+- Ubuntu 24.04 WSL2 exercised the installed wheel, Linux companion validation, export and cache preparation, companion discovery, and a WSLg software-rendered launch.
+- The owner deferred native Ubuntu desktop, GPU, audio and native timing qualification, plus hands-on acceptance, until after publication.
+- Agent A verifies its own complete record and the shared manifest. Its startup time scales with its own record length. Warm reload timing can reflect teardown of the previously displayed presentation. The first switch to Broadcast incurs preparation time. Two original timing-protocol failures were retained and accepted as measurement limitations in REL-R1-C2.
+- Active Sensing (Alpha) remains experimental. This release ships the four product agents, including Practice Hunter. The R1-B research agents are excluded.
+
+## Roll back to Alpha 1
+
+Keep a backup of your Bytefray 6 Alpha data folder. Uninstall Bytefray 6 Alpha
+from Windows Settings, then install the published Alpha 1 installer. Inno
+Setup refuses a direct downgrade over Alpha 2. Uninstall retains the data
+folder by design. Use a pre-upgrade backup if you need the earlier data state.
 
 ## Spectator provenance
 
@@ -102,3 +98,31 @@ against published `SHA256SUMS` before choosing **More info → Run anyway**.
   `102,224,056` bytes, SHA-256
   `f42d5dd76eb4ea390ed75c2908fbc6bd41534767a85696e9a95aa6445f45418e`
 - **Engine / templates:** Godot `4.7.2.stable.official.ed1daf0bf`
+
+## Release assets
+
+- [Windows x64 installer](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.2/Bytefray-6.0.0-alpha.2-Windows-x64-Setup.exe)
+- [Python wheel](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.2/bytefray-6.0.0a2-py3-none-any.whl)
+- [Python source distribution](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.2/bytefray-6.0.0a2.tar.gz)
+- [Linux x86_64 Spectator](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.2/bytefray-spectator.x86_64)
+- [Build provenance and qualification](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.2/Bytefray-6.0.0-alpha.2-Build-Provenance.md)
+- [SHA256SUMS](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.2/SHA256SUMS)
+- [Alpha 1 rollback release](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.1)
+
+For native Ubuntu testing, save the wheel and Linux companion in one directory
+and verify their hashes against the release manifest. Use Python 3.11–3.14.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install './bytefray-6.0.0a2-py3-none-any.whl[designer,replay]'
+chmod +x ./bytefray-spectator.x86_64
+export BYTEFRAY_SPECTATOR="$PWD/bytefray-spectator.x86_64"
+bytefray --version
+bytefray-agent-designer
+```
+
+In Designer, run a match, select **View Last Match**, and exercise Arena
+Broadcast, Agent A, speed selection and perspective switching. Record the
+Ubuntu version, display protocol, GPU and driver, audio result and startup
+and reload measurements with the two asset hashes.
