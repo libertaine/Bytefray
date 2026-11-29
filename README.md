@@ -11,24 +11,29 @@ You write the agents: they maneuver, inspect, and rewrite memory while defending
 [![Python 3.10–3.14](https://img.shields.io/badge/Python-3.10%E2%80%933.14-blue)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-## Try Bytefray 5.1 Alpha 1 — Windows prerelease
+## Try Bytefray 6.0 Alpha 2
 
-**[Download the Windows x64 installer](https://github.com/libertaine/Bytefray/releases/download/v5.1.0-alpha.1/Bytefray-5.1.0-alpha.1-Windows-x64-Setup.exe)** · [Release notes and checksums](https://github.com/libertaine/Bytefray/releases/tag/v5.1.0-alpha.1) · [Share your feedback](https://github.com/libertaine/Bytefray/issues/new)
+**[Download the Windows x64 installer](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.2/Bytefray-6.0.0-alpha.2-Windows-x64-Setup.exe)** · [Alpha 2 release page](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.2) · [Python wheel](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.2/bytefray-6.0.0a2-py3-none-any.whl) · [Linux Spectator companion](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.2/bytefray-spectator.x86_64) · [Release notes](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.2/Bytefray-6.0.0-alpha.2-Release-Notes.md) · [SHA256SUMS](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.2/SHA256SUMS) · [Share feedback](https://github.com/libertaine/Bytefray/issues/new)
 
-**Bytefray 5.1.0-alpha.1 is available to try!** This is an experimental Windows release; **Bytefray 5.0.0 remains the latest stable version**. The alpha keeps Classic gameplay as the default and adds:
+**Bytefray 6.0.0-alpha.2 is available to try!** This is an **experimental prerelease**; **Bytefray 5.0.0 remains the latest stable release** on `main` with Classic gameplay intact. Classic is retired only from the 6.0 Alpha development path, and the Alpha 2 Windows installer installs side-by-side without replacing Bytefray 5.0.0.
 
-* **Active Sensing (Alpha):** Agents must explicitly spend actions to `SENSE` their surroundings. Reports arrive later, so opponents may have moved by the time an agent acts on a sighting.
-* **Three learning agents:** Window Scout, Watchful Keeper, and Roaming Reacquirer demonstrate sensing, defense, and the limits of old information. They are teaching examples, not optimized competitors.
-* **Integrated Spectator:** Watch supported completed two-agent Active Sensing matches in the Godot-based viewer, with Broadcast and Agent A perspectives, memory-ownership visualizations, and timeline controls. Other replay workflows continue to use the Pygame viewer.
+What's in Alpha 2:
+
+* **Active Sensing gameplay:** Agents explicitly spend actions to `SENSE` their surroundings, receiving delayed anonymous reports that shift play toward active reconnaissance and adaptation.
+* **Improved Spectator presentation & Arena Broadcast:** Bundled Bytefray Spectator `0.1.0-alpha.2` introduces the **Arena Broadcast** presentation with upgraded **tactical feedback and battlefield readability**.
+* **Broadcast and Agent A perspectives:** Switch between full-arena Broadcast playback and isolated Agent A delivered-information view, with timeline scrubbing, slow motion, camera framing, and a Technical Inspector.
+* **Python agent development & interactive replay analysis:** Author, validate, and test Python agents in Agent Designer or the CLI against built-in starters and the `v6_practice_hunter` opponent, then explore completed matches with interactive replay analysis (Godot Spectator or Pygame fallback).
+
+> **Platform status:** Windows x64 installation and Ubuntu 24.04 WSL2 integration were exercised for Alpha 2. **Native Ubuntu desktop, GPU, audio, and timing qualification is deferred** (tracked in [Issue #17](https://github.com/libertaine/Bytefray/issues/17)); Linux users evaluating the wheel and `bytefray-spectator.x86_64` companion should verify hashes with [`SHA256SUMS`](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.2/SHA256SUMS).
 
 <p align="center">
-  <a href="https://github.com/libertaine/Bytefray/releases/tag/v5.1.0-alpha.1">
-    <img src="https://raw.githubusercontent.com/libertaine/Bytefray-Spectator/f62b0cb30a1b8dc95bfc58c76be6637c4ac3bbbc/docs/filled_arcs/filled_arcs/broadcast-tick-0320.png" alt="Bytefray Spectator showcase: a circular memory arena with filled-arcs ownership visualization in Broadcast view" width="820">
+  <a href="https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.2">
+    <img src="https://raw.githubusercontent.com/libertaine/Bytefray-Spectator/9ac26a018b8a5a66087d58f139f4b54b7eb70678/docs/filled_arcs/filled_arcs/broadcast-tick-0320.png" alt="Earlier Bytefray Spectator showcase showing a circular memory arena with filled-arcs ownership visualization in Broadcast view" width="820">
   </a>
 </p>
-<p align="center"><em>Spectator's recorded showcase in Broadcast view. <a href="https://www.youtube.com/watch?v=bWVifa9iEmw">Watch the video showcase.</a></em></p>
+<p align="center"><em>Earlier Spectator showcase in Broadcast view (prior to Alpha 2's Arena Broadcast and tactical feedback visual updates). <a href="https://www.youtube.com/watch?v=bWVifa9iEmw">Watch the earlier video showcase.</a></em></p>
 
-**We'd love your impressions.** Try installing the alpha, creating or modifying an agent, running a match, and opening a replay. [Open a GitHub issue](https://github.com/libertaine/Bytefray/issues/new) to tell us what worked, what was confusing, or what you'd like improved. Mention the ruleset and Windows version if they're relevant. See the [release notes](https://github.com/libertaine/Bytefray/releases/tag/v5.1.0-alpha.1) for current limitations.
+**We'd love your impressions.** Try installing Alpha 2, writing or modifying a Python agent, running a match, and opening a replay in Spectator. [Open a GitHub issue](https://github.com/libertaine/Bytefray/issues/new) to report bugs or share feedback. See the [Alpha 2 release notes](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.2/Bytefray-6.0.0-alpha.2-Release-Notes.md) and [release page](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.2) for installation details, checksums, rollback guidance, and known limitations.
 
 <p align="center">
   <img src="docs/screenshots/v5-replay-showcase.gif" alt="Animated Bytefray replay showing two Python agents competing in the arena and a core capture" width="900">
@@ -47,7 +52,7 @@ With Bytefray, you can:
 
 **Latest stable release: [Bytefray 5.0.0](https://github.com/libertaine/Bytefray/releases/tag/v5.0.0)** — released September 2026.
 
-**Testing the new features?** Get the [5.1.0-alpha.1 Windows prerelease](https://github.com/libertaine/Bytefray/releases/tag/v5.1.0-alpha.1) above; the packages below remain the stable 5.0.0 downloads.
+**Testing the new features?** Get the [6.0.0-alpha.2 experimental prerelease](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.2) above; the packages below remain the stable 5.0.0 downloads.
 
 | Platform / package | Download | Notes |
 |---|---|---|
