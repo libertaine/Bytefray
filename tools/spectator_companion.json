@@ -1,29 +1,36 @@
 {
   "schema": "bytefray.spectator_companion",
   "schema_version": 1,
-  "note": "The exact Bytefray Spectator build the Windows installer bundles. Spectator is a separate application with its own version series; this pin records which build this Bytefray release was qualified with. tools/build_win.ps1 -SpectatorExe refuses any executable whose SHA-256 differs, and stages this record beside it as SPECTATOR_BUILD.json.",
+  "note": "The exact Bytefray Spectator build this Bytefray release was qualified with. Spectator is a separate application with its own version series; tools/build_win.ps1 -SpectatorExe refuses any Windows executable whose SHA-256 differs, and stages this record beside it as SPECTATOR_BUILD.json.",
   "name": "Bytefray Spectator",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "source": {
     "repository": "libertaine/Bytefray-Spectator",
-    "branch": "designer-integration",
-    "commit": "14089a7bf624a5974346306a277e307ea8f48c07",
-    "public_commit": "f62b0cb30a1b8dc95bfc58c76be6637c4ac3bbbc",
-    "public_branch": "main",
-    "tree": "9563b1b3de84a387cccd40bf911dfed59ab70e36",
-    "provenance_note": "The build commit 14089a7 is not on GitHub; its tree is byte-identical to the public commit f62b0cb on main."
+    "branch": "main",
+    "commit": "9ac26a018b8a5a66087d58f139f4b54b7eb70678",
+    "tree": "ffe914d6a123cce3aee8188a6397ffe7dbef6161",
+    "provenance_note": "Public merge commit of PR #3 (REL-R1-C playback-speed isolation and REL-R1-C2 Agent A startup isolation) on top of VIS-R2 Arena Broadcast (PR #2) and R1-A Tactical Feedback (PR #1)."
   },
   "build": {
-    "engine": "Godot 4.7.2.stable, official Windows x86_64 release export template",
+    "engine": "Godot 4.7.2.stable.official.ed1daf0bf, official Windows and Linux x86_64 release export templates",
     "export_templates_sha512": "ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079",
-    "command": "packaging/build.ps1 -Platform Windows",
-    "preset": "Windows Desktop (packaging/export_presets.cfg, single executable with embedded .pck)",
-    "reproducibility": "Godot exports are not byte-reproducible: rebuilding the same commit changes generated import IDs and caches inside the embedded .pck. The pinned hash identifies this one build."
+    "windows_template_sha256": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562",
+    "linux_template_sha256": "d9f79ab89b5ae369aeed11c6052d402e8218cd503bf85b4a235f9c30c46a7c63",
+    "command": "packaging/build.ps1 -Platform All",
+    "preset": "Windows Desktop & Linux (packaging/export_presets.cfg, single executable with embedded .pck)",
+    "reproducibility": "Godot exports are not byte-reproducible: rebuilding the same commit changes generated import IDs and caches inside the embedded .pck. The pinned hashes identify these exact builds."
   },
   "windows": {
     "file": "bytefray-spectator.exe",
-    "size": 137850648,
-    "sha256": "8a3bd1a48430a0edd1faf8ca5c5b287ed1ecd06975c4e683f273562d428fd602"
+    "size": 137973128,
+    "sha256": "943f8ed71e23623db92dcf43469751e05e6515796fd2a80daea603c69e1928d6"
+  },
+  "linux": {
+    "file": "bytefray-spectator.x86_64",
+    "size": 102224056,
+    "sha256": "f42d5dd76eb4ea390ed75c2908fbc6bd41534767a85696e9a95aa6445f45418e",
+    "preset": "Linux (packaging/export_presets.cfg, single executable with embedded .pck)",
+    "qualification_note": "Exported from exact Spectator merge 9ac26a018b8a5a66087d58f139f4b54b7eb70678. WSL2 headless and llvmpipe checks are supplementary; native Ubuntu desktop and GPU qualification is carried forward to REL-R2."
   },
   "license": {
     "file": "LICENSE",

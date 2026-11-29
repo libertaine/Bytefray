@@ -154,8 +154,9 @@ def test_redirected_output_never_crashes_on_an_unencodable_path(tmp_path: Path) 
 
 def test_the_first_6_0_0_alpha_1_windows_build_is_revision_0() -> None:
     """The revision returns to 0 when the package version changes; 6.0.0a1 is a
-    separate product from 5.1 Alpha (its own AppId), and later 6.0 rebuilds raise it."""
+    separate product from 5.1 Alpha (its own AppId), and 6.0.0a2 upgrades it in place."""
 
     assert wvi.BUILD_REVISION == 0
     assert wvi.windows_file_version("6.0.0a1") == (6, 0, 0, 1010)
-    assert wvi.windows_file_version("6.0.0a1") > wvi.windows_file_version("5.1.0a1", revision=1)
+    assert wvi.windows_file_version("6.0.0a2") == (6, 0, 0, 1020)
+    assert wvi.windows_file_version("6.0.0a2") > wvi.windows_file_version("6.0.0a1") > wvi.windows_file_version("5.1.0a1", revision=1)

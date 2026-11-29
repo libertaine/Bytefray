@@ -215,10 +215,9 @@ def test_replay_deserialization_passive_compatibility() -> None:
     assert state.integrity == 1
 
 
-def test_version_transition_6_0_0_alpha_1() -> None:
-    """Project version is 6.0.0-alpha.1 (PEP 440 ``6.0.0a1``) across pyproject.toml,
-    installer.iss, and package metadata. It was 5.1.0-alpha.1 until the 6.0 Alpha
-    release-candidate milestone (and final 5.0.0 before the 5.1 Alpha one)."""
+def test_version_transition_6_0_0_alpha_2() -> None:
+    """Project version is 6.0.0-alpha.2 (PEP 440 ``6.0.0a2``) across pyproject.toml,
+    installer.iss, and the installed package metadata."""
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     installer = (ROOT / "tools" / "installer.iss").read_text(encoding="utf-8")
 
@@ -230,10 +229,10 @@ def test_version_transition_6_0_0_alpha_1() -> None:
     assert app_match is not None
     assert tag_match is not None
 
-    assert proj_match.group(1) == "6.0.0a1"
-    assert app_match.group(1) == "6.0.0-alpha.1"
-    assert tag_match.group(1) == "6.0.0-alpha.1"
-    assert distribution_version("bytefray") == "6.0.0a1"
+    assert proj_match.group(1) == "6.0.0a2"
+    assert app_match.group(1) == "6.0.0-alpha.2"
+    assert tag_match.group(1) == "6.0.0-alpha.2"
+    assert distribution_version("bytefray") == "6.0.0a2"
 
 
 def test_windows_smoke_uses_an_isolated_data_root_and_installs_starters() -> None:
