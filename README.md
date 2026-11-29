@@ -28,10 +28,10 @@ What's in Alpha 2:
 
 <p align="center">
   <a href="https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.2">
-    <img src="https://raw.githubusercontent.com/libertaine/Bytefray-Spectator/9ac26a018b8a5a66087d58f139f4b54b7eb70678/docs/filled_arcs/filled_arcs/broadcast-tick-0320.png" alt="Earlier Bytefray Spectator showcase showing a circular memory arena with filled-arcs ownership visualization in Broadcast view" width="820">
+    <img src="https://raw.githubusercontent.com/libertaine/Bytefray-Spectator/c98a76dd30c497b8fd466851f6236614f30232e0/docs/media/alpha2/decisive-capture-showcase.gif" alt="Authentic recorded battle in Bytefray Spectator 0.1.0-alpha.2 Arena Broadcast showing Harrier vs. Bastion final dual-critical base race and decisive core capture at tick 477" width="820">
   </a>
 </p>
-<p align="center"><em>Earlier Spectator showcase in Broadcast view (prior to Alpha 2's Arena Broadcast and tactical feedback visual updates). <a href="https://www.youtube.com/watch?v=bWVifa9iEmw">Watch the earlier video showcase.</a></em></p>
+<p align="center"><em>Authentic recorded battle (Harrier vs. Bastion, seed 427) replayed in the released Bytefray Spectator 0.1.0-alpha.2 Arena Broadcast presentation, ending in a decisive core capture at tick 477. <a href="https://www.youtube.com/watch?v=bWVifa9iEmw">Watch the earlier pre-Arena Broadcast video showcase.</a></em></p>
 
 **We'd love your impressions.** Try installing Alpha 2, writing or modifying a Python agent, running a match, and opening a replay in Spectator. [Open a GitHub issue](https://github.com/libertaine/Bytefray/issues/new) to report bugs or share feedback. See the [Alpha 2 release notes](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.2/Bytefray-6.0.0-alpha.2-Release-Notes.md) and [release page](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.2) for installation details, checksums, rollback guidance, and known limitations.
 
