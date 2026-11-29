@@ -198,6 +198,18 @@ opponent for `bytefray agents test` and Designer's first matchup. It makes
 no balance claim and is not tuned to be strong; a simple agent of your own
 can beat it.
 
+The current development roster also bundles six competitive samples. Select
+them in Designer, or pass their IDs to `bytefray run` and `bytefray tournament`.
+
+| Agent | ID | Play style |
+| --- | --- | --- |
+| Mirage Weaver | `v6_mirage_weaver` | Lures hunters with fake core clusters and makes blink-step ambushes. Symmetric starts against Pyre Berserker can stall in repeated disruption. |
+| Pyre Berserker | `v6_pyre_berserker` | Sends two strikers around opposite arcs for a fast double-flank siege. Its undefended core is vulnerable if the opening attack fails. |
+| Lattice Architect | `v6_lattice_architect` | Builds a territorial lattice and uses it to spot targets for ranged siege. Fast attacks can reach its core before the lattice is ready. |
+| Kudzu | `r0n_kudzu` | Spreads along two fronts and retakes contested cells while a taproot repairs its core. It can struggle to cover large arenas. |
+| Mirage | `r0n_mirage` | Uses three self-defending fake cores to draw hunters away from a hidden strike. The illusions offer little against passive rivals, and the all-in leaves home exposed. |
+| Riposte | `r0n_riposte` | Disrupts intruders, repairs its core late each tick and follows attackers home. It can stall when an opponent breaks off before the counterattack. |
+
 Together they demonstrate patterns worth reusing directly: tracking a
 pending `READ`'s address so a later call can act on `Observation.last_read`
 correctly (every agent beyond Claimer needs this, and Raider shows the

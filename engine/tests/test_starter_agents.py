@@ -311,6 +311,39 @@ def test_every_starter_parses_and_designer_catalog_discovers_it(tmp_path):
     assert {row.meta["name"] for row in rows} == set(STARTER_AGENT_NAMES)
 
 
+    newcomers = {
+        "v6_mirage_weaver": "Mirage Weaver",
+        "v6_pyre_berserker": "Pyre Berserker",
+        "v6_lattice_architect": "Lattice Architect",
+        "r0n_kudzu": "Kudzu",
+        "r0n_mirage": "Mirage",
+        "r0n_riposte": "Riposte",
+    }
+    by_id = {row.agent_id: row for row in rows}
+    assert len(rows) == 10
+    for name, display in newcomers.items():
+        assert specs[name].display == by_id[name].name == display
+        assert specs[name].parameter_schema == by_id[name].parameter_schema
+    assert specs["r0n_mirage"].version == "0.1.1"
+
+
+def test_all_ten_starters_can_enter_a_product_tournament(monkeypatch, tmp_path):
+    monkeypatch.setenv("BYTEFRAY_ROOT", str(tmp_path / "data"))
+    output = tmp_path / "tournament"
+
+    result = tournament_cli.main([
+        *STARTER_AGENT_NAMES, "--ticks", "2", "--output", str(output), "--quiet"
+    ])
+
+    assert result == 0
+    record = json.loads((output / "tournament.json").read_text(encoding="utf-8"))
+    assert len(record["matches"]) == 45
+    assert {match["status"] for match in record["matches"]} == {"completed"}
+    assert {name for match in record["matches"] for name in match["entrant_ids"]} == set(
+        STARTER_AGENT_NAMES
+    )
+
+
 def test_manifest_only_starters_run_with_existing_builtin_implementations(
     monkeypatch, tmp_path
 ):

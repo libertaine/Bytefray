@@ -1,0 +1,62 @@
+{
+  "name": "v6_pyre_berserker",
+  "display": "Pyre Berserker",
+  "description": "Sends two strikers around opposite arcs for a fast double-flank siege. Its undefended core is vulnerable if the opening attack fails.",
+  "kind": "python",
+  "api_version": 2,
+  "entrypoint": "agent.py:create_agent",
+  "version": "1.0.0",
+  "capabilities": {
+    "version": 1,
+    "required": [
+      "sense"
+    ]
+  },
+  "parameters": {
+    "flank_standoff": {
+      "type": "integer",
+      "default": 22,
+      "minimum": 12,
+      "maximum": 40,
+      "description": "Circular standoff distance each striker takes on opposite sides of a locked enemy target."
+    },
+    "disrupt_cadence": {
+      "type": "integer",
+      "default": 5,
+      "minimum": 3,
+      "maximum": 12,
+      "description": "Combined siege actions between target SENSE sweeps to locate and disrupt enemy defenders."
+    },
+    "warpath_marks": {
+      "type": "boolean",
+      "default": true,
+      "description": "Stamp scorched territory marks along the twin blitz sweep path."
+    }
+  },
+  "presets": {
+    "standard": {
+      "description": "Twin opposite-arc blitz with 22-cell jaw flanks, 5-action disrupt cadence, and warpath marks.",
+      "values": {
+        "flank_standoff": 22,
+        "disrupt_cadence": 5,
+        "warpath_marks": true
+      }
+    },
+    "all_out_blitz": {
+      "description": "Pure speed with no territory detours, tight 16-cell jaws, and nonstop core hammering.",
+      "values": {
+        "flank_standoff": 16,
+        "disrupt_cadence": 8,
+        "warpath_marks": false
+      }
+    },
+    "shock_and_disrupt": {
+      "description": "Wider 26-cell flank perches with aggressive 3-action disruption sensing during siege.",
+      "values": {
+        "flank_standoff": 26,
+        "disrupt_cadence": 3,
+        "warpath_marks": true
+      }
+    }
+  }
+}

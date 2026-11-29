@@ -1,0 +1,40 @@
+{
+  "name": "r0n_riposte",
+  "display": "Riposte",
+  "description": "Disrupts intruders, repairs its core late each tick and follows attackers home. It can stall when an opponent breaks off before the counterattack.",
+  "kind": "python",
+  "api_version": 2,
+  "entrypoint": "agent.py:create_agent",
+  "version": "0.1.0",
+  "capabilities": {
+    "version": 1,
+    "required": [
+      "sense"
+    ]
+  },
+  "parameters": {
+    "duty_timing": {
+      "type": "choice",
+      "choices": [
+        "late",
+        "early"
+      ],
+      "default": "late",
+      "description": "Research ablation only. 'late' (the design): the lunge while en garde, and the parry while the core is under attack, rewrite a core cell when they act on the entrant's last two slots. 'early': the same duty on the entrant's first three slots instead, to measure what late-slot core repair is worth."
+    }
+  },
+  "presets": {
+    "standard": {
+      "description": "The design: guard duty on the last two slots.",
+      "values": {
+        "duty_timing": "late"
+      }
+    },
+    "early_duty_ablation": {
+      "description": "Ablation: the same duty on the first three slots.",
+      "values": {
+        "duty_timing": "early"
+      }
+    }
+  }
+}

@@ -35,6 +35,11 @@ arena by default; and `bytefray agents validate` accepts `SENSE` without
 `--ruleset`. Component versions are listed in the
 [6.0.0-alpha.2 compatibility record](docs/releases/BYTEFRAY_6_0_0_ALPHA_2_COMPATIBILITY.md).
 
+The development build includes ten bundled sample agents. Window Scout,
+Watchful Keeper, Roaming Reacquirer, and Practice Hunter are joined by Mirage
+Weaver, Pyre Berserker, Lattice Architect, Kudzu, Mirage, and Riposte. Find their
+agent IDs, tactics, and known limitations in the [agent authoring guide](docs/AGENT_AUTHORING.md#learning-from-the-bundled-agents).
+
 How this gameplay came about, and the research behind it, is in the
 [research history](docs/research/BYTEFRAY_RESEARCH_HISTORY.md).
 

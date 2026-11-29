@@ -118,6 +118,9 @@ battle_engine = [
   "data/agent_template_v2/*",
   "data/agent_template_v2_annotated/*",
   "data/starter_agents/v6_*/*",
+  "data/starter_agents/r0n_kudzu/*",
+  "data/starter_agents/r0n_mirage/*",
+  "data/starter_agents/r0n_riposte/*",
 ]
 
 # Runtime imports can create bytecode beneath package-data agent directories.

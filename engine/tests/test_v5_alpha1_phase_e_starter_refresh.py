@@ -623,7 +623,6 @@ def test_refresh_state_directory_is_never_visible_to_agent_discovery(
     """
 
     last = STARTER_AGENT_NAMES[-1]
-    assert last == "v6_practice_hunter"
     agents_dir = tmp_path / "agents"
     agent_dir = _seed_prior_starter(agents_dir, last)
 
