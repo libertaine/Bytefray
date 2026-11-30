@@ -19,6 +19,13 @@ The scan is a trigger audit. It does not exercise export for every match.
 [Captured presentation labels](spectator_label_examples.json) show both the canonical
 entrant identities and first-frame process IDs for replays 1, 2, and 13.
 
+### MAINT-R0 status (2026-11-29)
+
+| Issue | Status |
+| --- | --- |
+| MAINT-X1 | Fixed in MAINT-R0. Reconstruction applies the recorded Ruleset's movement limit, effective displacement and circular wrap before it compares each anchor with the trace and replay. See the [MAINT-R0 notes](../maint_r0/MAINT_R0_SPECTATOR_EXPORT.md). |
+| MAINT-X2 | Fixed in MAINT-R0. Bound-evidence reconstruction failures report `reconstruction_failed`, and view-building failures report `projection_failed`. `evidence_unverified` is kept for source format, binding and association failures. Designer names the failed stage and keeps the verified Pygame fallback. |
+| MAINT-X3 | Open, not reproduced. A released Spectator 0.1.0-alpha.2 process loaded four original Grand Tournament presentations in sequence, switched perspectives and restarted replays. Every one of the eleven captures showed the labels of the presentation that was loaded. No Spectator change was made. A new attempt needs the presentation, viewer build, and the load and perspective sequence from an observed occurrence. |
 
 ## Agent research backlog
 

@@ -314,11 +314,14 @@ def unavailable_message(code: str | None, detail: str) -> str:
     """Traceback-free text for a Spectator export that did not produce a presentation."""
     reasons = {
         "result_unverified": "The match result or replay could not be verified.",
-        "evidence_unverified": "The match trace and replay did not verify against each other.",
+        "evidence_unverified": "The match evidence could not be verified. Check the trace and replay files.",
+        "reconstruction_failed": "Bytefray could not reconstruct the match from its recorded trace and replay.",
+        "projection_failed": "Bytefray could not build a Spectator view of the reconstructed match.",
         "outcome_unverified": "The recorded outcome did not verify.",
         "source_changed": "The match files changed while they were being prepared.",
         "identity_changed": "The prepared presentation is not for the selected match.",
         "trace_missing": "The match has no sensing trace.",
+        "output_failed": "Bytefray could not save the Spectator presentation.",
         "agent_view_leak": "The Agent A view failed its knowledge-isolation check.",
     }
     first = reasons.get(code or "", "Spectator could not prepare this match.")

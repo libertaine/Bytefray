@@ -129,6 +129,8 @@ UNSUPPORTED_RULESET = "unsupported_ruleset"
 UNSUPPORTED_ROSTER = "unsupported_roster"
 TRACE_MISSING = "trace_missing"
 EVIDENCE_UNVERIFIED = "evidence_unverified"
+RECONSTRUCTION_FAILED = "reconstruction_failed"
+PROJECTION_FAILED = "projection_failed"
 OUTCOME_UNVERIFIED = "outcome_unverified"
 AGENT_VIEW_LEAK = "agent_view_leak"
 SOURCE_CHANGED = "source_changed"
@@ -383,7 +385,7 @@ def _broadcast(
 ) -> dict[str, Any]:
     facts = playback.facts
     if len(cursor.positions) != len(facts):
-        raise SpectatorExportError(EVIDENCE_UNVERIFIED, "broadcast positions do not match the verified facts")
+        raise SpectatorExportError(PROJECTION_FAILED, "broadcast positions do not match the verified facts")
     entrants = [
         {
             "id": entrant["agent_id"],
@@ -402,7 +404,7 @@ def _broadcast(
             view = cursor.step_forward()  # TICK_END steps re-check the replay boundary
         if (view.tick, view.global_decision_index, view.phase) != (fact.tick, fact.decision_index, fact.phase):
             raise SpectatorExportError(
-                EVIDENCE_UNVERIFIED, f"broadcast frame {index} is out of order with the verified facts"
+                PROJECTION_FAILED, f"broadcast frame {index} is out of order with the verified facts"
             )
         frame: dict[str, Any] = {
             "t": view.tick,
@@ -523,7 +525,7 @@ def _agent(cursor: Any, name: str) -> dict[str, Any]:
             }
         )
     if first is None:
-        raise SpectatorExportError(EVIDENCE_UNVERIFIED, "agent view has no permitted phases")
+        raise SpectatorExportError(PROJECTION_FAILED, "agent view has no permitted phases")
     document = {
         "schema": AGENT_SCHEMA,
         "schema_version": DOCUMENT_SCHEMA_VERSION,
@@ -620,7 +622,7 @@ def _build_documents(
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
     from battle_engine.python_runtime import core_addresses
     from battle_engine.rules import BYTEFRAY_RULESET_V6_ALPHA1_ID
-    from battle_engine.sensing_playback import reconstruct_sensing_playback
+    from battle_engine.sensing_playback import ArtifactIntegrityError, reconstruct_sensing_playback
 
     from battle_client.sensing import SensingCursor, SensingProjectionError
     from battle_client.session import ReplaySession
@@ -641,8 +643,10 @@ def _build_documents(
     progress("reconstructing")
     try:
         playback = reconstruct_sensing_playback(replay_path, trace_path, result_path=result_path)
-    except Exception as exc:  # any verifier refusal: the evidence is unusable
-        raise SpectatorExportError(EVIDENCE_UNVERIFIED, f"match evidence did not verify: {exc}") from None
+    except ArtifactIntegrityError as exc:
+        raise SpectatorExportError(EVIDENCE_UNVERIFIED, str(exc)) from None
+    except Exception as exc:  # fail closed on reconstruction errors
+        raise SpectatorExportError(RECONSTRUCTION_FAILED, str(exc)) from None
     if playback.ruleset_id != BYTEFRAY_RULESET_V6_ALPHA1_ID:
         raise SpectatorExportError(UNSUPPORTED_RULESET, f"unsupported ruleset {playback.ruleset_id}")
     outcome = verify_outcome(playback, _replay_terminal(replay_path), result)
@@ -652,22 +656,22 @@ def _build_documents(
     progress("projecting broadcast")
     try:
         broadcast_cursor = SensingCursor(playback, session, None)
+        report = broadcast_cursor.verification_report()
+        if not (report.artifact_pair_consistent and report.exchange_reconstructed):
+            raise SpectatorExportError(PROJECTION_FAILED, "broadcast view could not verify reconstructed facts")
+        regions = _tick_zero_regions(replay_path)
+        core_cells = {entrant: list(core_addresses(start, playback.arena_size)) for entrant, start in regions.items()}
+        broadcast = _broadcast(playback, broadcast_cursor, core_cells, result, outcome)
     except SensingProjectionError as exc:
-        raise SpectatorExportError(EVIDENCE_UNVERIFIED, str(exc)) from None
-    report = broadcast_cursor.verification_report()
-    if not (report.artifact_pair_consistent and report.exchange_reconstructed):
-        raise SpectatorExportError(EVIDENCE_UNVERIFIED, "match did not verify")
-    regions = _tick_zero_regions(replay_path)
-    core_cells = {entrant: list(core_addresses(start, playback.arena_size)) for entrant, start in regions.items()}
-    broadcast = _broadcast(playback, broadcast_cursor, core_cells, result, outcome)
+        raise SpectatorExportError(PROJECTION_FAILED, str(exc)) from None
 
     progress("projecting agent view")
     agent_name = next(e["name"] for e in result["entrants"] if e["agent_id"] == AGENT_ID)
     try:
         agent_cursor = SensingCursor(playback, session, AGENT_ID)
+        agent = _agent(agent_cursor, agent_name)
     except SensingProjectionError as exc:
-        raise SpectatorExportError(EVIDENCE_UNVERIFIED, str(exc)) from None
-    agent = _agent(agent_cursor, agent_name)
+        raise SpectatorExportError(PROJECTION_FAILED, str(exc)) from None
     match = {
         "match_id": playback.match_id,
         "result_id": result["result_id"],
@@ -703,7 +707,7 @@ def _write_presentation(
         }
     tick_ends = sum(1 for frame in broadcast["frames"] if frame["p"] == PHASE_CODES["TICK_END"])
     if tick_ends != extra["tick_end_boundaries_checked"]:
-        raise SpectatorExportError(EVIDENCE_UNVERIFIED, "broadcast tick boundaries disagree with the replay")
+        raise SpectatorExportError(PROJECTION_FAILED, "broadcast tick boundaries disagree with the replay")
     manifest = {
         "schema": MANIFEST_SCHEMA,
         "schema_version": MANIFEST_SCHEMA_VERSION,

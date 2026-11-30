@@ -1032,6 +1032,7 @@ def reconstruct_sensing_playback(
         )
 
     arena_size = loaded.header.config.arena_size
+    max_move_delta = policy.resolve_max_move_delta(arena_size)
     action_budget = loaded.header.config.instr_per_tick
 
     # Verify reset records have sensing_window = 27
@@ -1324,7 +1325,9 @@ def reconstruct_sensing_playback(
                             f"Tick {current_tick} decision {decision_index}: MOVE requires integer operand, got {op!r}"
                         )
                     if applied_res is not None and applied_res.status == "APPLIED":
-                        delta = op if op is not None else 0
+                        requested = op if op is not None else 0
+                        clamped = max(-max_move_delta, min(requested, max_move_delta))
+                        delta = policy.resolve_movement_displacement(clamped, arena_size)
                         assert current_anchor is not None
                         new_pos = (current_anchor + delta) % arena_size
                         anchors[proc_key] = new_pos

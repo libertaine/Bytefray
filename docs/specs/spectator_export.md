@@ -56,7 +56,10 @@ installed.
 5. **Reconstruction.** `reconstruct_sensing_playback(replay, trace, result_path=…)`
    verifies the trace binding footer (replay digest, match_id, entrants) and the
    result association, and independently rebuilds every sub-tick exchange fact.
-   It reconciles them with every replay tick snapshot (`evidence_unverified`).
+   Source-format, binding and association failures give `evidence_unverified`.
+   The exchange independently reconciles every replay tick snapshot, including
+   effective MOVE displacement under the recorded Ruleset. Reconstruction
+   failures after binding give `reconstruction_failed`.
 6. **Outcome.** The winner and termination reason are re-derived from the
    reconstructed final world under the engine's rule (`process_runtime`), then
    compared with the replay's terminal record and with `result.json`. Ticks,
@@ -70,7 +73,7 @@ installed.
    replay boundary. Agent A comes *only* from the receipt-only `SensingView`
    objects of `SensingCursor(entrant_id="A")`. Every key in `agent_a.json` must
    be on an explicit allowlist (`agent_view_leak`). Broadcast data is never
-   used to build Agent A's view.
+   used to build Agent A's view. Projection failures give `projection_failed`.
 8. **Sources unchanged.** The three sources are re-hashed and must equal the
    snapshot from step 3 (`source_changed`).
 9. **Install.** The files are written to a staging directory beside the output
