@@ -58,6 +58,7 @@ def _match(
     *,
     ticks: int = 6,
     processes=None,
+    starts=STARTS,
     ruleset: str = BYTEFRAY_RULESET_V6_ALPHA1_ID,
 ) -> Path:
     """Play one match into ``root/match`` and return that match directory."""
@@ -69,7 +70,7 @@ def _match(
     for index, script in enumerate(scripts):
         seat = "ABC"[index]
         spec = _agent(root / "agents" / seat.lower(), f"scripted_{seat.lower()}", script, processes[index], capabilities)
-        entrants.append(MatchEntrant.python(seat, f"scripted_{seat.lower()}", STARTS[index], spec))
+        entrants.append(MatchEntrant.python(seat, f"scripted_{seat.lower()}", starts[index], spec))
     match = root / "match"
     match.mkdir(parents=True)
     NativeMatchService().run(
@@ -250,17 +251,45 @@ def test_agent_document_never_carries_broadcast_or_outcome_fields(tie_export):
 # --- fail closed --------------------------------------------------------------
 
 
-def _tamper_trace_operand(match: Path) -> None:
+def _tamper_trace_operand(match: Path, operand: object = 17) -> None:
     lines = (match / "trace.jsonl").read_text(encoding="utf-8").splitlines()
     for index, line in enumerate(lines):
         record = json.loads(line)
         if record.get("record_type") == "decision_v2" and record["action"]["kind"] == "move":
-            record["action"]["operand"] += 1
+            record["action"]["operand"] = operand
             lines[index] = json.dumps(record)
             break
     else:  # pragma: no cover - the fixture always moves
         raise AssertionError("no move to tamper with")
     (match / "trace.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("start", "operand", "expected_anchor"),
+    [
+        (427, -79, 363),  # Original Mirage 0.1.0 displacement.
+        (427, -64, 363),
+        (427, -63, 364),
+        (480, 63, 31),
+        (480, 64, 32),
+        (480, 65, 32),
+        (12, -65, 460),
+        (91, 0, 91),
+    ],
+)
+def test_move_export_reconstructs_the_runtime_clamp_and_wrap(tmp_path, start, operand, expected_anchor):
+    match = _match(tmp_path, [[("move", operand)], QUIET], ticks=1, starts=(start, 220))
+    sources_before = _snapshot(match)
+    presentation = tmp_path / "presentation"
+    manifest = sx.export_presentation(match, presentation)
+    sx.verify_presentation(presentation, sources=manifest["sources"])
+    assert _snapshot(match) == sources_before
+
+    broadcast = json.loads((presentation / "broadcast.json").read_bytes())
+    first_move = next(f for f in broadcast["frames"] if f["kind"] == "move" and f["p"] == 1)
+    assert first_move["operand"] == operand
+    assert first_move["address"] == expected_anchor
+    assert ["A", "0", expected_anchor] in first_move["anchors"]
 
 
 def _drop_trace_binding(match: Path) -> None:
@@ -284,7 +313,9 @@ def _append_to_replay(match: Path) -> None:
 TAMPERING = {
     "replay changed": (_append_to_replay, sx.RESULT_UNVERIFIED),
     "trace missing": (lambda m: (m / "trace.jsonl").unlink(), sx.TRACE_MISSING),
-    "trace decision edited": (_tamper_trace_operand, sx.EVIDENCE_UNVERIFIED),
+    "trace decision edited": (_tamper_trace_operand, sx.RECONSTRUCTION_FAILED),
+    "boolean move operand": (lambda m: _tamper_trace_operand(m, True), sx.RECONSTRUCTION_FAILED),
+    "fractional move operand": (lambda m: _tamper_trace_operand(m, 1.5), sx.RECONSTRUCTION_FAILED),
     "trace binding removed": (_drop_trace_binding, sx.EVIDENCE_UNVERIFIED),
     "result winner rewritten": (lambda m: _edit_result(m, winner="A"), sx.OUTCOME_UNVERIFIED),
     "result score rewritten": (lambda m: _edit_result(m, score={"A": 999.0, "B": 0.0}), sx.OUTCOME_UNVERIFIED),
@@ -305,6 +336,20 @@ def test_tampered_or_incomplete_artifacts_are_refused(tie_match, tmp_path, case)
     assert caught.value.code == code, str(caught.value)
     assert not out.exists()
     assert _leftovers(tmp_path) == []
+
+
+def test_projection_failure_is_reported_separately(tie_match, tmp_path, monkeypatch):
+    from battle_client import sensing
+
+    def fail_projection(*args):
+        raise sensing.SensingProjectionError("could not project verified facts")
+
+    monkeypatch.setattr(sensing, "SensingCursor", fail_projection)
+    out = tmp_path / "out"
+    with pytest.raises(sx.SpectatorExportError, match="could not project verified facts") as caught:
+        sx.export_presentation(tie_match, out)
+    assert caught.value.code == sx.PROJECTION_FAILED
+    assert not out.exists()
 
 
 def test_a_foreign_trace_is_refused(tie_match, tmp_path):
@@ -508,7 +553,7 @@ def test_prepare_never_reuses_a_presentation_for_changed_sources(tie_match, tmp_
     _tamper_trace_operand(match)
     with pytest.raises(sx.SpectatorExportError) as caught:
         sx.prepare_presentation(match, cache)
-    assert caught.value.code == sx.EVIDENCE_UNVERIFIED
+    assert caught.value.code == sx.RECONSTRUCTION_FAILED
     assert [entry for entry in cache.iterdir()] == [first.directory]  # nothing new installed
 
 

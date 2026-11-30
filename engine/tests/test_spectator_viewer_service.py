@@ -225,8 +225,16 @@ def test_prepare_output_parsing():
     assert not sv.parse_prepare_output(ok, 3).ok
 
 
-def test_unavailable_messages_are_traceback_free():
-    assert sv.unavailable_message("evidence_unverified", "") == (
-        "The match trace and replay did not verify against each other."
-    )
-    assert "Detail: x" in sv.unavailable_message("unknown_code", "x")
+@pytest.mark.parametrize(
+    ("code", "message"),
+    [
+        ("result_unverified", "The match result or replay could not be verified."),
+        ("evidence_unverified", "The match evidence could not be verified. Check the trace and replay files."),
+        ("reconstruction_failed", "Bytefray could not reconstruct the match from its recorded trace and replay."),
+        ("projection_failed", "Bytefray could not build a Spectator view of the reconstructed match."),
+        ("output_failed", "Bytefray could not save the Spectator presentation."),
+        ("unknown_code", "Spectator could not prepare this match."),
+    ],
+)
+def test_unavailable_messages_are_traceback_free(code, message):
+    assert sv.unavailable_message(code, "detail") == f"{message}\n\nDetail: detail"
