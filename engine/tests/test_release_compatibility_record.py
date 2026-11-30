@@ -1,14 +1,14 @@
-"""The 6.0.0-alpha.2 compatibility record agrees with the code.
+"""The 6.0.0-alpha.3 compatibility record agrees with the code.
 
-docs/releases/BYTEFRAY_6_0_0_ALPHA_2_COMPATIBILITY.json is the single
+docs/releases/BYTEFRAY_6_0_0_ALPHA_3_COMPATIBILITY.json is the single
 authoritative compatibility declaration for this line
 (docs/COMPONENT_VERSIONING.md). These run tools/release_compatibility.py's
 checks, and the negative controls prove those checks actually catch a
 disagreement rather than passing vacuously.
 
-The published 5.1.0-alpha.1 and 6.0.0-alpha.1 records describe earlier
-releases, so only their generated pages are still checked against their own
-JSON.
+The published 5.1.0-alpha.1, 6.0.0-alpha.1 and 6.0.0-alpha.2 records describe
+earlier releases, so only their generated pages are still checked against
+their own JSON.
 """
 
 from __future__ import annotations
@@ -31,7 +31,8 @@ from tools.release_compatibility import (
 )
 
 RELEASES = Path(__file__).resolve().parents[2] / "docs" / "releases"
-RECORD = RELEASES / "BYTEFRAY_6_0_0_ALPHA_2_COMPATIBILITY.json"
+RECORD = RELEASES / "BYTEFRAY_6_0_0_ALPHA_3_COMPATIBILITY.json"
+PUBLISHED_6_0_A2_RECORD = RELEASES / "BYTEFRAY_6_0_0_ALPHA_2_COMPATIBILITY.json"
 PUBLISHED_6_0_A1_RECORD = RELEASES / "BYTEFRAY_6_0_0_ALPHA_1_COMPATIBILITY.json"
 PUBLISHED_5_1_RECORD = RELEASES / "BYTEFRAY_5_1_0_ALPHA_1_COMPATIBILITY.json"
 
@@ -49,7 +50,7 @@ def test_generated_summary_is_current(record: dict) -> None:
     markdown = companion_markdown(RECORD).read_text(encoding="utf-8")
     assert generated_block(markdown) == render_markdown(record), (
         "Rerun: python tools/release_compatibility.py "
-        "docs/releases/BYTEFRAY_6_0_0_ALPHA_2_COMPATIBILITY.json --write"
+        "docs/releases/BYTEFRAY_6_0_0_ALPHA_3_COMPATIBILITY.json --write"
     )
 
 
@@ -63,12 +64,19 @@ def test_published_6_0_alpha1_record_page_still_matches_its_own_record() -> None
     assert generated_block(markdown) == render_markdown(load_record(PUBLISHED_6_0_A1_RECORD))
 
 
-def test_release_record_retires_classic_and_names_the_bundled_spectator_build(record: dict) -> None:
-    """The release record describes the current runtime and pinned companion."""
+def test_published_6_0_alpha2_record_page_still_matches_its_own_record() -> None:
+    markdown = companion_markdown(PUBLISHED_6_0_A2_RECORD).read_text(encoding="utf-8")
+    assert generated_block(markdown) == render_markdown(load_record(PUBLISHED_6_0_A2_RECORD))
 
-    assert record["status"] == "released"
-    assert record["application"]["version"] == "6.0.0-alpha.2"
-    assert record["application"]["python_package_version"] == "6.0.0a2"
+
+def test_release_record_retires_classic_and_names_the_bundled_spectator_build(record: dict) -> None:
+    """The alpha.3 candidate record describes the current runtime and the unchanged
+    Spectator 0.1.0-alpha.2 companion."""
+
+    assert record["status"] == "candidate"
+    assert record["application"]["version"] == "6.0.0-alpha.3"
+    assert record["application"]["python_package_version"] == "6.0.0a3"
+    assert record["application"]["previous_release"] == "6.0.0-alpha.2"
     assert record["rulesets"]["default"] == "bytefray-rules-6-alpha1"
     assert [entry["id"] for entry in record["rulesets"]["offered"]] == ["bytefray-rules-6-alpha1"]
     assert "bytefray-rules-4" in record["rulesets"]["historical_readable_not_executable"]
@@ -152,10 +160,10 @@ def test_installer_agrees_with_the_record(record: dict) -> None:
 @pytest.mark.parametrize(
     ("old", "new"),
     [
-        ('#define AppVersion "6.0.0-alpha.2"', '#define AppVersion "5.1.0-alpha.1"'),
-        ('#define ReleaseTag "6.0.0-alpha.2"', '#define ReleaseTag "6.0.0-alpha.3"'),
-        ('#define PackageVersion "6.0.0a2"', '#define PackageVersion "5.1.0a1"'),
-        ('#define FileVersion "6.0.0.1020"', '#define FileVersion "5.1.0.1011"'),
+        ('#define AppVersion "6.0.0-alpha.3"', '#define AppVersion "5.1.0-alpha.1"'),
+        ('#define ReleaseTag "6.0.0-alpha.3"', '#define ReleaseTag "6.0.0-alpha.4"'),
+        ('#define PackageVersion "6.0.0a3"', '#define PackageVersion "5.1.0a1"'),
+        ('#define FileVersion "6.0.0.1030"', '#define FileVersion "5.1.0.1011"'),
         ("#define AppName \"Bytefray 6 Alpha\"", '#define AppName "Bytefray 5.1 Alpha"'),
         ("#define DataFolderName \"Bytefray 6 Alpha\"", '#define DataFolderName "Bytefray 5.1 Alpha"'),
     ],
@@ -182,7 +190,7 @@ def test_pyproject_mismatch_is_reported_for_a_candidate(record: dict, monkeypatc
     def fake(self: Path, *args, **kwargs) -> str:
         text = real(self, *args, **kwargs)
         if self.name == "pyproject.toml":
-            return text.replace('version = "6.0.0a2"', 'version = "5.1.0a1"')
+            return text.replace('version = "6.0.0a3"', 'version = "5.1.0a1"')
         return text
 
     monkeypatch.setattr(Path, "read_text", fake)
