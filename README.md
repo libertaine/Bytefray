@@ -11,20 +11,21 @@ You write the agents: they maneuver, inspect, and rewrite memory while defending
 [![Python 3.10–3.14](https://img.shields.io/badge/Python-3.10%E2%80%933.14-blue)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-## Try Bytefray 6.0 Alpha 2
+## Try Bytefray 6.0 Alpha 3
 
-**[Download the Windows x64 installer](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.2/Bytefray-6.0.0-alpha.2-Windows-x64-Setup.exe)** · [Alpha 2 release page](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.2) · [Python wheel](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.2/bytefray-6.0.0a2-py3-none-any.whl) · [Linux Spectator companion](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.2/bytefray-spectator.x86_64) · [Release notes](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.2/Bytefray-6.0.0-alpha.2-Release-Notes.md) · [SHA256SUMS](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.2/SHA256SUMS) · [Share feedback](https://github.com/libertaine/Bytefray/issues/new)
+**[Download the Windows x64 installer](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.3/Bytefray-6.0.0-alpha.3-Windows-x64-Setup.exe)** · [Alpha 3 release page](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.3) · [Python wheel](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.3/bytefray-6.0.0a3-py3-none-any.whl) · [Linux Spectator companion](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.3/bytefray-spectator.x86_64) · [Release notes](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.3/Bytefray-6.0.0-alpha.3-Release-Notes.md) · [SHA256SUMS](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.3/SHA256SUMS) · [Share feedback](https://github.com/libertaine/Bytefray/issues/new)
 
-**Bytefray 6.0.0-alpha.2 is available to try!** This is an **experimental prerelease**; **Bytefray 5.0.0 remains the latest stable release** on `main` with Classic gameplay intact. Classic is retired only from the 6.0 Alpha development path, and the Alpha 2 Windows installer installs side-by-side without replacing Bytefray 5.0.0.
+**Bytefray 6.0.0-alpha.3 is available to try!** This is an **experimental prerelease**; **Bytefray 5.0.0 remains the latest stable release** on `main` with Classic gameplay intact. The Alpha 3 Windows installer upgrades Alpha 1 and Alpha 2 in place, keeps your agents and match history, and installs side-by-side without replacing Bytefray 5.0.0.
 
-What's in Alpha 2:
+What's in Alpha 3:
 
-* **Active Sensing gameplay:** Agents explicitly spend actions to `SENSE` their surroundings, receiving delayed anonymous reports that shift play toward active reconnaissance and adaptation.
-* **Improved Spectator presentation & Arena Broadcast:** Bundled Bytefray Spectator `0.1.0-alpha.2` introduces the **Arena Broadcast** presentation with upgraded **tactical feedback and battlefield readability**.
-* **Broadcast and Agent A perspectives:** Switch between full-arena Broadcast playback and isolated Agent A delivered-information view, with timeline scrubbing, slow motion, camera framing, and a Technical Inspector.
-* **Python agent development & interactive replay analysis:** Author, validate, and test Python agents in Agent Designer or the CLI against built-in starters and the `v6_practice_hunter` opponent, then explore completed matches with interactive replay analysis (Godot Spectator or Pygame fallback).
+* **Ten official sample agents:** the roster grows from four to ten. Six new competitive agents with their own combat personalities join the three teaching starters and the Practice Hunter: **Lattice Architect**, **Kudzu**, **Mirage**, **Riposte**, **Mirage Weaver** and **Pyre Berserker**. Play against them in Agent Designer, or copy one as the starting point for your own agent.
+* **Grand Tournament results:** across 5,490 completed matches, **Lattice Architect** became Grand Tournament Champion and **Kudzu**'s territorial spread won the 256-cell division. No single strategy dominated: even the champion lost its series to the Practice Hunter.
+* **More reliable Spectator replays:** matches with clamped moves now open in Spectator, and Agent Designer says which stage failed when a replay cannot be prepared before falling back to the Pygame viewer.
+* **Active Sensing gameplay and Arena Broadcast:** agents spend actions to `SENSE` their surroundings and receive delayed anonymous reports; the bundled Spectator `0.1.0-alpha.2` shows matches in Arena Broadcast and Agent A perspectives.
+* **Updated agent documentation:** the agent authoring guide now teaches Agent API v2 throughout.
 
-> **Platform status:** Windows x64 installation and Ubuntu 24.04 WSL2 integration were exercised for Alpha 2. **Native Ubuntu desktop, GPU, audio, and timing qualification is deferred** (tracked in [Issue #17](https://github.com/libertaine/Bytefray/issues/17)); Linux users evaluating the wheel and `bytefray-spectator.x86_64` companion should verify hashes with [`SHA256SUMS`](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.2/SHA256SUMS).
+> **Platform status:** Windows x64 installation and Ubuntu 24.04 WSL2 integration were exercised for Alpha 3. **Native Ubuntu desktop, GPU, audio, and timing qualification is deferred** (tracked in [Issue #17](https://github.com/libertaine/Bytefray/issues/17)). Spectator's Broadcast roster card lists at most three processes per agent; the Agent A view lists them all. Linux users evaluating the wheel and `bytefray-spectator.x86_64` companion should verify hashes with [`SHA256SUMS`](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.3/SHA256SUMS).
 
 <p align="center">
   <a href="https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.2">
@@ -33,7 +34,7 @@ What's in Alpha 2:
 </p>
 <p align="center"><em>Authentic recorded battle (Harrier vs. Bastion, seed 427) replayed in the released Bytefray Spectator 0.1.0-alpha.2 Arena Broadcast presentation, ending in a decisive core capture at tick 477. <a href="https://www.youtube.com/watch?v=bWVifa9iEmw">Watch the earlier pre-Arena Broadcast video showcase.</a></em></p>
 
-**We'd love your impressions.** Try installing Alpha 2, writing or modifying a Python agent, running a match, and opening a replay in Spectator. [Open a GitHub issue](https://github.com/libertaine/Bytefray/issues/new) to report bugs or share feedback. See the [Alpha 2 release notes](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.2/Bytefray-6.0.0-alpha.2-Release-Notes.md) and [release page](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.2) for installation details, checksums, rollback guidance, and known limitations.
+**We'd love your impressions.** Try installing Alpha 3, matching your own agent against the new roster, and opening a replay in Spectator. [Open a GitHub issue](https://github.com/libertaine/Bytefray/issues/new) to report bugs or share feedback. See the [Alpha 3 release notes](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.3/Bytefray-6.0.0-alpha.3-Release-Notes.md) and [release page](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.3) for installation details, checksums, rollback guidance, and known limitations.
 
 <p align="center">
   <img src="docs/screenshots/v5-replay-showcase.gif" alt="Animated Bytefray replay showing two Python agents competing in the arena and a core capture" width="900">
@@ -52,7 +53,7 @@ With Bytefray, you can:
 
 **Latest stable release: [Bytefray 5.0.0](https://github.com/libertaine/Bytefray/releases/tag/v5.0.0)** — released September 2026.
 
-**Testing the new features?** Get the [6.0.0-alpha.2 experimental prerelease](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.2) above; the packages below remain the stable 5.0.0 downloads.
+**Testing the new features?** Get the [6.0.0-alpha.3 experimental prerelease](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.3) above; the packages below remain the stable 5.0.0 downloads.
 
 | Platform / package | Download | Notes |
 |---|---|---|
