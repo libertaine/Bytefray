@@ -47,3 +47,22 @@ boundaries, circular wrapping, zero displacement, malformed operands, and
 source binding. A Designer GUI test checks the reconstruction message, the
 diagnostic detail and the verified Pygame fallback. The full retained
 qualification records are under `BATTLE2-qualification/maint-r0-20261129`.
+
+## Persistent playfield labels (X3)
+
+X3 remains open because it did not reproduce. The test used the shipped
+Spectator 0.1.0-alpha.2 Windows executable in a disposable Windows Sandbox,
+with SHA-256
+`943f8ed71e23623db92dcf43469751e05e6515796fd2a80daea603c69e1928d6`.
+One viewer process opened original Grand Tournament presentations 8, 2, 1
+and 3 in that order through its folder picker. The run switched between
+Broadcast and Agent A and restarted two replays. All eleven captures showed
+the entrant titles and process labels of the loaded presentation, including
+after Practice Hunter's `hunter` and `keeper`. Agent A listed only the
+viewing entrant's own processes. No Spectator change was made.
+
+The report, captures, capture manifest and Sandbox scripts are retained in
+`BATTLE2-qualification/maint-r0-20261129`, starting at
+`MAINT_R0_X3_VIEWER_REPORT.md`. The manifest records one viewer process and
+the SHA-256 of every capture. A new attempt needs the presentation, viewer
+build, and load and perspective sequence from an observed occurrence.

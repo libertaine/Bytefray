@@ -2,6 +2,26 @@
 
 This changelog records notable user- and developer-visible changes to Bytefray.
 
+## [Unreleased]
+
+### Fixed — Spectator export of clamped moves
+
+- `bytefray spectator export`, `spectator prepare` and Designer's Spectator
+  launch accept matches in which an agent requested a MOVE beyond the
+  Ruleset's movement limit. The engine always clamped those moves. The
+  exporter's reconstruction applied the requested value instead, so it refused
+  the legal match, and Designer opened the Pygame viewer instead.
+  Reconstruction now applies the recorded Ruleset's limit, displacement and
+  circular wrap before it checks each anchor against the trace and replay.
+  Broadcast still shows the requested operand.
+- Export failures name the stage that failed. Source format, trace binding and
+  result association failures remain `evidence_unverified`. Reconstruction
+  failures on bound evidence report the new code `reconstruction_failed`, and
+  failures to build a view report `projection_failed`. Scripts that read the
+  JSON status line should accept both codes. Designer's Spectator Unavailable
+  message names the stage. It no longer reports a trace and replay mismatch for
+  these failures, and still opens the verified Pygame replay.
+
 ## [6.0.0-alpha.2]
 
 - Bundled Spectator 0.1.0-alpha.2 adds the Arena Broadcast presentation and improved tactical feedback, including READ discovery, contact reacquisition and core recovery cues.
