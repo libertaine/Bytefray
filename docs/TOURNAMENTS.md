@@ -27,18 +27,18 @@ Every match has a stable scheduled ID and a directory beneath `matches/` that
 contains its replay, canonical result, and compatibility summary where produced.
 The canonical match and result IDs are recorded in tournament state.
 
-A division must be entirely VM or entirely Python. Mixed VM/Python divisions
-are rejected before artifacts are created. Phase 6a exposes the service through
+Every entrant must be a discovered Agent API v2 Python agent. VM built-ins,
+blob manifests and Agent API v1 agents are retired from execution and are
+rejected before artifacts are created. Phase 6a exposes the service through
 the supported headless CLI:
 
 ```bash
-bytefray tournament runner writer seeker \
+bytefray tournament v6_practice_hunter v6_lattice_architect r0n_kudzu \
   --rounds 2 --seed 1337 --ticks 3000 --output runs/league
 ```
 
-Discovered Python agents use the same syntax, but every entrant in one division
-must resolve to Python. Built-ins and blob manifests form VM divisions. The CLI
-uses the normal writable data root, starter initialization, and agent discovery.
+The CLI uses the normal writable data root, starter initialization, and agent
+discovery.
 
 Rerunning the same request and output directory resumes completed canonical
 results. `--retry-failed` reruns state entries recorded as failed, rejected, or

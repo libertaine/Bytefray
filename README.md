@@ -168,7 +168,7 @@ This snapshot describes the shared engine mechanics that
 |---|---|
 | **Runtime** | Python 3.11–3.14 (CPython; qualified on Windows AMD64 and Linux x86_64) |
 | **Dependencies** | PyYAML for core engine; optional `pygame-ce` (replays) and `PySide6` (designer) |
-| **Arena Model** | Circular array of discrete memory cells (default 4096); 1-byte value (`0..255`) + last-writer ownership |
+| **Arena Model** | Circular array of discrete memory cells (default 512); 1-byte value (`0..255`) + last-writer ownership |
 | **Simulation** | Discrete-tick deterministic engine; chunked quota scheduling (`K = 2`, `Q = 8`) |
 | **Ruleset** | `bytefray-rules-6-alpha1`, Active Sensing (Alpha): spatial multi-process, seed-derived core placement, round-robin process selection, paid SENSE in place of passive enemy visibility |
 | **Agent API** | Agent API v2 (`reset`, `declare_processes`, `act`) |
@@ -184,10 +184,10 @@ This snapshot describes the shared engine mechanics that
 
 This overview describes the mechanics Active Sensing shares with the retired
 Classic Ruleset. Where they differ -- passive enemy visibility and the SENSE
-action -- see [V6 Alpha 1](#v6-alpha-1-decisions-from-delivered-information) above.
+action -- see [Bytefray 6 Alpha](#bytefray-6-alpha) above.
 
 ### Arena and Memory Ownership
-The arena is a circular array of discrete memory cells (default 4096 cells, wrapping at `arena_size`). Each cell stores an 8-bit integer value (`0..255`) and the identity of the entrant that wrote to it most recently. Unwritten cells have no owner.
+The arena is a circular array of discrete memory cells (default 512 cells, wrapping at `arena_size`). Each cell stores an 8-bit integer value (`0..255`) and the identity of the entrant that wrote to it most recently. Unwritten cells have no owner.
 
 ### Cores and Elimination
 Every entrant is assigned a contiguous 8-cell core (`CORE_SIZE = 8`). Core locations are derived deterministically from the match seed with a guaranteed minimum circular separation (64 cells) between entrants.
@@ -432,6 +432,8 @@ Launched via `bytefray design` or `bytefray-agent-designer`. Features:
 * Built-in code inspection, validation, test launcher, and replay browser.
 * **View Last Match** in Bytefray Spectator for supported Active Sensing (Alpha) matches, when
   Spectator is installed or configured (development branch; Pygame otherwise).
+  Spectator 0.1.0-alpha.2's Broadcast Squad Roster lists at most three processes
+  per entrant; the rest still appear on the arena ring and in the Agent A list.
 * **Replay History** (**History → Replay History…**): a searchable, filterable
   browser over every completed match Bytefray has written, including matches
   produced before the current result schema. Selecting a match with an

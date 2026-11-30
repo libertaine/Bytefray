@@ -92,9 +92,10 @@ Linux wheel uses `$XDG_DATA_HOME/bytefray`, or `~/.local/share/bytefray` when
 `XDG_DATA_HOME` is unset. Recognized source and editable checkouts continue to
 use the repository root.
 
-Packaged starter manifests are read-only resources. `bytefray agents` initializes
-missing Runner, Writer, Seeker, and Spiral manifests before listing the catalog,
-without overwriting user files:
+Packaged starter agents are read-only resources. `bytefray agents` installs any
+missing bundled sample agent (the ten Agent API v2 agents described in the
+[agent authoring guide](AGENT_AUTHORING.md#learning-from-the-bundled-agents))
+into the writable catalog before listing it, without overwriting user files:
 
 ```bash
 bytefray agents
@@ -110,7 +111,7 @@ always beside the selected replay.
 
 ```bash
 bytefray --help
-bytefray run --ticks 500 --quota 2 --a-type writer --b-type runner
+bytefray run --ticks 500 --a-type v6_practice_hunter --b-type r0n_kudzu
 bytefray replay --replay ~/.local/share/bytefray/runs/_loose/replay.jsonl \
   --renderer headless
 ```

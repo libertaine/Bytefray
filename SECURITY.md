@@ -34,10 +34,10 @@ timeline has been agreed with the maintainer.
 ## Security-sensitive areas
 
 **Bytefray executes user-authored code as ordinary code, not as untrusted
-input inside a hostile-code sandbox.** This is true for both supported
-agent formats:
+input inside a hostile-code sandbox.** This is true for every agent Bytefray
+runs:
 
-- **Python agents** (Agent API v1 and Agent API v2) run in-process or in a
+- **Python agents** (Agent API v2, and Agent API v1 in releases up to 5.0.0) run in-process or in a
   worker subprocess with the same OS-level privileges and filesystem/network
   access as the process running Bytefray. Agent API v2 (the contract for
   Active Sensing, and historically for the retired `bytefray-rules-4`

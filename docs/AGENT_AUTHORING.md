@@ -1,72 +1,70 @@
 # Bytefray Agent Authoring Guide
 
-Bytefray supports built-in and blob entrants in the native VM, and Python
-agents in homogeneous Python-versus-Python matches. Mixed Python/VM matches
-are not yet supported. V6 has retired Redcode/pMARS execution entirely;
-releases up to and including v5.0.0 supported Redcode warriors through a
-separate pMARS backend.
+Bytefray agents are Python programs written against
+[Agent API v2](AGENT_API_V2.md), the supported agent contract. Every match
+runs under **Active Sensing (Alpha)** (`bytefray-rules-6-alpha1`), the only
+product Ruleset, which is also what an omitted `--ruleset` means.
 
-## Agent forms
+## Supported and retired agent forms
 
-| Form | Execution path |
+| Form | Status |
 |---|---|
-| Built-in | Assembled into mutable native VM bytecode. |
-| Blob | Loaded directly as native VM bytecode. |
-| Python | Loaded through Agent API v1 (Ruleset v1/v2) or Agent API v2 (Ruleset v4) and run against another compatible Python agent. |
+| Python, Agent API v2 (`kind: python`, `api_version: 2`) | **Supported.** Created, validated, tested and run by every `bytefray` command and by Agent Designer. |
+| Python, Agent API v1 (`api_version: 1`) | Retired from execution. `agents validate` reports `agent_api_version_unsupported`, and a match refuses it. |
+| Native VM built-ins (`runner`, `writer`, …) and blob agents | Retired from execution. A match reports them as unknown agents. |
+| Redcode warriors | Retired from execution. |
+
+Recorded replays and results of retired forms remain readable. To run one,
+use the release that last executed it: Bytefray 5.0.0 for Agent API v1, VM
+and blob agents. [AGENT_API_V1.md](AGENT_API_V1.md) is kept as the historical
+v1 contract, and [COMPATIBILITY.md](COMPATIBILITY.md) records each
+retirement.
 
 User agents live under the configured writable data root in
 `agents/<discovery-name>/`. The directory name is the CLI discovery ID.
 
-## Recommended: scaffold a starting agent
+## Create an agent
 
-For current V5 process-agent authoring, select Agent API v2 explicitly:
-
-```bash
-bytefray agents create my_process_agent --api-version 2 --template annotated
-```
-
-This agent runs under Active Sensing (`bytefray-rules-6-alpha1`) when the
-ruleset is omitted; Classic (`bytefray-rules-4`) was retired after
-5.1.0-alpha.1. The examples below that omit
-`--api-version` retain the CLI's default of **Agent API v1**, which uses
-`bytefray-rules-2` for an omitted ruleset. Choose opponents with the same
-API generation; API v1 and v2 agents cannot share a match. See
-[V5_STARTER_AGENTS.md](V5_STARTER_AGENTS.md) for current API v2 examples.
-
-The fastest way to get a valid, immediately-discoverable Python agent is
+The fastest way to get a valid, immediately discoverable agent is
 `bytefray agents create`:
 
 ```bash
 bytefray agents create my_agent
 ```
 
-This writes `agents/my_agent/agent.yaml` and `agents/my_agent/agent.py`
-under the configured writable data root. The command refuses to touch an existing directory or file at
-that path — there is no `--force` — and prints the paths it wrote plus a
-suggested next command:
+This writes an Agent API v2 agent, `agents/my_agent/agent.yaml` and
+`agents/my_agent/agent.py`, under the configured writable data root. Agent
+API v2 is the default and the only accepted value of `--api-version`, so
+`--api-version 2` changes nothing and `--api-version 1` is refused. The
+command refuses to touch an existing directory or file at that path (there is
+no `--force`), and prints the paths it wrote plus a suggested next command:
 
 ```text
 agent: my_agent
+api_version: 2
 manifest: <data_root>/agents/my_agent/agent.yaml
 source: <data_root>/agents/my_agent/agent.py
 Run 'bytefray run --a-type my_agent --b-type <opponent>' to try it.
 ```
 
-Add `--template annotated` for a more heavily commented starting point that
-explains reading before writing, address wraparound, and the once-per-tick
-action budget inline, instead of the default minimal (`--template blank`)
-skeleton:
+`--template` chooses the starting point:
+
+| `--template` | Starting point |
+|---|---|
+| `blank` (default) | A minimal skeleton: one process that writes the cell it occupies. |
+| `annotated` | The same contract, heavily commented: reading before writing, address wraparound and the per-tick action budget. |
+| `window_scout`, `watchful_keeper`, `roaming_reacquirer` | A personal copy of a teaching starter, with its parameters and presets. Its manifest gets your ID as `name` and a `display` label such as `my_scout (Window Scout copy)`. |
 
 ```bash
-bytefray agents create my_agent --template annotated
+bytefray agents create my_annotated --template annotated
+bytefray agents create my_scout --template window_scout
 ```
 
-Agent Designer's **New Agent…** dialog offers the identical choice as a
-"Starting point" dropdown. Either template is a starting point to edit, not
-a strategy worth keeping as-is.
+Agent Designer's **New Agent…** dialog offers the same choices as its
+"Starting point" list. Every template is a starting point to edit, not a
+strategy worth keeping as-is.
 
-Edit the generated `agent.py`'s `act` method to replace the placeholder
-strategy, then validate before running a real match:
+Edit the generated `agent.py`, then validate before running a real match:
 
 ```bash
 bytefray agents validate my_agent
@@ -74,24 +72,25 @@ bytefray agents validate my_agent
 
 ## Validate before running
 
-`bytefray agents validate <agent-id>` discovers, loads, resets, and dry-runs one Python agent for a
-single deterministic tick, without running a full match:
+`bytefray agents validate <agent-id>` discovers, loads and resets one Python
+agent, calls `declare_processes()`, then dry-runs a single deterministic
+`act()` call, without running a full match:
 
 ```text
 agent: my_agent
 status: valid
-api_version: 1
-dry_run_action: WRITE operand=232 value=165
+api_version: 2
+dry_run_action: WRITE operand=0 value=165
 ```
 
-This proves the agent's declared API contract is satisfied for one
-deterministic dry-run tick — discoverable, loadable, reset successfully,
-and returning one action the selected runtime accepts. For API v2 it also
-calls and validates `declare_processes()` before the dry-run action. It does **not**
-prove the agent will win, survive, or avoid failing on a later tick, and
-it proves nothing about strategy quality, later-tick correctness, or
-security sandboxing — see [Agent Lab](AGENT_LAB.md) for what the `agents
-validate`/`test` timeout does and does not cover.
+This proves the agent satisfies the Agent API v2 contract for one
+deterministic dry-run call: it is discoverable, loadable, resets, declares a
+valid process roster and returns one action the runtime accepts. The dry run
+accepts `SENSE` (a Window Scout copy reports `dry_run_action: SENSE
+operand=91`). It does **not** prove the agent will win, survive, or avoid
+failing on a later tick, and it proves nothing about strategy quality,
+later-tick correctness, or security sandboxing — see [Agent Lab](AGENT_LAB.md)
+for what the `agents validate`/`test` timeout does and does not cover.
 
 On failure, `bytefray agents validate` reports a stable machine-readable
 `stage`/`code`, a human-readable `error` message, and exits `2` without a
@@ -100,29 +99,28 @@ raw traceback:
 ```text
 agent: my_agent
 status: invalid
-stage: load
-code: agent_import_failed
-error: Failed importing Python agent source ...: SyntaxError: ...
+stage: reset
+code: agent_reset_failed
+error: Python agent my_agent reset failed: RuntimeError: boom
+detail: RuntimeError
 ```
 
-Validation is currently supported for Python (`kind: python`) agents
-only; a built-in, blob, or unknown agent ID reports a clear
-unsupported/unknown result rather than a misleading pass. See
-[AGENT_API_V2.md](AGENT_API_V2.md) and [AGENT_API_V1.md](AGENT_API_V1.md)
-for the full contracts this checks. By default, `bytefray agents validate`
+Validation is supported for Python (`kind: python`) agents only. An Agent API
+v1 manifest fails at the `discovery` stage with
+`agent_api_version_unsupported`, and an unknown ID reports a clear unknown
+result rather than a misleading pass. See [AGENT_API_V2.md](AGENT_API_V2.md)
+for the full contract this checks. By default, `bytefray agents validate`
 runs its `reset()`/`declare_processes()`/`act()` calls through a supervised
-worker process with a 5-second
-per-call timeout (`--timeout`, see [Agent Lab](AGENT_LAB.md)) so a
-genuinely non-returning callback is reported and recovered rather than
-hanging the command forever. This is development-time hang
-**containment**, not a security sandbox: worker code runs with the same
-OS privileges as the CLI itself.
+worker process with a 5-second per-call timeout (`--timeout`, see
+[Agent Lab](AGENT_LAB.md)) so a genuinely non-returning callback is reported
+and recovered rather than hanging the command forever. This is
+development-time hang **containment**, not a security sandbox: worker code
+runs with the same OS privileges as the CLI itself.
 
-Create a second scaffolded agent (or point at an existing one), validate
-it too, and run them against each other:
+Run a validated agent against another one, such as the practice opponent:
 
 ```bash
-bytefray run --a-type my_agent --b-type other_python_agent --ticks 100
+bytefray run --a-type my_agent --b-type v6_practice_hunter --ticks 100
 ```
 
 The recommended author workflow is **create → validate → test → replay →
@@ -135,18 +133,12 @@ bytefray agents test my_agent
 bytefray replay --replay <reported-replay-path>
 ```
 
-See [AGENT_API_V1.md](AGENT_API_V1.md) for the full loading, lifecycle, and
-action contract the generated files satisfy.
-
-The scaffold command supports both API generations; the commands above use
-its API v1 default. For an API v2 process agent, use `--api-version 2` or
-study the packaged `v6_*` agents, which implement `reset(context)`,
-`declare_processes()`, and `act(observation)` as specified in
-[AGENT_API_V2.md](AGENT_API_V2.md). Omitting `--ruleset` resolves to
-`bytefray-rules-6-alpha1` (Active Sensing) — the only Ruleset any process
-agent can be run under (`bytefray-rules-4` and its two alphas are retired;
-see [COMPATIBILITY.md](COMPATIBILITY.md) and [releases/CLASSIC_RULESET_RETIREMENT.md](releases/CLASSIC_RULESET_RETIREMENT.md)). API-v1 and API-v2 entrants cannot be
-mixed in one match.
+The generated agent implements `reset(context)`, `declare_processes()` and
+`act(observation)`, as specified in [AGENT_API_V2.md](AGENT_API_V2.md).
+Omitting `--ruleset` resolves to `bytefray-rules-6-alpha1` (Active Sensing),
+the only Ruleset any agent can be run under. `bytefray-rules-4` (Classic) and
+its two alphas are retired; see [COMPATIBILITY.md](COMPATIBILITY.md) and
+[releases/CLASSIC_RULESET_RETIREMENT.md](releases/CLASSIC_RULESET_RETIREMENT.md).
 
 ## Learning from the bundled agents
 
@@ -182,20 +174,50 @@ the AGENT-R0-N research and the
 They are bundled unchanged, so the module docstrings of Kudzu, Mirage and
 Riposte still describe them as research candidates.
 
-| Agent | ID | Play style |
-| --- | --- | --- |
-| Mirage Weaver | `v6_mirage_weaver` | Lures hunters with fake core clusters and makes blink-step ambushes. Symmetric starts against Pyre Berserker can stall in repeated disruption. |
-| Pyre Berserker | `v6_pyre_berserker` | Sends two strikers around opposite arcs for a fast double-flank siege. Its undefended core is vulnerable if the opening attack fails. |
-| Lattice Architect | `v6_lattice_architect` | Builds a territorial lattice and uses it to spot targets for ranged siege. Fast attacks can reach its core before the lattice is ready. |
-| Kudzu | `r0n_kudzu` | Spreads along two fronts and retakes contested cells while a taproot repairs its core. It can struggle to cover large arenas. |
-| Mirage | `r0n_mirage` | Uses three self-defending fake cores to draw hunters away from a hidden strike. The illusions offer little against passive rivals, and the all-in leaves home exposed. |
-| Riposte | `r0n_riposte` | Disrupts intruders, repairs its core late each tick and follows attackers home. It can stall when an opponent breaks off before the counterattack. |
+| Agent | ID | Processes | Play style |
+| --- | --- | ---: | --- |
+| Mirage Weaver | `v6_mirage_weaver` | 3 | Lures hunters with fake core clusters and makes blink-step ambushes. Symmetric starts against Pyre Berserker can stall in repeated disruption. |
+| Pyre Berserker | `v6_pyre_berserker` | 2 | Sends two strikers around opposite arcs for a fast double-flank siege. Its undefended core is vulnerable if the opening attack fails. |
+| Lattice Architect | `v6_lattice_architect` | 3 | Builds a territorial lattice and uses it to spot targets for ranged siege. Fast attacks can reach its core before the lattice is ready. |
+| Kudzu | `r0n_kudzu` | 7 | Spreads along two fronts and retakes contested cells while a taproot repairs its core. It can struggle to cover large arenas. |
+| Mirage | `r0n_mirage` | 5 | Uses three self-defending fake cores to draw hunters away from a hidden strike. The illusions offer little against passive rivals, and the all-in leaves home exposed. |
+| Riposte | `r0n_riposte` | 3 | Disrupts intruders, repairs its core late each tick and follows attackers home. It can stall when an opponent breaks off before the counterattack. |
+
+**Spectator shows at most three processes per entrant in Broadcast.** The
+bundled Spectator 0.1.0-alpha.2 Broadcast perspective lists at most three
+processes in each entrant's Squad Roster card, with no count of the rest, so
+Mirage shows three of five and Kudzu three of seven. The hidden processes
+still play, still appear in the arena ring, and are complete in the exported
+presentation. The Agent A perspective lists every process of the entrant it
+follows. This is a display limit of the viewer, not lost match data.
+
+### Start from a bundled agent
 
 To start from a teaching starter, pass `--template window_scout`,
 `--template watchful_keeper` or `--template roaming_reacquirer` to
-`bytefray agents create`. To start from another bundled agent, copy its
-directory to `agents/<new id>`, set `name` in its `agent.yaml` to the same
-id, and edit `agent.py`. See
+`bytefray agents create`, as shown above.
+
+To start from any other bundled agent, copy its folder rather than editing it
+in place:
+
+1. Copy `agents/<bundled id>/` to `agents/<new id>/`. The folder name is the
+   new agent's ID.
+2. In the copy's `agent.yaml`, set `name` to the new ID and give `display` a
+   label of your own. Discovery uses the folder name, but an unchanged
+   `display` lists two agents with the same label in Designer and
+   `bytefray agents`.
+3. Edit `agent.py`, then validate and test the copy:
+
+```bash
+bytefray agents validate my_kudzu
+bytefray agents test my_kudzu --opponent v6_lattice_architect
+```
+
+Bytefray manages only the ten bundled IDs. It installs a missing bundled
+agent, and refreshes one only when its folder is an untouched copy of an
+earlier bundled release. A bundled-ID folder you edited, or created yourself,
+is kept as it is, and other agent folders are never touched. A copy under a
+new ID also keeps the original available as a reference opponent. See
 [Agent Lab](AGENT_LAB.md#evaluating-a-candidate) for an `agents evaluate`
 example using compatible Python opponents.
 
@@ -206,24 +228,26 @@ different questions:
 
 | | `agents validate` | `agents test` |
 |---|---|---|
-| Question | Can the agent satisfy one Agent API lifecycle call? | Can the agent execute through real match semantics for a short development run, and what happened? |
-| Execution | One `reset()`, one `act()`, no VM, no arena, no opponent. | A real match, up to 200 ticks, against a real opponent. |
+| Question | Can the agent satisfy one Agent API lifecycle pass? | Can the agent execute through real match semantics for a short development run, and what happened? |
+| Execution | One `reset()`, one `declare_processes()`, one `act()`; no arena, no opponent. | A real match, up to 200 ticks, against a real opponent. |
 | Artifacts | None -- a dry run produces no replay/result. | Canonical `replay.jsonl`/`result.json`/`summary.json`, identical in shape to `bytefray run`'s. |
 | A forfeit/exception in the checked callback | The one validation failure reported -- validation itself failed. | One entrant's outcome within an otherwise successfully executed match -- the *test* still succeeded. |
 
-`bytefray agents test <agent-id>` runs the agent under test against either an internal
-reference Python opponent or, with `--opponent <agent-id>`, another
-discovered Python agent, through the exact production match machinery
-(`NativeMatchService`) that `bytefray run` uses -- there is no separate
-test-only simulation loop, result format, or replay format. `--seed`
-(default: the project's own default seed, `1337`) and `--ticks` (default:
-`200`, a short development-loop budget distinct from `bytefray run`'s
-default of `3000`) override the match's seed and tick budget:
+`bytefray agents test <agent-id>` runs the agent under test against either the
+bundled practice opponent `v6_practice_hunter` or, with
+`--opponent <agent-id>`, another discovered Python agent, through the exact
+production match machinery (`NativeMatchService`) that `bytefray run` uses --
+there is no separate test-only simulation loop, result format, or replay
+format. `--seed` (default: the project's own default seed, `1337`) and
+`--ticks` (default: `200`, a short development-loop budget distinct from
+`bytefray run`'s default of `3000`) override the match's seed and tick budget:
 
 ```text
 agent: my_agent
-opponent: reference
+opponent: v6_practice_hunter
+ruleset: bytefray-rules-6-alpha1
 seed: 1337
+arena: 512
 ticks: 117/200
 winner: my_agent
 termination: last_agent_standing
@@ -248,7 +272,7 @@ A test-agent forfeit, death, or loss within a completed match is one
 case. If the agent under test itself fails to load, import, or `reset()`
 before tick zero, that is exit `0` too (the evaluation succeeded; it just
 found nothing to run), with no replay/result/summary produced, since the
-canonical match never began:
+canonical match never began. The trace of the failed call is still written:
 
 ```text
 agent: my_agent
@@ -259,6 +283,7 @@ error: Python agent my_agent reset failed: RuntimeError: boom
 detail: RuntimeError
 result: none
 replay: none
+trace: <data_root>/runs/agents_test/my_agent/<run-label>/trace.jsonl
 ```
 
 The identical rule applies to an **explicitly selected `--opponent`**: it
@@ -276,6 +301,7 @@ error: Python agent other_python_agent reset failed: RuntimeError: boom
 detail: RuntimeError
 result: none
 replay: none
+trace: <data_root>/runs/agents_test/my_agent/<run-label>/trace.jsonl
 ```
 
 Only a problem that is *not* a fact about evaluated user code returns
@@ -290,7 +316,11 @@ bundled fixture is broken -- not a result about your agent.
 the printed `bytefray replay --replay <path>` command as a separate, explicit next
 step. If you want to compare more than one opponent, or run more than a
 short development match, use `bytefray tournament` or `bytefray run`
-directly -- see [TOURNAMENTS.md](TOURNAMENTS.md).
+directly -- see [TOURNAMENTS.md](TOURNAMENTS.md):
+
+```bash
+bytefray tournament my_agent v6_practice_hunter v6_lattice_architect --ticks 3000
+```
 
 ## Debugging with Agent Lab: trace, inspect, diverge
 
@@ -305,7 +335,7 @@ and more examples; this section is the quick-start version.
 **Trace is not replay.** `replay.jsonl` is the canonical match record —
 what actually happened in the arena, tick by tick, and is what
 `bytefray replay` renders. `trace.jsonl` is a separate, optional
-development artifact — what your agent was *shown* (`Observation`) and
+development artifact — what your agent was *shown* (`ObservationV2`) and
 what it *decided* (`AgentAction` or a failure diagnostic) at each call
 that produced that replay. Use replay to see the match; use trace to see
 your agent's reasoning.
@@ -377,8 +407,8 @@ Changed settings/source label retained earlier output without rewriting it.
 
 Roaming Reacquirer is the third experimental Active Sensing starter. Create a copy
 with **New Agent → Roaming Reacquirer — personal copy**, or
-`bytefray agents create my_reacquirer --template roaming_reacquirer`, and select
-**Active Sensing (Alpha)** explicitly, as for Keeper. It scans relative to its
+`bytefray agents create my_reacquirer --template roaming_reacquirer`. It scans
+relative to its
 own anchor. A positive receipt is an anonymous historical sample: it holds the
 smallest address and pays `rescan_wait` READs before it rescans that address.
 If an applied rescan omits the address, it records only "absent in a newer
@@ -394,8 +424,9 @@ The same create → validate → test → replay loop is also available from the
 PySide6 Agent Designer's **Agent Development** tab (`bytefray-agent-designer`
 or `bytefray design`), without touching a terminal:
 
-1. **New Agent…** prompts for an agent id and a "Starting point" (Blank or
-   Annotated Example), then calls the identical scaffold used by
+1. **New Agent…** prompts for an agent id and a "Starting point" (Blank,
+   Annotated Example, or a personal copy of one of the three teaching
+   starters), then calls the identical scaffold used by
    `bytefray agents create --template ...` (an id that would be rejected by
    the CLI is rejected here too, with the same rule shown inline). The new
    agent is selected automatically once created.
@@ -413,8 +444,9 @@ or `bytefray design`), without touching a terminal:
    is selectable, so a long error (a file path plus a Python exception
    message) can be copied out rather than only read.
 4. **Development Test** runs `bytefray agents test <agent-id>` with the
-   panel's Opponent (default `Reference`), Seed (default `1337`), Ticks
-   (default `200`), and **Timeout (s)** (default `5.0`) options, mirroring
+   panel's Opponent (default **Practice Hunter (v6_practice_hunter) —
+   default**), Seed (default `1337`), Ticks (default `200`), and
+   **Timeout (s)** (default `5.0`) options, mirroring
    `--opponent`/`--seed`/`--ticks`/`--timeout` exactly (see "Debugging with
    Agent Lab" above for what the timeout does). The result area shows
    "Last development test: Complete" with winner/termination/ticks and any
@@ -451,37 +483,44 @@ just an unconditional process kill.
 
 ## Underlying file format (manual reference)
 
-This section documents the same minimal (`--template blank`) shape by hand,
-useful when you want to understand or hand-edit the underlying manifest/
-source format rather than start from the generated files. It intentionally
-matches what `bytefray agents create` generates with no `--template` flag.
+This section documents the minimal (`--template blank`) shape by hand,
+useful when you want to understand or hand-edit the underlying
+manifest/source format rather than start from the generated files. It matches
+what `bytefray agents create` generates with no `--template` flag.
 
 `agents/example/agent.yaml`:
 
 ```yaml
 kind: python
-api_version: 1
+api_version: 2
 entrypoint: agent.py:create_agent
 version: "0.1.0"
 ```
 
+`kind: python` and `api_version: 2` are required; any other API version is
+refused. `entrypoint` names `<file>:<factory>` inside the agent folder.
+
 `name`/`display` are recognized but deliberately omitted here: agent
-identity is always the directory basename, never a manifest field, so
-adding a `name` that merely duplicates the directory risks silently
-drifting from it if the directory is later renamed.
+identity is always the directory basename, never a manifest field. `display`
+is the label Designer and `bytefray agents` show. The bundled agents and the
+starter copies set both, which is why a copied bundled agent needs its own
+`display`.
 
 ### Optional manifest sections
 
-| Key | Applies to | Meaning |
-| --- | --- | --- |
-| `description` | any | Free text shown in listings. |
-| `defaults` | VM/blob agents | The historical free-form parameter block. Untyped, unvalidated, unknown keys allowed. Preserved unchanged; see below. |
-| `parameters` | `api_version: 2` only | A declared parameter schema (5.0.0a1). |
-| `presets` | `api_version: 2` only | Named, schema-validated parameter sets (5.0.0a1). Requires `parameters`. |
+| Key | Meaning |
+| --- | --- |
+| `name` | Informational. Discovery always uses the folder name. |
+| `display` | The label shown in Designer and `bytefray agents`. |
+| `description` | Free text shown in listings. |
+| `parameters` | A declared parameter schema. |
+| `presets` | Named, schema-validated parameter sets. Requires `parameters`. |
+| `capabilities` | `{version: 1, required: [sense]}` declares that the agent needs `SENSE`. A Ruleset without it is refused before agent code runs. Active Sensing provides it. Omit the block if the agent never senses. |
 
-Both `parameters` and `presets` are **optional and additive**. A manifest
-that declares neither behaves exactly as it did before they existed, and no
-historical agent was retrofitted with them.
+`parameters`, `presets` and `capabilities` are **optional and additive**. A
+manifest that declares none of them is valid. The bundled agents' manifests
+are JSON documents named `agent.yaml`; JSON is valid YAML, so either style
+works.
 
 ```yaml
 kind: python
@@ -515,9 +554,9 @@ presets:
 ```
 
 Resolution is always `schema defaults < selected preset < explicit
-overrides`, and the resolved values reach an Agent API v2 agent as
-`context.parameters` in `reset()`. Full semantics, the exact coercion rules
-(including the explicit boolean vocabulary), and the CLI flags are in
+overrides`, and the resolved values reach the agent as `context.parameters`
+in `reset()`. Full semantics, the exact coercion rules (including the explicit
+boolean vocabulary), and the CLI flags are in
 [AGENT_API_V2.md](AGENT_API_V2.md#m-parameters-and-presets).
 
 **Invalid declarations are rejected when the agent is resolved**, before any
@@ -535,91 +574,118 @@ presets:
   typo: { values: { no_such_parameter: 1 } }                # must be a declared key
 ```
 
-Two further rules exist so a manifest can never mean two things at once:
-
-- A `parameters` section requires `api_version: 2`. Resolved values are
-  delivered on `MatchContextV2`, so an agent that could never receive them
-  may not declare them.
-- A manifest may declare **either** `parameters` **or** a non-empty legacy
-  `defaults:` block, never both.
-
-**Compatibility for manifests without a schema.** Nothing changes. Values
-supplied to such an agent (through `$BYTEFRAY_AGENT_A_PARAMS_JSON`, which
-the Agent Designer's *Agent Params* tab exports, or `--a-param`) pass
-through free-form and unvalidated exactly as before, and unknown keys are
-still accepted. Strictness — unknown keys rejected, values type-checked and
-range-checked — applies only to an agent that opted in by declaring a
-schema.
+A manifest may declare **either** `parameters` **or** a non-empty legacy
+`defaults:` block, never both. A manifest without a schema accepts values
+supplied through `$BYTEFRAY_AGENT_A_PARAMS_JSON` (which the Agent Designer's
+*Agent Params* tab exports) or `--a-param` free-form and unvalidated, and
+unknown keys are still accepted. Strictness — unknown keys rejected, values
+type-checked and range-checked — applies only to an agent that opted in by
+declaring a schema.
 
 `agents/example/agent.py`:
 
 ```python
-from battle_engine.agent_api import ActionKind, AgentAction, MatchContext, Observation
+"""Starting point for a Bytefray Agent API v2 process agent."""
+
+from battle_engine.agent_api import (
+    ActionKindV2,
+    AgentAction,
+    MatchContextV2,
+    ObservationV2,
+    ProcessDeclaration,
+)
 
 
-class ExampleAgent:
-    def reset(self, context: MatchContext) -> None:
+class Agent:
+    def reset(self, context: MatchContextV2) -> None:
+        # Called once before tick 0. Save whatever state your strategy needs.
         self.rng = context.rng
+        self.signature = 0xA5
 
-    def act(self, observation: Observation) -> AgentAction:
-        # One callback returns exactly one charged battlefield operation.
-        address = self.rng.randrange(256)
-        return AgentAction(ActionKind.WRITE, address, 0xA5)
+    def declare_processes(self) -> list[ProcessDeclaration]:
+        # Called once after reset. Declares the processes this agent runs and
+        # how its per-tick action budget is split between them; shares must
+        # total 1.0. One process is the simplest thing that works.
+        return [ProcessDeclaration(id="main", reach=1, share=1.0)]
+
+    def act(self, observation: ObservationV2) -> AgentAction:
+        # Called once per scheduled action; must return exactly one
+        # AgentAction. Strategy goes here. This starting point claims the
+        # cell the active process currently occupies.
+        return AgentAction(
+            kind=ActionKindV2.WRITE,
+            operand=observation.self_anchor,
+            value=self.signature,
+        )
 
 
-def create_agent() -> ExampleAgent:
-    return ExampleAgent()
+def create_agent() -> Agent:
+    return Agent()
 ```
 
-Both selected agents must resolve to `kind: python`. Selecting a Python agent
-against a built-in or blob produces a clear unsupported-composition error.
+Every entrant in a match must be an Agent API v2 Python agent.
 
 ## Runtime model
 
 The factory is called once per load and must return an object with callable
-`reset(context)` and `act(observation)` methods. The engine creates a fresh
-instance and independent deterministic RNG for each entrant, calls `reset`
-exactly once, then permits up to `--quota` actions per tick.
+`reset(context)`, `declare_processes()` and `act(observation)` methods. The
+engine creates a fresh instance and an independent deterministic RNG
+(`context.rng`) for each entrant, then calls `reset` once, `declare_processes`
+once, and `act` once for every action the entrant is scheduled to take.
 
 Each load also executes a fresh private module. Module globals persist within
 one entrant's match, but they are not reused by a later match or another entrant,
 even when the same source file is selected again.
 
-Entrants execute sequentially in slot order. A completes its quota before B,
-so A's writes are visible to B later in that tick. Internal Python computation
-is not charged or sandboxed; fairness is defined as equal charged battlefield
-operations.
+An entrant is a team of one or more processes, declared once and fixed for the
+whole match. Each entrant gets eight actions per tick in total, split among
+its processes by their declared shares; more processes buy positions and
+roles, never more actions. Entrants are scheduled in chunks of two actions,
+and the starting entrant rotates from tick to tick. Internal Python
+computation is not charged or sandboxed; fairness is defined as equal charged
+battlefield operations.
 
-Observations contain only the entrant's tick, identity, controller PC, A/P/Z
-state, last read byte, and alive state. They contain no arena, ownership map,
-score, opponent state, or engine objects.
+Each `act()` call receives an `ObservationV2` for the acting process: the
+tick, its process ID, anchor and reach, the address and size of the entrant's
+own core, and feedback from that process's previous action. Enemy positions
+are never given passively: `visible_enemy_anchor_addresses` is always empty
+under Active Sensing, and contacts arrive only as `SENSE` receipts in
+`previous_sense_anchors`. Observations never reveal an enemy core, enemy
+process identities, or engine objects.
 
-Available action kinds are:
+Available action kinds (`ActionKindV2`) are:
 
 ```text
-NOP, SET_A, ADD_A, READ, WRITE,
-SET_P, ADD_P, JUMP, JUMP_IF_ZERO, HALT
+READ   absolute address within the process's reach
+WRITE  absolute address within reach, plus an integer value
+MOVE   signed delta from the process's anchor, clamped to ±64, then wrapped
+SENSE  absolute target within reach; the anonymous enemy anchors within ±27
+       cells arrive at that process's next callback
 ```
 
-See [AGENT_API_V1.md](AGENT_API_V1.md) for exact operands, wrapping, read/write
-semantics, deterministic seed derivation, and typed failures.
+An entrant is eliminated when it owns none of the eight cells of its own core.
+See [AGENT_API_V2.md](AGENT_API_V2.md) for exact operands, wrapping,
+read/write semantics, deterministic seed derivation, quota allocation and
+typed failures.
 
 ## Failure behavior
 
-Import, factory, contract, and reset failures reject the match before tick zero
-and leave no replay or summary that can be mistaken for success. An act
-exception, malformed action, unsupported action, or invalid operand forfeits
-that entrant; a normal `HALT` simply ends it. The match continues while another
-entrant remains. Forfeits produce stable structured replay events without raw
-exception text or tracebacks and do not create opponent kills.
+Import, factory, contract, `reset()` and `declare_processes()` failures
+reject the match before tick zero and leave no replay or summary that can be
+mistaken for success. An `act()` exception or an invalid action forfeits that
+entrant; the match continues while another entrant remains. A `READ`, `WRITE`
+or `SENSE` aimed outside the acting process's reach is not a failure: it is
+reported as not applied and still costs the action. Forfeits produce stable
+structured replay events without raw exception text or tracebacks and do not
+create opponent kills.
 
-## Not yet implemented
+## Not supported
 
-- mixed Python/VM or Python/blob matches;
-- corruptible Python executable cores or arena-based Python mortality;
-- Python replication or redundant-core architectures;
-- human-controlled entrants; and
-- mixed-runtime or GUI-managed tournament execution.
+- matches that mix Agent API generations or runtimes: every entrant must be
+  an Agent API v2 Python agent;
+- spawning, retiring or destroying processes during a match: the declared
+  roster is fixed; and
+- human-controlled entrants.
 
 `bytefray agents validate`/`test` (and the Designer's Validate/Test) are
 supervised with a timeout by default (see "Debugging with Agent Lab"
@@ -633,10 +699,11 @@ arbitrary in-process computation and runs with the same OS privileges as
 Bytefray itself; this is development-time hang containment, never a
 security boundary. Run only agents you trust.
 
-## Other formats
+## Retired formats
 
-The native built-ins are `runner`, `writer`, `bomber`, `flooder`, `spiral`, and
-`seeker`; their exact VM behavior is documented in [RULES.md](RULES.md). A blob
-agent supplies `model.blob`. Redcode agents did not participate in Agent API
-scheduling and are no longer executable in V6 (see [RULES.md](RULES.md)'s
-"Redcode/pMARS — not Ruleset v1 (historical)").
+The native VM built-ins (`runner`, `writer`, `bomber`, `flooder`, `spiral` and
+`seeker`), blob agents (`model.blob`), Agent API v1 Python agents and Redcode
+warriors are retired from execution. Their exact historical behavior is
+documented in [RULES.md](RULES.md) and [AGENT_API_V1.md](AGENT_API_V1.md), and
+their recorded artifacts remain readable. Bytefray 5.0.0 is the last release
+that runs them.

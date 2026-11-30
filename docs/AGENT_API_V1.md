@@ -1,8 +1,17 @@
 # Agent API v1 Technical Contract
 
-This document describes the implemented Bytefray Python Agent API v1. The current
-runtime supports deterministic Python-versus-Python matches through the native
-match service. VM/Python mixed matches remain unsupported.
+> **Historical.** Agent API v1 is retired from execution on this development
+> line: `agents create` no longer scaffolds it, `agents validate` reports an
+> `api_version: 1` manifest as `agent_api_version_unsupported`, and a match
+> refuses it. Bytefray 5.0.0 is the last release that runs v1 agents, and
+> their recorded artifacts remain readable. This contract is kept as that
+> historical record. Write new agents against
+> [Agent API v2](AGENT_API_V2.md); see the
+> [agent authoring guide](AGENT_AUTHORING.md).
+
+This document describes the Bytefray Python Agent API v1 as implemented through
+5.0.0. That runtime supported deterministic Python-versus-Python matches through
+the native match service. VM/Python mixed matches were unsupported.
 
 ## Loading contract
 
