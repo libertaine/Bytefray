@@ -570,7 +570,8 @@ naming a retired Ruleset (including `bytefray-rules-4`) is rejected during
 preset loading as retired, even if the command supplies an override. Omitting
 the field (and `--ruleset`) evaluates under Active Sensing. Its other settings
 must still satisfy the methodology, including arena size 512.
-Group evaluation remains restricted to Ruleset v2/API v1.
+Multi-entrant group evaluation (`--group`) is retired; see
+[Group evaluation (retired)](#group-evaluation-retired).
 
 Since v1.6, a small YAML file can save an opponent/seed/ticks/orientation
 combination you run repeatedly, instead of retyping the same flags every
@@ -857,20 +858,23 @@ The Agent Development tab's **Evaluate…** dialog has two explicit modes:
 
 - **Pairwise** is the existing default. It retains Candidate, optional
   Baseline, Opponents, and the recommended both-orientations control.
-- **Group (3+ entrants)** uses Ruleset v2 and labels the persisted candidate
-  role as the **Focus agent**. Select at least two additional roster members;
-  the read-only preview then shows the exact canonical seeds, standard
-  layouts, distinct seat assignments, and cell count that will execute.
+- **Group (3+ entrants)** is retired. It required Ruleset v2, which is no
+  longer executable, so selecting it shows "Group evaluation is retired (V6
+  Phase 2B.12)" and Run stays disabled.
 
 Pairwise results retain Candidate/Opponent/orientation language and allow an
-exact **Test in Agent Lab** rerun. Group results instead show Roster, Layout,
+exact **Test in Agent Lab** rerun. Earlier group results instead show Roster, Layout,
 and Seat assignment. Their canonical **Open Replay** action remains available,
 but Agent Lab rerun is disabled because `agents test` has a pairwise-only
 signature and cannot faithfully reproduce a multi-entrant cell.
 
-### Group evaluation (Ruleset v2)
+### Group evaluation (retired)
 
-Run three or more agents together in every cell with:
+Multi-entrant evaluation required Ruleset v2 (`bytefray-rules-2`), which V6
+Phase 2B.12 retired, so `--group` is refused with a message saying so.
+Existing group evaluation artifacts (schema 6) remain readable. The rest of
+this section describes those artifacts. Bytefray 5.0.0 and earlier ran three
+or more agents together in every cell with:
 
 ```bash
 bytefray agents evaluate focus_agent --ruleset bytefray-rules-2 --group \

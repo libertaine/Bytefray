@@ -12,7 +12,7 @@ evaluation history, revisions, and package operations to the authoritative
   result, and open its replay.
 - **Advanced** tab: configure matches and per-agent parameters, browse replays,
   and inspect canonical result artifacts.
-- **Agent Development** tab: create, validate, and development-test Agent API v1
+- **Agent Development** tab: create, validate, and development-test Agent API v2
   Python agents; inspect traces/replays; run evaluations; and export
   `.bytefray-agent` packages.
 - **Tools** menu: run tournaments, browse/compare evaluation history, inspect or

@@ -4,6 +4,24 @@ This changelog records notable user- and developer-visible changes to Bytefray.
 
 ## [Unreleased]
 
+### Added — six competitive sample agents
+
+- Bytefray bundles ten Active Sensing sample agents. Six competitive samples
+  join the three teaching starters and Practice Hunter: Mirage Weaver
+  (`v6_mirage_weaver`), Pyre Berserker (`v6_pyre_berserker`), Lattice
+  Architect (`v6_lattice_architect`), Kudzu (`r0n_kudzu`), Mirage
+  (`r0n_mirage` 0.1.1) and Riposte (`r0n_riposte`).
+- They install into the data folder's `agents/` catalog with the other bundled
+  agents. They are available in Designer, `bytefray run` and
+  `bytefray tournament`. An existing folder with one of these IDs is preserved
+  unless it is an untouched older bundled copy.
+- Their Python sources are byte-identical to the research versions. Only the
+  manifest display names and descriptions were written for the product.
+  Mirage 0.1.1 corrects the 0.1.0 research version's stand-off stall and its
+  out-of-range MOVE requests.
+- The [agent authoring guide](docs/AGENT_AUTHORING.md#learning-from-the-bundled-agents)
+  lists each agent's play style and known weakness. No balance claim is made.
+
 ### Fixed — Spectator export of clamped moves
 
 - `bytefray spectator export`, `spectator prepare` and Designer's Spectator
@@ -21,6 +39,66 @@ This changelog records notable user- and developer-visible changes to Bytefray.
   JSON status line should accept both codes. Designer's Spectator Unavailable
   message names the stage. It no longer reports a trace and replay mismatch for
   these failures, and still opens the verified Pygame replay.
+
+### Known Limitations — requested and effective MOVE operands
+
+- A MOVE's trace record and its Spectator Broadcast frame keep the operand the
+  agent *requested*. The engine moves by the *effective* displacement: under
+  Active Sensing, the request clamped to ±64 cells at every arena size, then
+  wrapped around the arena.
+- Spectator export verifies the resulting position, not the request. Requests
+  within ±64 are fully checked. For a request beyond ±64, export confirms only
+  that it reached the limit in the recorded direction. Requests that clamp to
+  the same displacement leave the same world, so a trace edited from −79 to
+  −100 still verifies, and Broadcast shows the edited value.
+
+### Known Limitations — Broadcast Squad Roster shows three processes
+
+- The bundled Spectator 0.1.0-alpha.2 is unchanged. Its Broadcast perspective
+  lists at most three processes per entrant in the Squad Roster card, with no
+  count of the rest. Mirage (five processes) shows three, and Kudzu (seven)
+  shows three. The alpha.2 agents had at most two processes, so this is the
+  first release to reach the limit.
+- The hidden processes still play and still appear on the arena ring, and the
+  exported presentation contains all of them. The Agent A perspective lists
+  every process of the entrant it follows. This is a display limit of the
+  viewer, not lost match data.
+
+### Documentation
+
+- The [agent authoring guide](docs/AGENT_AUTHORING.md) now teaches Agent API v2
+  as the only supported agent contract. Its manifest example, `agents create`,
+  `validate` and `test` output, runtime model and failure rules match the
+  current product, and it explains how to copy and rename a bundled agent.
+  The previous guide still showed `api_version: 1` manifests and an Agent API v1
+  default, which `agents validate` rejects as `agent_api_version_unsupported`.
+- [AGENT_API_V1.md](docs/AGENT_API_V1.md) is marked historical. The
+  [Agent API v2 guide](docs/AGENT_API_V2.md) describes `SENSE`,
+  `sensing_window` and `previous_sense_anchors` as the Active Sensing features
+  they are, rather than as research-only. The tournament and Linux install
+  guides use Python agent examples in place of the retired VM built-ins, and
+  the Agent Lab guide marks group evaluation as retired.
+
+- The [AGENT-R1 Grand Tournament report](docs/research/agent_r1/AGENT_R1_GRAND_TOURNAMENT_REPORT.md)
+  records 5,400 primary matches among the ten agents at 256, 512 and 1,024
+  cells.
+  - Lattice Architect won overall at 861–217–2 and won the 512- and 1,024-cell
+    divisions.
+  - Kudzu won at 256 cells, finished second overall at 845–234–1, and led the
+    automated entertainment ranking.
+  - Practice Hunter finished third and was the champion's strongest counter at
+    87–32–1.
+  - Four directed cycles show that no single strategy dominated. For example,
+    Lattice Architect beat Pyre Berserker, which beat Practice Hunter, which
+    beat Lattice Architect.
+  - All 36 deterministic repeats matched their original replays.
+  - The three teaching agents won no matches, as designed.
+  - The [standings](docs/research/agent_r1/AGENT_R1_STANDINGS.md) give every
+    head-to-head record. The results are research measurements under one
+    protocol, not a balance claim.
+- The agent authoring guide's bundled-agent section describes the ten current
+  agents, their process counts and the `--template` starting points. It
+  replaces seven retired Agent API v1 samples that are no longer installed.
 
 ## [6.0.0-alpha.2]
 
