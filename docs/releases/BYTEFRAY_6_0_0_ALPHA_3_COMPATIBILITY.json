@@ -1,8 +1,8 @@
 {
   "schema": "bytefray.release_compatibility",
   "schema_version": 1,
-  "status": "candidate",
-  "status_note": "Release candidate for Bytefray 6.0.0-alpha.3 (Windows build 6.0.0.1030). Ten official Active Sensing sample agents; Spectator 0.1.0-alpha.2 is bundled unchanged. Native Ubuntu desktop/GPU/audio/timing qualification remains owner-deferred. Alpha 2 is the rollback release.",
+  "status": "released",
+  "status_note": "Experimental GitHub prerelease with ten official Active Sensing sample agents and the unchanged Spectator 0.1.0-alpha.2. The release assets record Windows Sandbox and Ubuntu 24.04 WSL2 qualification. Native Ubuntu desktop/GPU/audio/timing and hands-on acceptance are owner-deferred. Active Sensing is the sole supported Ruleset; Alpha 2 provides rollback.",
   "policy": "docs/COMPONENT_VERSIONING.md",
   "application": {
     "name": "Bytefray",
@@ -105,12 +105,12 @@
   "platforms": [
     {
       "platform": "Windows 11 AMD64",
-      "bytefray": "Primary Windows 11 AMD64 target. Windows build 6.0.0.1030 upgrades Alpha 2 (6.0.0.1020) in place under the same AppId and data folder.",
+      "bytefray": "Primary Windows 11 AMD64 target. The original Windows build 6.0.0.1030 was used for installed Windows Sandbox qualification, including in-place upgrades from Alpha 1 and Alpha 2.",
       "spectator": "Spectator 0.1.0-alpha.2 (9ac26a0) bundled unchanged. Application-level human acceptance is deferred."
     },
     {
       "platform": "Linux x86_64",
-      "bytefray": "Headless-first wheel. Evaluated on Ubuntu 24.04 WSL2 and hosted Ubuntu CI.",
+      "bytefray": "Headless-first wheel. Wheel and companion integration exercised on Ubuntu 24.04 WSL2 and hosted Ubuntu CI.",
       "spectator": "Linux x86_64 evaluation companion, unchanged from Alpha 2. Native Ubuntu desktop, GPU, audio and timing qualification is deferred."
     },
     {
@@ -125,7 +125,7 @@
     }
   ],
   "limitations": [
-    "Bytefray bundles ten official Active Sensing sample agents: the teaching starters Window Scout, Watchful Keeper and Roaming Reacquirer; the practice opponent Practice Hunter; and the competitive samples Mirage Weaver, Pyre Berserker, Lattice Architect, Kudzu, Mirage and Riposte. A data folder that already has a folder with one of these IDs keeps it unless it is an untouched older bundled copy. The V4 and V5 starters are not installed; copies already in a data folder are left alone.",
+    "Bytefray bundles ten official Active Sensing sample agents: the teaching starters Window Scout, Watchful Keeper and Roaming Reacquirer; the practice opponent Practice Hunter; and the competitive samples Mirage Weaver, Pyre Berserker, Lattice Architect, Kudzu, Mirage and Riposte. A data folder that already has a folder with one of these IDs keeps it unless it is an untouched older bundled copy; the first run then lists it among \"edited copies\" even when the user created it. The V4 and V5 starters are not installed; copies already in a data folder are left alone.",
     "Spectator 0.1.0-alpha.2's Broadcast Squad Roster lists at most three processes per entrant, with no count of the rest: Mirage shows three of five and Kudzu three of seven. The other processes still appear on the arena ring and in the exported presentation, and the Agent A perspective lists every process of the entrant it follows. This is a display limit, not lost match data.",
     "A MOVE's trace record and its Broadcast frame keep the requested operand; the engine moves by the effective displacement (clamped to ±64 cells under Active Sensing, then wrapped). Spectator export verifies the resulting position, so for a request beyond ±64 it confirms only the direction.",
     "Five Spectator export status codes (source_unavailable, unsupported_ruleset, unsupported_roster, output_unsafe and presentation_invalid) still show Designer's generic Spectator Unavailable message.",

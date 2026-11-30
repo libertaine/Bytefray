@@ -1,11 +1,12 @@
 # Bytefray 6.0.0-alpha.3 — Component Compatibility
 
-**Status: release candidate.** Windows build 6.0.0.1030 bundles ten official
+**Status: experimental prerelease.** Windows build 6.0.0.1030 bundles ten official
 Active Sensing sample agents and the unchanged Spectator 0.1.0-alpha.2 from
 public commit
 [9ac26a0](https://github.com/libertaine/Bytefray-Spectator/commit/9ac26a018b8a5a66087d58f139f4b54b7eb70678).
 The Ruleset, Agent API and file formats are unchanged from 6.0.0-alpha.2. The
-owner deferred native Ubuntu desktop, GPU, audio and timing qualification and
+release build provenance records the Windows Sandbox and Ubuntu 24.04 WSL2
+results. The owner deferred native Ubuntu desktop, GPU, audio and timing qualification and
 application-level human acceptance. Alpha 2 is the rollback release.
 
 The authoritative record is
@@ -24,7 +25,7 @@ python tools/release_compatibility.py docs/releases/BYTEFRAY_6_0_0_ALPHA_3_COMPA
 <!-- BEGIN GENERATED: tools/release_compatibility.py -->
 | Component | Declaration |
 | --- | --- |
-| Status | **candidate** — Release candidate for Bytefray 6.0.0-alpha.3 (Windows build 6.0.0.1030). Ten official Active Sensing sample agents; Spectator 0.1.0-alpha.2 is bundled unchanged. Native Ubuntu desktop/GPU/audio/timing qualification remains owner-deferred. Alpha 2 is the rollback release. |
+| Status | **released** — Experimental GitHub prerelease with ten official Active Sensing sample agents and the unchanged Spectator 0.1.0-alpha.2. The release assets record Windows Sandbox and Ubuntu 24.04 WSL2 qualification. Native Ubuntu desktop/GPU/audio/timing and hands-on acceptance are owner-deferred. Active Sensing is the sole supported Ruleset; Alpha 2 provides rollback. |
 | Application | Bytefray 6.0.0-alpha.3 (Python package `6.0.0a3`, tag `v6.0.0-alpha.3`); previous release 6.0.0-alpha.2; Python 3.11, 3.12, 3.13, 3.14 |
 | Default Ruleset | Active Sensing (Alpha) (`bytefray-rules-6-alpha1`) |
 | Offered Rulesets | Active Sensing (Alpha) (`bytefray-rules-6-alpha1`) — experimental, the only Ruleset; used when no Ruleset is chosen |
@@ -54,14 +55,14 @@ python tools/release_compatibility.py docs/releases/BYTEFRAY_6_0_0_ALPHA_3_COMPA
 
 | Platform | Bytefray | Spectator |
 | --- | --- | --- |
-| Windows 11 AMD64 | Primary Windows 11 AMD64 target. Windows build 6.0.0.1030 upgrades Alpha 2 (6.0.0.1020) in place under the same AppId and data folder. | Spectator 0.1.0-alpha.2 (9ac26a0) bundled unchanged. Application-level human acceptance is deferred. |
-| Linux x86_64 | Headless-first wheel. Evaluated on Ubuntu 24.04 WSL2 and hosted Ubuntu CI. | Linux x86_64 evaluation companion, unchanged from Alpha 2. Native Ubuntu desktop, GPU, audio and timing qualification is deferred. |
+| Windows 11 AMD64 | Primary Windows 11 AMD64 target. The original Windows build 6.0.0.1030 was used for installed Windows Sandbox qualification, including in-place upgrades from Alpha 1 and Alpha 2. | Spectator 0.1.0-alpha.2 (9ac26a0) bundled unchanged. Application-level human acceptance is deferred. |
+| Linux x86_64 | Headless-first wheel. Wheel and companion integration exercised on Ubuntu 24.04 WSL2 and hosted Ubuntu CI. | Linux x86_64 evaluation companion, unchanged from Alpha 2. Native Ubuntu desktop, GPU, audio and timing qualification is deferred. |
 | macOS | Not qualified. | Not built or qualified. |
 | Windows ARM64 | Not supported (AMD64 packaging only). | Not built. |
 
 **Known limitations**
 
-- Bytefray bundles ten official Active Sensing sample agents: the teaching starters Window Scout, Watchful Keeper and Roaming Reacquirer; the practice opponent Practice Hunter; and the competitive samples Mirage Weaver, Pyre Berserker, Lattice Architect, Kudzu, Mirage and Riposte. A data folder that already has a folder with one of these IDs keeps it unless it is an untouched older bundled copy. The V4 and V5 starters are not installed; copies already in a data folder are left alone.
+- Bytefray bundles ten official Active Sensing sample agents: the teaching starters Window Scout, Watchful Keeper and Roaming Reacquirer; the practice opponent Practice Hunter; and the competitive samples Mirage Weaver, Pyre Berserker, Lattice Architect, Kudzu, Mirage and Riposte. A data folder that already has a folder with one of these IDs keeps it unless it is an untouched older bundled copy; the first run then lists it among "edited copies" even when the user created it. The V4 and V5 starters are not installed; copies already in a data folder are left alone.
 - Spectator 0.1.0-alpha.2's Broadcast Squad Roster lists at most three processes per entrant, with no count of the rest: Mirage shows three of five and Kudzu three of seven. The other processes still appear on the arena ring and in the exported presentation, and the Agent A perspective lists every process of the entrant it follows. This is a display limit, not lost match data.
 - A MOVE's trace record and its Broadcast frame keep the requested operand; the engine moves by the effective displacement (clamped to ±64 cells under Active Sensing, then wrapped). Spectator export verifies the resulting position, so for a request beyond ±64 it confirms only the direction.
 - Five Spectator export status codes (source_unavailable, unsupported_ruleset, unsupported_roster, output_unsafe and presentation_invalid) still show Designer's generic Spectator Unavailable message.

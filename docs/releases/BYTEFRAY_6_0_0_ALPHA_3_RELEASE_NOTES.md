@@ -133,6 +133,11 @@ against published `SHA256SUMS` before choosing **More info → Run anyway**.
   the engine moves by the clamped displacement. For a request beyond ±64,
   Spectator export confirms only the direction.
 - A reported Spectator label issue (MAINT-X3) is open; it did not reproduce.
+- If you already had your own folder with a new agent's ID, the first run keeps
+  it and lists it among your "edited copies" of bundled agents, although
+  Bytefray did not install it. Rename the folder to receive the bundled agent.
+- The Grand Tournament's automated entertainment ranking is a heuristic score,
+  not human entertainment acceptance.
 - The Kudzu, Mirage and Riposte module docstrings still describe them as
   research candidates, because their sources are bundled unchanged.
 - Agent A timing limitations accepted for Alpha 2 carry forward unchanged.

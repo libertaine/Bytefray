@@ -2,7 +2,7 @@
 
 This changelog records notable user- and developer-visible changes to Bytefray.
 
-## [6.0.0-alpha.3] - unreleased (release candidate)
+## [6.0.0-alpha.3] - 2026-11-30
 
 Alpha 3 expands the playable agent ecosystem from four bundled agents to ten.
 It fixes Spectator export of clamped moves, names the failed stage when an
@@ -12,7 +12,6 @@ unchanged. The Windows build is 6.0.0.1030 and upgrades Alpha 2 in place;
 Alpha 2 is the rollback release. See the
 [release notes](docs/releases/BYTEFRAY_6_0_0_ALPHA_3_RELEASE_NOTES.md) and the
 [compatibility record](docs/releases/BYTEFRAY_6_0_0_ALPHA_3_COMPATIBILITY.md).
-The date is set at publication.
 
 ### Added — six competitive sample agents
 
