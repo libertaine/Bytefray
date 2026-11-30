@@ -187,6 +187,26 @@ ignore = [
 [tool.mypy]
 mypy_path = ["engine/src", "client/src"]
 
+# AGENT-R1 promotes the frozen research source verbatim. These six modules
+# already used narrower local annotations for the API's union action type.
+# The three Neon implementations also reset through their bound __init__.
+# Keep the rest of the type checks enabled and qualify runtime equivalence.
+[[tool.mypy.overrides]]
+module = [
+  "battle_engine.data.starter_agents.r0n_kudzu.agent",
+  "battle_engine.data.starter_agents.r0n_mirage.agent",
+  "battle_engine.data.starter_agents.r0n_riposte.agent",
+]
+disable_error_code = ["assignment"]
+
+[[tool.mypy.overrides]]
+module = [
+  "battle_engine.data.starter_agents.v6_lattice_architect.agent",
+  "battle_engine.data.starter_agents.v6_mirage_weaver.agent",
+  "battle_engine.data.starter_agents.v6_pyre_berserker.agent",
+]
+disable_error_code = ["assignment", "misc"]
+
 # Python 3.11 target exposes inherited syntax-only debt. Preserve product and
 # protected research bytes in this CI-only PR; exact files/rules, no broad ignore.
 # See docs/RUFF_DEBT.md, November 2026 support-policy change.
