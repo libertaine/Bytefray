@@ -151,33 +151,10 @@ mixed in one match.
 ## Learning from the bundled agents
 
 `bytefray agents create`'s scaffold is deliberately minimal -- it proves
-the Agent API v1 contract, not a strategy. For actual decision-logic
-ideas, read the seven bundled Python starter agents' source (under the
-writable data root once initialized): each module docstring explains its
-strategy, the state it tracks, what's reasonable to change, and -- for
-several of them -- what an earlier version tried and why it lost in
-evaluation.
-
-Five are about winning ground:
-
-| Agent | What it demonstrates |
-|---|---|
-| `agents/claimer` | The simplest territorial strategy: a blind fixed-stride sweep that never reads. |
-| `agents/strider` | Claimer's sweep plus periodic re-defense of ground already held. |
-| `agents/hunter` | Scatter a sparse presence widely first, then fill in densely. |
-| `agents/wanderer` | A per-seed randomized sweep order, plus an opportunistic local burst. |
-| `agents/adaptive` | The engine's own `pc`/`JUMP` used as an explicit phase state machine. |
-
-Two are about Ruleset v2's Vulnerable Core, which none of the five above
-engage with at all:
-
-| Agent | What it demonstrates |
-|---|---|
-| `agents/raider` | Active core search and deliberate offense: `READ` to find evidence of an enemy core, confirm before committing, then attack it. |
-| `agents/sentinel` | Spending part of your action budget to keep your own core secured, and what that costs you in ground. |
-
-Neither is an optimal strategy, and both usually hold less territory than
-the pure expanders -- seeing that trade-off priced is the point.
+the Agent API v2 contract, not a strategy. For decision-logic ideas, read
+the source of the ten bundled Active Sensing agents. They are installed
+under `agents/` in the writable data root, and each module docstring
+describes the agent's strategy.
 
 Three `v6_*` starters demonstrate Agent API v2 under Active Sensing:
 Window Scout (paid SENSE, delayed anonymous receipt, informed MOVE and
@@ -198,8 +175,12 @@ opponent for `bytefray agents test` and Designer's first matchup. It makes
 no balance claim and is not tuned to be strong; a simple agent of your own
 can beat it.
 
-The current development roster also bundles six competitive samples. Select
-them in Designer, or pass their IDs to `bytefray run` and `bytefray tournament`.
+Six competitive samples complete the roster. Select them in Designer, or
+pass their IDs to `bytefray run` and `bytefray tournament`. They came from
+the AGENT-R0-N research and the
+[AGENT-R1 Grand Tournament](research/agent_r1/AGENT_R1_GRAND_TOURNAMENT_REPORT.md).
+They are bundled unchanged, so the module docstrings of Kudzu, Mirage and
+Riposte still describe them as research candidates.
 
 | Agent | ID | Play style |
 | --- | --- | --- |
@@ -210,18 +191,11 @@ them in Designer, or pass their IDs to `bytefray run` and `bytefray tournament`.
 | Mirage | `r0n_mirage` | Uses three self-defending fake cores to draw hunters away from a hidden strike. The illusions offer little against passive rivals, and the all-in leaves home exposed. |
 | Riposte | `r0n_riposte` | Disrupts intruders, repairs its core late each tick and follows attackers home. It can stall when an opponent breaks off before the counterattack. |
 
-Together they demonstrate patterns worth reusing directly: tracking a
-pending `READ`'s address so a later call can act on `Observation.last_read`
-correctly (every agent beyond Claimer needs this, and Raider shows the
-structural version -- record the address you are waiting on and consume the
-result exactly once), a signature byte to recognize your own
-already-claimed cells (`Observation` carries no ownership map), capturing
-`observation.pc` on the first `act()` call to learn your own core's address
-(Sentinel and Raider both do this), and Adaptive's use of the engine's
-`pc`/`JUMP` as an explicit phase state machine. There is no
-separate "start from example" scaffold option -- copy one of these
-directories into a new agent id under `agents/` and edit `agent.py`
-directly; the file is the whole starting point. See
+To start from a teaching starter, pass `--template window_scout`,
+`--template watchful_keeper` or `--template roaming_reacquirer` to
+`bytefray agents create`. To start from another bundled agent, copy its
+directory to `agents/<new id>`, set `name` in its `agent.yaml` to the same
+id, and edit `agent.py`. See
 [Agent Lab](AGENT_LAB.md#evaluating-a-candidate) for an `agents evaluate`
 example using compatible Python opponents.
 

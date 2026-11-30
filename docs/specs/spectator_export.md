@@ -60,6 +60,14 @@ installed.
    The exchange independently reconciles every replay tick snapshot, including
    effective MOVE displacement under the recorded Ruleset. Reconstruction
    failures after binding give `reconstruction_failed`.
+   A MOVE fact keeps the *requested* operand from the trace, and Broadcast
+   shows that value. The new anchor comes from the *effective* displacement:
+   the request clamped to `resolve_max_move_delta(arena)`, passed through
+   `resolve_movement_displacement`, then wrapped. Reconstruction verifies the
+   effective anchor only. Requests that clamp to the same displacement are
+   indistinguishable, so for a request beyond the limit the export confirms
+   only the direction. Under Active Sensing the limit is ±64 cells at every
+   arena size.
 6. **Outcome.** The winner and termination reason are re-derived from the
    reconstructed final world under the engine's rule (`process_runtime`), then
    compared with the replay's terminal record and with `result.json`. Ticks,

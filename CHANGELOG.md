@@ -4,6 +4,24 @@ This changelog records notable user- and developer-visible changes to Bytefray.
 
 ## [Unreleased]
 
+### Added — six competitive sample agents
+
+- Bytefray bundles ten Active Sensing sample agents. Six competitive samples
+  join the three teaching starters and Practice Hunter: Mirage Weaver
+  (`v6_mirage_weaver`), Pyre Berserker (`v6_pyre_berserker`), Lattice
+  Architect (`v6_lattice_architect`), Kudzu (`r0n_kudzu`), Mirage
+  (`r0n_mirage` 0.1.1) and Riposte (`r0n_riposte`).
+- They install into the data folder's `agents/` catalog with the other bundled
+  agents. They are available in Designer, `bytefray run` and
+  `bytefray tournament`. An existing folder with one of these IDs is preserved
+  unless it is an untouched older bundled copy.
+- Their Python sources are byte-identical to the research versions. Only the
+  manifest display names and descriptions were written for the product.
+  Mirage 0.1.1 corrects the 0.1.0 research version's stand-off stall and its
+  out-of-range MOVE requests.
+- The [agent authoring guide](docs/AGENT_AUTHORING.md#learning-from-the-bundled-agents)
+  lists each agent's play style and known weakness. No balance claim is made.
+
 ### Fixed — Spectator export of clamped moves
 
 - `bytefray spectator export`, `spectator prepare` and Designer's Spectator
@@ -21,6 +39,41 @@ This changelog records notable user- and developer-visible changes to Bytefray.
   JSON status line should accept both codes. Designer's Spectator Unavailable
   message names the stage. It no longer reports a trace and replay mismatch for
   these failures, and still opens the verified Pygame replay.
+
+### Known Limitations — requested and effective MOVE operands
+
+- A MOVE's trace record and its Spectator Broadcast frame keep the operand the
+  agent *requested*. The engine moves by the *effective* displacement: under
+  Active Sensing, the request clamped to ±64 cells at every arena size, then
+  wrapped around the arena.
+- Spectator export verifies the resulting position, not the request. Requests
+  within ±64 are fully checked. For a request beyond ±64, export confirms only
+  that it reached the limit in the recorded direction. Requests that clamp to
+  the same displacement leave the same world, so a trace edited from −79 to
+  −100 still verifies, and Broadcast shows the edited value.
+
+### Documentation
+
+- The [AGENT-R1 Grand Tournament report](docs/research/agent_r1/AGENT_R1_GRAND_TOURNAMENT_REPORT.md)
+  records 5,400 primary matches among the ten agents at 256, 512 and 1,024
+  cells.
+  - Lattice Architect won overall at 861–217–2 and won the 512- and 1,024-cell
+    divisions.
+  - Kudzu won at 256 cells, finished second overall at 845–234–1, and led the
+    automated entertainment ranking.
+  - Practice Hunter finished third and was the champion's strongest counter at
+    87–32–1.
+  - Four directed cycles show that no single strategy dominated. For example,
+    Lattice Architect beat Pyre Berserker, which beat Practice Hunter, which
+    beat Lattice Architect.
+  - All 36 deterministic repeats matched their original replays.
+  - The three teaching agents won no matches, as designed.
+  - The [standings](docs/research/agent_r1/AGENT_R1_STANDINGS.md) give every
+    head-to-head record. The results are research measurements under one
+    protocol, not a balance claim.
+- The agent authoring guide's bundled-agent section describes the ten current
+  agents and the `--template` starting points. It replaces seven retired Agent
+  API v1 samples that are no longer installed.
 
 ## [6.0.0-alpha.2]
 
