@@ -1,0 +1,15 @@
+{
+  "name": "r0n_kudzu",
+  "display": "Kudzu",
+  "description": "Spreads along two fronts and retakes contested cells while a taproot repairs its core. It can struggle to cover large arenas.",
+  "kind": "python",
+  "api_version": 2,
+  "entrypoint": "agent.py:create_agent",
+  "version": "0.1.0",
+  "capabilities": {
+    "version": 1,
+    "required": [
+      "sense"
+    ]
+  }
+}

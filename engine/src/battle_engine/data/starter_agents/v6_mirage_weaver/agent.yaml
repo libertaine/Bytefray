@@ -1,0 +1,64 @@
+{
+  "name": "v6_mirage_weaver",
+  "display": "Mirage Weaver",
+  "description": "Lures hunters with fake core clusters and makes blink-step ambushes. Symmetric starts against Pyre Berserker can stall in repeated disruption.",
+  "kind": "python",
+  "api_version": 2,
+  "entrypoint": "agent.py:create_agent",
+  "version": "1.0.0",
+  "capabilities": {
+    "version": 1,
+    "required": [
+      "sense"
+    ]
+  },
+  "parameters": {
+    "flicker_cadence": {
+      "type": "integer",
+      "default": 3,
+      "minimum": 2,
+      "maximum": 8,
+      "description": "Strikes executed by phantom_blade before blink-stepping to a new firing angle."
+    },
+    "mirage_cluster_size": {
+      "type": "integer",
+      "default": 8,
+      "minimum": 4,
+      "maximum": 10,
+      "description": "Contiguous 0xCE cells painted per fake mirage cluster by decoy_scout."
+    },
+    "veil_scan_interval": {
+      "type": "integer",
+      "default": 4,
+      "minimum": 2,
+      "maximum": 10,
+      "description": "Actions between home perimeter SENSE sweeps by veil_warden."
+    }
+  },
+  "presets": {
+    "standard": {
+      "description": "Balanced phantom triad: 8-cell 0xCE mirages, 3-strike flicker cadence, 4-action veil scan.",
+      "values": {
+        "flicker_cadence": 3,
+        "mirage_cluster_size": 8,
+        "veil_scan_interval": 4
+      }
+    },
+    "hyper_flicker": {
+      "description": "Ultra-evasive rapid blink-steps and tighter home perimeter sensing.",
+      "values": {
+        "flicker_cadence": 2,
+        "mirage_cluster_size": 8,
+        "veil_scan_interval": 3
+      }
+    },
+    "grand_illusion": {
+      "description": "Oversized 10-cell mirage decoys paired with heavier 4-strike ambush volleys.",
+      "values": {
+        "flicker_cadence": 4,
+        "mirage_cluster_size": 10,
+        "veil_scan_interval": 5
+      }
+    }
+  }
+}

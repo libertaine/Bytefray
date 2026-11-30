@@ -1,0 +1,382 @@
+{
+  "release_tag": "v6.0.0-alpha.2",
+  "release_commit": "c27bd53cc61265320ffae561e586916988250dcb",
+  "approved_integration_base": "development/post-5.1-alpha",
+  "stable_main_at_audit": "f915839a35b332325d0f47a87c2d37d6c94bbbc4",
+  "common_ancestor_with_main": "82549f9c3ccbdb2e13b8165b32afef00def4a8f2",
+  "candidate_agents": [
+    {
+      "commit": "786c7e2cda8f5fed054bca32e053519e0b996929",
+      "worktree": "agent-r0-neon",
+      "id": "v6_mirage_weaver",
+      "files": {
+        "agent.py": {
+          "path": "agents/v6_mirage_weaver/agent.py",
+          "sha256": "b3cfc56dee1e56c2d62523df492b9be6af668586aa181e21db853dc320589b67",
+          "checkout": "raw-match",
+          "integrated_path": "engine/src/battle_engine/data/starter_agents/v6_mirage_weaver/agent.py",
+          "integrated_sha256": "b3cfc56dee1e56c2d62523df492b9be6af668586aa181e21db853dc320589b67"
+        },
+        "agent.yaml": {
+          "path": "agents/v6_mirage_weaver/agent.yaml",
+          "sha256": "f4bef5f366919ed41a79efcdf59805030998af6067423232cd2c697a9316b98c",
+          "checkout": "raw-match",
+          "integrated_path": "engine/src/battle_engine/data/starter_agents/v6_mirage_weaver/agent.yaml",
+          "integrated_sha256": "4b04920bf552b5d330a857b5eea8f83a0ee9e45525b512592e8b857f89f487e1"
+        }
+      },
+      "manifest": {
+        "name": "v6_mirage_weaver",
+        "version": "1.0.0",
+        "description": "Active Sensing phantom trickster: projects false 0xCE mirage clusters to bait hunters, fights with flicker-step ambushes, and guards its core from shifting off-core perches.",
+        "entrypoint": "agent.py:create_agent",
+        "capabilities": {
+          "version": 1,
+          "required": [
+            "sense"
+          ]
+        }
+      },
+      "display": "Mirage Weaver",
+      "integrated_starter_digest": "961319bddfa81f04b8984667bc75755d98505796786b48ac0ae7f01a5b402154",
+      "behavior_manifest_sha256": "6af8d6580c472b8b0e5c4e9c56e2d3410425e917c04c8e3472e3478cf8644e6a"
+    },
+    {
+      "commit": "786c7e2cda8f5fed054bca32e053519e0b996929",
+      "worktree": "agent-r0-neon",
+      "id": "v6_pyre_berserker",
+      "files": {
+        "agent.py": {
+          "path": "agents/v6_pyre_berserker/agent.py",
+          "sha256": "9108a16c9aba1b61f294971f64c968b0bcbf433294c45289e4a43b1d88271833",
+          "checkout": "raw-match",
+          "integrated_path": "engine/src/battle_engine/data/starter_agents/v6_pyre_berserker/agent.py",
+          "integrated_sha256": "9108a16c9aba1b61f294971f64c968b0bcbf433294c45289e4a43b1d88271833"
+        },
+        "agent.yaml": {
+          "path": "agents/v6_pyre_berserker/agent.yaml",
+          "sha256": "609c7681236de087bdb7909fc4d4be3a9002ef45a5ca51aaa6e3c6b464a53bd9",
+          "checkout": "raw-match",
+          "integrated_path": "engine/src/battle_engine/data/starter_agents/v6_pyre_berserker/agent.yaml",
+          "integrated_sha256": "5599f96c01ae0965546e0dd8502b053c7c9175b28c7edbb986968bb423758532"
+        }
+      },
+      "manifest": {
+        "name": "v6_pyre_berserker",
+        "version": "1.0.0",
+        "description": "High-risk all-offense berserker: abandons its own core on tick 1 to launch twin strikers in opposite arcs, collapsing onto the first enemy sighting for a synchronized 8-action/tick double-flank siege.",
+        "entrypoint": "agent.py:create_agent",
+        "capabilities": {
+          "version": 1,
+          "required": [
+            "sense"
+          ]
+        }
+      },
+      "display": "Pyre Berserker",
+      "integrated_starter_digest": "7e795bab5e46433ce64d7697c7c902d0d0a99d3c642b322373bf87de66ff1f85",
+      "behavior_manifest_sha256": "835c5eb29a2802dc298b524b534343dc30cfa380fd568836748496b44bff0377"
+    },
+    {
+      "commit": "786c7e2cda8f5fed054bca32e053519e0b996929",
+      "worktree": "agent-r0-neon",
+      "id": "v6_lattice_architect",
+      "files": {
+        "agent.py": {
+          "path": "agents/v6_lattice_architect/agent.py",
+          "sha256": "d9a67415b3a74666d0ec96059c9d07276ea6d72683bfd9fae67cd405fbb5ba51",
+          "checkout": "raw-match",
+          "integrated_path": "engine/src/battle_engine/data/starter_agents/v6_lattice_architect/agent.py",
+          "integrated_sha256": "d9a67415b3a74666d0ec96059c9d07276ea6d72683bfd9fae67cd405fbb5ba51"
+        },
+        "agent.yaml": {
+          "path": "agents/v6_lattice_architect/agent.yaml",
+          "sha256": "4333b4f67c483a5fe7bdf787b5c9cbc3a6284991c124bddb64ab2630e9d0215f",
+          "checkout": "raw-match",
+          "integrated_path": "engine/src/battle_engine/data/starter_agents/v6_lattice_architect/agent.yaml",
+          "integrated_sha256": "d08465eaf8c3e2aee8072a63fee95e030782569a9986d59d91397062776c9b29"
+        }
+      },
+      "manifest": {
+        "name": "v6_lattice_architect",
+        "version": "1.0.0",
+        "description": "Methodical territorial grandmaster: expands twin geometric pylon wings and fortifies a glowing citadel perimeter, uses memory ownership as a tripwire web, then pivots into a synchronized Spotter + Artillery siege.",
+        "entrypoint": "agent.py:create_agent",
+        "capabilities": {
+          "version": 1,
+          "required": [
+            "sense"
+          ]
+        }
+      },
+      "display": "Lattice Architect",
+      "integrated_starter_digest": "4fe68dac12d70e81bbb7d9f3026cbbf5718f0146f377510ad19d5f2998c76507",
+      "behavior_manifest_sha256": "d6b2e283d551772bb704c08c2e3b83aec5b217d9e61ff9a3500638157a4bf316"
+    },
+    {
+      "commit": "3302e6ababeb2018656dad1610d639493fcc2fa0",
+      "worktree": "agent-r0-neon-claude",
+      "id": "r0n_kudzu",
+      "files": {
+        "agent.py": {
+          "path": "tools/research/agent_r0_neon/agents/r0n_kudzu/agent.py",
+          "sha256": "49cf98c1aa6251ac0e3664df6bc5e0aab8d342d3d1be9675a0e936b91d02723b",
+          "checkout": "raw-match",
+          "initial_frozen_sha256": "49cf98c1aa6251ac0e3664df6bc5e0aab8d342d3d1be9675a0e936b91d02723b",
+          "collision_backup_lf_sha256": "a19901c2963977d744261a1cdb1e38f0d5300267a46da9aea9007736230a21e8",
+          "integrated_path": "engine/src/battle_engine/data/starter_agents/r0n_kudzu/agent.py",
+          "integrated_sha256": "49cf98c1aa6251ac0e3664df6bc5e0aab8d342d3d1be9675a0e936b91d02723b"
+        },
+        "agent.yaml": {
+          "path": "tools/research/agent_r0_neon/agents/r0n_kudzu/agent.yaml",
+          "sha256": "368301947f59e4c22bf66d97d35b1b167db9e8e8647a41d8c8a0b39a0cf37ced",
+          "checkout": "raw-match",
+          "initial_frozen_sha256": "368301947f59e4c22bf66d97d35b1b167db9e8e8647a41d8c8a0b39a0cf37ced",
+          "collision_backup_lf_sha256": "368301947f59e4c22bf66d97d35b1b167db9e8e8647a41d8c8a0b39a0cf37ced",
+          "integrated_path": "engine/src/battle_engine/data/starter_agents/r0n_kudzu/agent.yaml",
+          "integrated_sha256": "aa639604306e6199a927e7912cd2e7812ec06c42877b8d2f906d74b774ac38f9"
+        }
+      },
+      "manifest": {
+        "name": "r0n_kudzu",
+        "version": "0.1.0",
+        "description": "Research candidate, not a starter: two contiguous growth fronts overgrow the ring, a shared rhizome strangles any spot the opponent keeps taking back, and a taproot rewrites its core in the last two slots of every tick.",
+        "entrypoint": "agent.py:create_agent",
+        "capabilities": {
+          "version": 1,
+          "required": [
+            "sense"
+          ]
+        }
+      },
+      "display": "Kudzu",
+      "integrated_starter_digest": "1ac20410e14b445f5abcaba882c3c5aeded6119b716bbbd3c661f3485bcf3b57",
+      "behavior_manifest_sha256": "8207993be59b24f3e3ac557cf916ab127fbdf532f90182f1dc5bf893841b3539"
+    },
+    {
+      "commit": "3302e6ababeb2018656dad1610d639493fcc2fa0",
+      "worktree": "agent-r0-neon-claude",
+      "id": "r0n_mirage",
+      "files": {
+        "agent.py": {
+          "path": "tools/research/agent_r0_neon/agents/r0n_mirage/agent.py",
+          "sha256": "19d9e307f4e7dcc7661352cd5dc6076524082a833032ea0620c338e00dc9e181",
+          "checkout": "raw-match",
+          "initial_frozen_sha256": "037719a4f8ac4a3ca20237a8184bc7e492057eb01e5bef839aeffb4a1287f8f4",
+          "collision_backup_lf_sha256": "00161ef0c5717737fdde0e7667de76a0bacb5cb2d0a2f1a4a2a50f384b1f6748",
+          "integrated_path": "engine/src/battle_engine/data/starter_agents/r0n_mirage/agent.py",
+          "integrated_sha256": "19d9e307f4e7dcc7661352cd5dc6076524082a833032ea0620c338e00dc9e181"
+        },
+        "agent.yaml": {
+          "path": "tools/research/agent_r0_neon/agents/r0n_mirage/agent.yaml",
+          "sha256": "185d30afc0767d8d091c19b72269815438b59344f0fde042ba24666397e34d0c",
+          "checkout": "raw-match",
+          "initial_frozen_sha256": "dee01deaec7a03c2b7c696536c4d60f6437bf237f785a1d4fd261d6729a03b48",
+          "collision_backup_lf_sha256": "08a04d68633e88bb934e48e157fabb5fd697fe134b8dd3cf85f09fd3b920d8cd",
+          "integrated_path": "engine/src/battle_engine/data/starter_agents/r0n_mirage/agent.yaml",
+          "integrated_sha256": "e84e79e3fe39930e996d182d6aefbefe90b468ebd5c5fc2af8a59adb91535fe3"
+        }
+      },
+      "manifest": {
+        "name": "r0n_mirage",
+        "version": "0.1.1",
+        "description": "Research candidate, not a starter: three phantoms raise fake cores that defend themselves, a veil keeps the real core unmarked and has the last word on it every tick, and a hidden dagger strikes; once it finds a core every illusion converges on it.",
+        "entrypoint": "agent.py:create_agent",
+        "capabilities": {
+          "version": 1,
+          "required": [
+            "sense"
+          ]
+        }
+      },
+      "display": "Mirage",
+      "integrated_starter_digest": "7853695687e9cbf75790738861567428a6400c7aebb9ff2225976cbcc7cef44d",
+      "behavior_manifest_sha256": "6fb89baab10987df29e80643630ce089ed7c03725b2144e31e5cfbc8e3fd8a4f"
+    },
+    {
+      "commit": "3302e6ababeb2018656dad1610d639493fcc2fa0",
+      "worktree": "agent-r0-neon-claude",
+      "id": "r0n_riposte",
+      "files": {
+        "agent.py": {
+          "path": "tools/research/agent_r0_neon/agents/r0n_riposte/agent.py",
+          "sha256": "904e5443cae45a42559dcf7f73abd311e045d6209198b219d55bb8366f8e2218",
+          "checkout": "raw-match",
+          "initial_frozen_sha256": "904e5443cae45a42559dcf7f73abd311e045d6209198b219d55bb8366f8e2218",
+          "collision_backup_lf_sha256": "c7a9dead9e458f14e39168e1894577c3e7acbea6a2b1b3febd67438c9f1df3bd",
+          "integrated_path": "engine/src/battle_engine/data/starter_agents/r0n_riposte/agent.py",
+          "integrated_sha256": "904e5443cae45a42559dcf7f73abd311e045d6209198b219d55bb8366f8e2218"
+        },
+        "agent.yaml": {
+          "path": "tools/research/agent_r0_neon/agents/r0n_riposte/agent.yaml",
+          "sha256": "5c2ea66271d9813ec88083b2ec1763b891351851697165639c02140675cf624b",
+          "checkout": "raw-match",
+          "initial_frozen_sha256": "5c2ea66271d9813ec88083b2ec1763b891351851697165639c02140675cf624b",
+          "collision_backup_lf_sha256": "1ec9322ac7b362ded5c4984c06268f4348191cf3e7542e7b20d0a135afc6ccf2",
+          "integrated_path": "engine/src/battle_engine/data/starter_agents/r0n_riposte/agent.yaml",
+          "integrated_sha256": "e57ba32b8f910560f0fc259a170ce609fde70eab66f1efd96a7b495d314c5393"
+        }
+      },
+      "manifest": {
+        "name": "r0n_riposte",
+        "version": "0.1.0",
+        "description": "Research candidate, not a starter: a duelist that parries intruders by writing on the cells they stand on, keeps the last slots of every tick for its core, and follows the attacker's approach line home to counter-attack.",
+        "entrypoint": "agent.py:create_agent",
+        "capabilities": {
+          "version": 1,
+          "required": [
+            "sense"
+          ]
+        }
+      },
+      "display": "Riposte",
+      "integrated_starter_digest": "2107b7ae07a0ce1b3c52ae0370fab00edaf7cd80fa7c94af5dba6632db16e3ef",
+      "behavior_manifest_sha256": "ca52389ee87a3dd4e5e68b260ba5dfff359468d268ef93c59c4056e80d231c24"
+    }
+  ],
+  "original_agents": {
+    "v6_window_scout": {
+      "agent.py": "8e6c97c7f0c3ead4f656ca2c0f1b265f3a03c500716591db2311f7abf9a3bdf0",
+      "agent.yaml": "017864bdf34657a993419328a169766f07be1d2b99f6e28782f37ee51fa53890"
+    },
+    "v6_watchful_keeper": {
+      "agent.py": "9a0dd6febdb7701ffed4537d80d4c5b2ddf57652c002919d9ec0e3d84d533649",
+      "agent.yaml": "e52a2467e6e65e9b20aaf84f8578ca13b900c8fa8b91e9af9b6ac20d98bf8496"
+    },
+    "v6_roaming_reacquirer": {
+      "agent.py": "0181c6800492c51bd8251c4219a3ea32f81a36810197896965d4ec7b4a10efcb",
+      "agent.yaml": "f71d1def1a53a5ed72de5248a12e4e585d285aa4031949805409f86cfbd55ee7"
+    },
+    "v6_practice_hunter": {
+      "agent.py": "bea683b0bdfdcd6c2fff48c1790945177e52db4b74ebe3d07b5a8cbb05d83bc9",
+      "agent.yaml": "dfa6f87d2e3030b414fb17e0a69cd4282874b4d08f7370068b89802ba62a771a"
+    }
+  },
+  "research_diff_inventories": {
+    "786c7e2": [
+      "A\tAGENT_R0_NEON_REPORT.md",
+      "A\tagent_r0_neon/replays/.gitattributes",
+      "A\tagent_r0_neon/replays/01_mirage_ambushes_berserker/presentation/agent_a.json",
+      "A\tagent_r0_neon/replays/01_mirage_ambushes_berserker/presentation/broadcast.json",
+      "A\tagent_r0_neon/replays/01_mirage_ambushes_berserker/presentation/manifest.json",
+      "A\tagent_r0_neon/replays/01_mirage_ambushes_berserker/source/replay.jsonl",
+      "A\tagent_r0_neon/replays/01_mirage_ambushes_berserker/source/result.json",
+      "A\tagent_r0_neon/replays/01_mirage_ambushes_berserker/source/trace.jsonl",
+      "A\tagent_r0_neon/replays/02_berserker_overwhelms_mirage/presentation/agent_a.json",
+      "A\tagent_r0_neon/replays/02_berserker_overwhelms_mirage/presentation/broadcast.json",
+      "A\tagent_r0_neon/replays/02_berserker_overwhelms_mirage/presentation/manifest.json",
+      "A\tagent_r0_neon/replays/02_berserker_overwhelms_mirage/source/replay.jsonl",
+      "A\tagent_r0_neon/replays/02_berserker_overwhelms_mirage/source/result.json",
+      "A\tagent_r0_neon/replays/02_berserker_overwhelms_mirage/source/trace.jsonl",
+      "A\tagent_r0_neon/replays/03_berserker_cracks_citadel/presentation/agent_a.json",
+      "A\tagent_r0_neon/replays/03_berserker_cracks_citadel/presentation/broadcast.json",
+      "A\tagent_r0_neon/replays/03_berserker_cracks_citadel/presentation/manifest.json",
+      "A\tagent_r0_neon/replays/03_berserker_cracks_citadel/source/replay.jsonl",
+      "A\tagent_r0_neon/replays/03_berserker_cracks_citadel/source/result.json",
+      "A\tagent_r0_neon/replays/03_berserker_cracks_citadel/source/trace.jsonl",
+      "A\tagent_r0_neon/replays/04_citadel_holds_and_counters_berserker/presentation/agent_a.json",
+      "A\tagent_r0_neon/replays/04_citadel_holds_and_counters_berserker/presentation/broadcast.json",
+      "A\tagent_r0_neon/replays/04_citadel_holds_and_counters_berserker/presentation/manifest.json",
+      "A\tagent_r0_neon/replays/04_citadel_holds_and_counters_berserker/source/replay.jsonl",
+      "A\tagent_r0_neon/replays/04_citadel_holds_and_counters_berserker/source/result.json",
+      "A\tagent_r0_neon/replays/04_citadel_holds_and_counters_berserker/source/trace.jsonl",
+      "A\tagent_r0_neon/replays/05_empire_vs_illusions/presentation/agent_a.json",
+      "A\tagent_r0_neon/replays/05_empire_vs_illusions/presentation/broadcast.json",
+      "A\tagent_r0_neon/replays/05_empire_vs_illusions/presentation/manifest.json",
+      "A\tagent_r0_neon/replays/05_empire_vs_illusions/source/replay.jsonl",
+      "A\tagent_r0_neon/replays/05_empire_vs_illusions/source/result.json",
+      "A\tagent_r0_neon/replays/05_empire_vs_illusions/source/trace.jsonl",
+      "A\tagent_r0_neon/replays/06_mirage_outsmarts_practice_hunter/presentation/agent_a.json",
+      "A\tagent_r0_neon/replays/06_mirage_outsmarts_practice_hunter/presentation/broadcast.json",
+      "A\tagent_r0_neon/replays/06_mirage_outsmarts_practice_hunter/presentation/manifest.json",
+      "A\tagent_r0_neon/replays/06_mirage_outsmarts_practice_hunter/source/replay.jsonl",
+      "A\tagent_r0_neon/replays/06_mirage_outsmarts_practice_hunter/source/result.json",
+      "A\tagent_r0_neon/replays/06_mirage_outsmarts_practice_hunter/source/trace.jsonl",
+      "A\tagent_r0_neon/replays/07_berserker_vs_practice_hunter_fireworks/presentation/agent_a.json",
+      "A\tagent_r0_neon/replays/07_berserker_vs_practice_hunter_fireworks/presentation/broadcast.json",
+      "A\tagent_r0_neon/replays/07_berserker_vs_practice_hunter_fireworks/presentation/manifest.json",
+      "A\tagent_r0_neon/replays/07_berserker_vs_practice_hunter_fireworks/source/replay.jsonl",
+      "A\tagent_r0_neon/replays/07_berserker_vs_practice_hunter_fireworks/source/result.json",
+      "A\tagent_r0_neon/replays/07_berserker_vs_practice_hunter_fireworks/source/trace.jsonl",
+      "A\tagent_r0_neon/replays/08_architect_turns_back_practice_hunter/presentation/agent_a.json",
+      "A\tagent_r0_neon/replays/08_architect_turns_back_practice_hunter/presentation/broadcast.json",
+      "A\tagent_r0_neon/replays/08_architect_turns_back_practice_hunter/presentation/manifest.json",
+      "A\tagent_r0_neon/replays/08_architect_turns_back_practice_hunter/source/replay.jsonl",
+      "A\tagent_r0_neon/replays/08_architect_turns_back_practice_hunter/source/result.json",
+      "A\tagent_r0_neon/replays/08_architect_turns_back_practice_hunter/source/trace.jsonl",
+      "A\tagent_r0_neon/replays/09_grand_ring_1024_mirage_upsets_empire/presentation/agent_a.json",
+      "A\tagent_r0_neon/replays/09_grand_ring_1024_mirage_upsets_empire/presentation/broadcast.json",
+      "A\tagent_r0_neon/replays/09_grand_ring_1024_mirage_upsets_empire/presentation/manifest.json",
+      "A\tagent_r0_neon/replays/09_grand_ring_1024_mirage_upsets_empire/source/replay.jsonl",
+      "A\tagent_r0_neon/replays/09_grand_ring_1024_mirage_upsets_empire/source/result.json",
+      "A\tagent_r0_neon/replays/09_grand_ring_1024_mirage_upsets_empire/source/trace.jsonl",
+      "A\tagent_r0_neon/replays/10_double_ko_berserker_vs_hunter/presentation/agent_a.json",
+      "A\tagent_r0_neon/replays/10_double_ko_berserker_vs_hunter/presentation/broadcast.json",
+      "A\tagent_r0_neon/replays/10_double_ko_berserker_vs_hunter/presentation/manifest.json",
+      "A\tagent_r0_neon/replays/10_double_ko_berserker_vs_hunter/source/replay.jsonl",
+      "A\tagent_r0_neon/replays/10_double_ko_berserker_vs_hunter/source/result.json",
+      "A\tagent_r0_neon/replays/10_double_ko_berserker_vs_hunter/source/trace.jsonl",
+      "A\tagent_r0_neon/run_evaluation.py",
+      "A\tagent_r0_neon/tournament_results/evaluation_summary.json",
+      "A\tagent_r0_neon/tournament_results/official_7agent_round_robin/tournament.json",
+      "A\tagents/v6_lattice_architect/agent.py",
+      "A\tagents/v6_lattice_architect/agent.yaml",
+      "A\tagents/v6_mirage_weaver/agent.py",
+      "A\tagents/v6_mirage_weaver/agent.yaml",
+      "A\tagents/v6_pyre_berserker/agent.py",
+      "A\tagents/v6_pyre_berserker/agent.yaml",
+      "A\tengine/tests/test_agent_r0_neon_candidates.py"
+    ],
+    "05cd7cc": [
+      "A\tdocs/research/agent_r0_neon/PREREGISTRATION.md",
+      "A\tdocs/research/agent_r0_neon/plans/e0_baseline.txt",
+      "A\tdocs/research/agent_r0_neon/plans/e1_primary.txt",
+      "A\tdocs/research/agent_r0_neon/plans/e2_short_spot_checks.txt",
+      "A\tdocs/research/agent_r0_neon/plans/e3_arenas.txt",
+      "A\tdocs/research/agent_r0_neon/plans/e4_layouts.txt",
+      "A\tdocs/research/agent_r0_neon/plans/e6_ablations.txt",
+      "A\tengine/tests/test_r0n_research_candidates.py",
+      "A\ttools/research/agent_r0_neon/__init__.py",
+      "A\ttools/research/agent_r0_neon/agents/r0n_kudzu/agent.py",
+      "A\ttools/research/agent_r0_neon/agents/r0n_kudzu/agent.yaml",
+      "A\ttools/research/agent_r0_neon/agents/r0n_mirage/agent.py",
+      "A\ttools/research/agent_r0_neon/agents/r0n_mirage/agent.yaml",
+      "A\ttools/research/agent_r0_neon/agents/r0n_riposte/agent.py",
+      "A\ttools/research/agent_r0_neon/agents/r0n_riposte/agent.yaml",
+      "A\ttools/research/agent_r0_neon/aggregate.py",
+      "A\ttools/research/agent_r0_neon/harness.py",
+      "A\ttools/research/agent_r0_neon/plans.py"
+    ],
+    "3302e6a": [
+      "A\tdocs/research/agent_r0_neon/AGENT_R0_NEON_REPORT.md",
+      "A\tdocs/research/agent_r0_neon/PREREGISTRATION.md",
+      "A\tdocs/research/agent_r0_neon/VIEWING_GUIDE.md",
+      "A\tdocs/research/agent_r0_neon/plans/e0_baseline.txt",
+      "A\tdocs/research/agent_r0_neon/plans/e1_primary.txt",
+      "A\tdocs/research/agent_r0_neon/plans/e2_short_spot_checks.txt",
+      "A\tdocs/research/agent_r0_neon/plans/e3_arenas.txt",
+      "A\tdocs/research/agent_r0_neon/plans/e4_layouts.txt",
+      "A\tdocs/research/agent_r0_neon/plans/e5_determinism.txt",
+      "A\tdocs/research/agent_r0_neon/plans/e6_ablations.txt",
+      "A\tdocs/research/agent_r0_neon/plans/p1_mirage_v011_posthoc.txt",
+      "A\tdocs/research/agent_r0_neon/plans/showcase.txt",
+      "A\tdocs/research/agent_r0_neon/results/agent_r0_neon_results.json",
+      "A\tdocs/research/agent_r0_neon/results/current_pairings.md",
+      "A\tdocs/research/agent_r0_neon/results/preregistered_pairings.md",
+      "A\tengine/tests/test_r0n_research_candidates.py",
+      "A\ttools/research/agent_r0_neon/__init__.py",
+      "A\ttools/research/agent_r0_neon/agents/README.md",
+      "A\ttools/research/agent_r0_neon/agents/r0n_kudzu/agent.py",
+      "A\ttools/research/agent_r0_neon/agents/r0n_kudzu/agent.yaml",
+      "A\ttools/research/agent_r0_neon/agents/r0n_mirage/agent.py",
+      "A\ttools/research/agent_r0_neon/agents/r0n_mirage/agent.yaml",
+      "A\ttools/research/agent_r0_neon/agents/r0n_riposte/agent.py",
+      "A\ttools/research/agent_r0_neon/agents/r0n_riposte/agent.yaml",
+      "A\ttools/research/agent_r0_neon/aggregate.py",
+      "A\ttools/research/agent_r0_neon/harness.py",
+      "A\ttools/research/agent_r0_neon/plans.py",
+      "A\ttools/research/agent_r0_neon/results.py",
+      "A\ttools/research/agent_r0_neon/timeline.py"
+    ]
+  }
+}

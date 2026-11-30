@@ -1,0 +1,222 @@
+[
+  {
+    "replay_number": 1,
+    "match_id": "match_a78bbd5571357307cb275767",
+    "entrants": [
+      {
+        "alive": false,
+        "core": [
+          153,
+          154,
+          155,
+          156,
+          157,
+          158,
+          159,
+          160
+        ],
+        "id": "A",
+        "name": "r0n_riposte",
+        "score": 14.0
+      },
+      {
+        "alive": true,
+        "core": [
+          980,
+          981,
+          982,
+          983,
+          984,
+          985,
+          986,
+          987
+        ],
+        "id": "B",
+        "name": "v6_pyre_berserker",
+        "score": 20.0
+      }
+    ],
+    "first_frame_process_anchors": [
+      [
+        "A",
+        "guard",
+        153
+      ],
+      [
+        "A",
+        "lunge",
+        153
+      ],
+      [
+        "A",
+        "parry",
+        153
+      ],
+      [
+        "B",
+        "fury_lance",
+        980
+      ],
+      [
+        "B",
+        "rage_blade",
+        980
+      ]
+    ]
+  },
+  {
+    "replay_number": 2,
+    "match_id": "match_4471621223166f968345163c",
+    "entrants": [
+      {
+        "alive": false,
+        "core": [
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "id": "A",
+        "name": "r0n_mirage",
+        "score": 192.0
+      },
+      {
+        "alive": true,
+        "core": [
+          186,
+          187,
+          188,
+          189,
+          190,
+          191,
+          192,
+          193
+        ],
+        "id": "B",
+        "name": "v6_mirage_weaver",
+        "score": 211.0
+      }
+    ],
+    "first_frame_process_anchors": [
+      [
+        "A",
+        "dagger",
+        37
+      ],
+      [
+        "A",
+        "phantom_1",
+        37
+      ],
+      [
+        "A",
+        "phantom_2",
+        37
+      ],
+      [
+        "A",
+        "phantom_3",
+        37
+      ],
+      [
+        "A",
+        "veil",
+        37
+      ],
+      [
+        "B",
+        "decoy_scout",
+        186
+      ],
+      [
+        "B",
+        "phantom_blade",
+        186
+      ],
+      [
+        "B",
+        "veil_warden",
+        186
+      ]
+    ]
+  },
+  {
+    "replay_number": 13,
+    "match_id": "match_faa0d1d4fe2917ae2e3c183f",
+    "entrants": [
+      {
+        "alive": true,
+        "core": [
+          197,
+          198,
+          199,
+          200,
+          201,
+          202,
+          203,
+          204
+        ],
+        "id": "A",
+        "name": "r0n_mirage",
+        "score": 492.0
+      },
+      {
+        "alive": false,
+        "core": [
+          124,
+          125,
+          126,
+          127,
+          128,
+          129,
+          130,
+          131
+        ],
+        "id": "B",
+        "name": "v6_practice_hunter",
+        "score": 678.0
+      }
+    ],
+    "first_frame_process_anchors": [
+      [
+        "A",
+        "dagger",
+        197
+      ],
+      [
+        "A",
+        "phantom_1",
+        197
+      ],
+      [
+        "A",
+        "phantom_2",
+        197
+      ],
+      [
+        "A",
+        "phantom_3",
+        197
+      ],
+      [
+        "A",
+        "veil",
+        197
+      ],
+      [
+        "B",
+        "hunter",
+        124
+      ],
+      [
+        "B",
+        "keeper",
+        124
+      ]
+    ]
+  }
+]

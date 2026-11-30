@@ -1,0 +1,40 @@
+{
+  "name": "r0n_mirage",
+  "display": "Mirage",
+  "description": "Uses three self-defending fake cores to draw hunters away from a hidden strike. The illusions offer little against passive rivals, and the all-in leaves home exposed.",
+  "kind": "python",
+  "api_version": 2,
+  "entrypoint": "agent.py:create_agent",
+  "version": "0.1.1",
+  "capabilities": {
+    "version": 1,
+    "required": [
+      "sense"
+    ]
+  },
+  "parameters": {
+    "veil_timing": {
+      "type": "choice",
+      "choices": [
+        "late",
+        "early"
+      ],
+      "default": "late",
+      "description": "Research ablation only. 'late' (the design): the veil READs a core cell on its first slot of the tick and writes on its later slots, which include Mirage's last slot of every tick. 'early': it writes first and READs last, the same number of writes moved earlier in the tick, to measure what late-slot core repair is worth."
+    }
+  },
+  "presets": {
+    "standard": {
+      "description": "The design: inspect first, then the last-word writes.",
+      "values": {
+        "veil_timing": "late"
+      }
+    },
+    "early_veil_ablation": {
+      "description": "Ablation: the same writes, made before the inspection.",
+      "values": {
+        "veil_timing": "early"
+      }
+    }
+  }
+}

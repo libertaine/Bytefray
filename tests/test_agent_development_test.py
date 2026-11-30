@@ -312,6 +312,39 @@ def test_show_test_stopped_is_distinct_from_other_outcomes():
 
 
 @pytest.mark.gui
+def test_expanded_roster_loads_in_designer_match_and_tournament_selectors(monkeypatch, tmp_path):
+    _make_app()
+    monkeypatch.setenv("BYTEFRAY_ROOT", str(tmp_path / "data"))
+    from battle_engine.starters import STARTER_AGENT_NAMES
+
+    from app.agent_designer import AgentDesigner
+    from app.views.tournament import TournamentDialog
+    from app.widgets.agent_combo import selected_agent_name
+
+    designer = AgentDesigner()
+    rows = designer.catalog.list_agents()
+    dialog = TournamentDialog(rows, tmp_path / "tournament", designer)
+    try:
+        assert len(rows) == 10
+        dialog.agents.selectAll()
+        assert {row.agent_id for row in dialog.selected_rows()} == set(STARTER_AGENT_NAMES)
+        for name in STARTER_AGENT_NAMES:
+            designer.development.selectAgent(name)
+            assert designer.development.selectedAgentRow().agent_id == name
+            for panel in (designer.simple, designer.advanced):
+                index = panel.agentA.findData(name)
+                assert index >= 0
+                panel.agentA.setCurrentIndex(index)
+                assert selected_agent_name(panel.agentA) == name
+                assert {
+                    panel.agentB.itemData(i) for i in range(panel.agentB.count())
+                } >= set(STARTER_AGENT_NAMES) - {name}
+    finally:
+        dialog.deleteLater()
+        designer.deleteLater()
+
+
+@pytest.mark.gui
 def test_opponent_combo_defaults_to_the_practice_opponent_and_lists_python_agents(monkeypatch, tmp_path):
     _make_app()
     data_root = tmp_path / "data"

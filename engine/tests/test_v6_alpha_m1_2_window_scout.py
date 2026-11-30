@@ -492,8 +492,8 @@ def test_starter_registry_invariants() -> None:
     """Verify v6_window_scout is registered in starters.py with valid digest."""
     assert "v6_window_scout" in STARTER_AGENT_NAMES
     assert "v6_window_scout" in CURRENT_STARTER_DIGESTS
-    # The Classic retirement left exactly the three Active Sensing starters.
-    assert STARTER_AGENT_NAMES == (
+    # The original Active Sensing roster stays first in the expanded catalog.
+    assert STARTER_AGENT_NAMES[:4] == (
         "v6_window_scout", "v6_watchful_keeper", "v6_roaming_reacquirer", "v6_practice_hunter"
     )  # three teaching starters, then the 6.0 practice opponent
 

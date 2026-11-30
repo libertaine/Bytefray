@@ -1,0 +1,64 @@
+{
+  "name": "v6_lattice_architect",
+  "display": "Lattice Architect",
+  "description": "Builds a territorial lattice and uses it to spot targets for ranged siege. Fast attacks can reach its core before the lattice is ready.",
+  "kind": "python",
+  "api_version": 2,
+  "entrypoint": "agent.py:create_agent",
+  "version": "1.0.0",
+  "capabilities": {
+    "version": 1,
+    "required": [
+      "sense"
+    ]
+  },
+  "parameters": {
+    "rib_width": {
+      "type": "integer",
+      "default": 5,
+      "minimum": 2,
+      "maximum": 8,
+      "description": "Contiguous territory cells painted per geometric lattice pylon rib."
+    },
+    "curtain_radius": {
+      "type": "integer",
+      "default": 18,
+      "minimum": 8,
+      "maximum": 32,
+      "description": "Fortified territory curtain radius constructed around the home citadel."
+    },
+    "citadel_scan_interval": {
+      "type": "integer",
+      "default": 4,
+      "minimum": 2,
+      "maximum": 10,
+      "description": "Warden actions between defensive perimeter SENSE sweeps around the citadel."
+    }
+  },
+  "presets": {
+    "standard": {
+      "description": "Balanced empire builder: 5-cell pylon ribs, 18-cell citadel curtain, 4-action perimeter scan.",
+      "values": {
+        "rib_width": 5,
+        "curtain_radius": 18,
+        "citadel_scan_interval": 4
+      }
+    },
+    "grand_citadel": {
+      "description": "Fortress-heavy territorial dominance with 6-cell ribs and wide 28-cell citadel curtain.",
+      "values": {
+        "rib_width": 6,
+        "curtain_radius": 28,
+        "citadel_scan_interval": 3
+      }
+    },
+    "expeditionary": {
+      "description": "Leaner 3-cell forward lattice for a faster pivot into coordinated artillery annexation.",
+      "values": {
+        "rib_width": 3,
+        "curtain_radius": 12,
+        "citadel_scan_interval": 5
+      }
+    }
+  }
+}

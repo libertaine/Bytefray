@@ -1,0 +1,1 @@
+{"control_moves": 208, "control_overflow": [{"operand": -79, "seat": "B", "tick": 120}, {"operand": -90, "seat": "B", "tick": 137}, {"operand": -128, "seat": "B", "tick": 166}], "move_decisions": 599832, "overflow": {}, "traces": 5490}

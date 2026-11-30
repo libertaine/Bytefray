@@ -37,14 +37,19 @@ from battle_engine.paths import get_data_root, get_resource_root
 # untouched older bundled copy, and otherwise preserves, into the writable
 # agents/ catalog. The first three are the Active Sensing teaching starters
 # (one mechanic each, against controlled fixtures); the fourth is the practice
-# opponent, which plays to win and is the reference opponent for
-# ``bytefray agents test``. A redesign gets a new ID rather than silently
-# replacing an old one.
+# opponent and reference for ``bytefray agents test``. The final six are
+# competitive samples with their original research identities.
 STARTER_AGENT_NAMES = (
     "v6_window_scout",
     "v6_watchful_keeper",
     "v6_roaming_reacquirer",
     "v6_practice_hunter",
+    "v6_mirage_weaver",
+    "v6_pyre_berserker",
+    "v6_lattice_architect",
+    "r0n_kudzu",
+    "r0n_mirage",
+    "r0n_riposte",
 )
 #: The three teaching starters, unchanged since 5.1.0-alpha.1.
 TEACHING_STARTER_NAMES = STARTER_AGENT_NAMES[:3]
@@ -229,6 +234,12 @@ CURRENT_STARTER_DIGESTS: Mapping[str, str] = {
     "v6_watchful_keeper": "35b945ad33f34168ea4374dad05fa61fe5b20d08cc15ca2e9af293ebb0c8016e",
     "v6_roaming_reacquirer": "65866988dd2dfdddd9782a8040d932dc84f05cec9b5d6feab3fb6a73c9697f21",
     "v6_practice_hunter": "6e47e865d86bfc7dc4999fefa38d6c6b8537edf0b4d2cd3a85424142204d878f",
+    "v6_mirage_weaver": "961319bddfa81f04b8984667bc75755d98505796786b48ac0ae7f01a5b402154",
+    "v6_pyre_berserker": "7e795bab5e46433ce64d7697c7c902d0d0a99d3c642b322373bf87de66ff1f85",
+    "v6_lattice_architect": "4fe68dac12d70e81bbb7d9f3026cbbf5718f0146f377510ad19d5f2998c76507",
+    "r0n_kudzu": "1ac20410e14b445f5abcaba882c3c5aeded6119b716bbbd3c661f3485bcf3b57",
+    "r0n_mirage": "7853695687e9cbf75790738861567428a6400c7aebb9ff2225976cbcc7cef44d",
+    "r0n_riposte": "2107b7ae07a0ce1b3c52ae0370fab00edaf7cd80fa7c94af5dba6632db16e3ef",
 }
 
 
