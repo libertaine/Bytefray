@@ -128,8 +128,10 @@ class WindowScoutAgent(AgentV2):
                     self.pending_sense_target = scan_target
                     return AgentAction(ActionKindV2.SENSE, operand=scan_target)
 
-        # Fallback legal action: READ own core
-        return AgentAction(ActionKindV2.READ, operand=observation.own_core_base)
+        # Fallback legal action: READ own core when in reach, otherwise READ own anchor
+        if self._within_reach(observation, observation.own_core_base):
+            return AgentAction(ActionKindV2.READ, operand=observation.own_core_base)
+        return AgentAction(ActionKindV2.READ, operand=observation.self_anchor)
 
     def _within_reach(self, observation: ObservationV2, address: int) -> bool:
         return self._circular_distance(observation.self_anchor, address) <= observation.self_reach

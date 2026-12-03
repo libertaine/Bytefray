@@ -91,7 +91,7 @@ def test_listing_is_pure_ascii(data_root: Path, capsys) -> None:
     assert cli_main(["agents"]) == 0
     out = capsys.readouterr().out
     assert out.isascii(), f"non-ASCII in agents listing: {out!r}"
-    assert "blob=none" in out
+    assert "blob=" not in out
 
 
 def test_runtime_label_matches_the_designers_own_vocabulary(data_root: Path) -> None:

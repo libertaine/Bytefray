@@ -242,8 +242,8 @@ def test_every_application_and_the_spectator_companion_are_installed() -> None:
     documents = re.findall(r'^Source: "\.\.\\([^"]+)"; DestDir: "\{app\}\\docs"', files, re.MULTILINE)
     # Windows path syntax on every host (the suite also runs on Linux).
     assert sorted(PureWindowsPath(document).name for document in documents) == sorted(
-        ("README.md", "LICENSE", "CHANGELOG.md", "BYTEFRAY_6_0_0_ALPHA_3_RELEASE_NOTES.md",
-         "BYTEFRAY_6_0_0_ALPHA_3_COMPATIBILITY.md", "BYTEFRAY_6_0_0_ALPHA_3_COMPATIBILITY.json")
+        ("README.md", "LICENSE", "CHANGELOG.md", "BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md",
+         "BYTEFRAY_6_0_0_ALPHA_4_COMPATIBILITY.md", "BYTEFRAY_6_0_0_ALPHA_4_COMPATIBILITY.json")
     )
     for document in documents:  # sources are relative to tools/
         assert (ROOT / document.replace("\\", "/")).is_file(), document

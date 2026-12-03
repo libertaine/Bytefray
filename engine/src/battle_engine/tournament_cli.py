@@ -42,15 +42,36 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--rounds", type=_positive, default=1)
     parser.add_argument("--seed", type=int, default=1337)
     parser.add_argument("--ticks", type=_positive, default=3000)
-    parser.add_argument("--arena", type=_positive, default=PRODUCT_ARENA_SIZE)
-    parser.add_argument("--quota", type=_positive, default=8)
+    parser.add_argument(
+        "--arena",
+        "--arena-size",
+        dest="arena",
+        type=_positive,
+        default=PRODUCT_ARENA_SIZE,
+        help=f"arena size in cells (default: {PRODUCT_ARENA_SIZE}; alias: --arena-size)",
+    )
+    parser.add_argument(
+        "--quota",
+        "--instr-per-tick",
+        dest="quota",
+        type=_positive,
+        default=8,
+        help="action budget per entrant per tick (default: 8; alias: --instr-per-tick)",
+    )
     parser.add_argument(
         "--win-mode",
         choices=["survival", "score", "score_fallback"],
         default="score_fallback",
     )
     parser.add_argument("--alive-w", type=float, default=1.0)
-    parser.add_argument("--kill-w", type=float, default=5.0)
+    parser.add_argument(
+        "--kill-w",
+        "--kill-weight",
+        dest="kill_w",
+        type=float,
+        default=5.0,
+        help="score awarded per attributed core capture (default: 5.0; alias: --kill-weight)",
+    )
     parser.add_argument("--territory-w", type=float, default=1.0)
     parser.add_argument("--territory-bucket", type=_positive, default=64)
     parser.add_argument(

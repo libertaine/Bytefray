@@ -303,6 +303,13 @@ RESEARCH_SCALE_MAX_ARENA_SIZE: int = 65536
 STANDARD_V4_SEEDS: tuple[int, ...] = (1, 2, 3, 4, 5, 6, 7, 8)
 STANDARD_V4_ARENA_SIZE: int = 512
 
+# Supported evaluation arena sizes under Active Sensing (bytefray-rules-6-alpha1).
+# 512 cells is the standard default; 256 and 1024 match the additional Active
+# Sensing tournament divisions. Because arena_size and seed-derived start
+# coordinates are both hashed into evaluation_id and condition_fingerprint,
+# artifacts from different arena sizes never collide or falsely align.
+ACTIVE_SENSING_EVALUATION_ARENA_SIZES: frozenset[int] = frozenset({256, 512, 1024})
+
 CANDIDATE = "candidate"
 BASELINE = "baseline"
 
@@ -746,6 +753,21 @@ def is_ruleset_v4_derived_methodology(rules_compatibility_id: str) -> bool:
         or is_ruleset_v6_research_sensing_active_w27_methodology(rules_compatibility_id)
         or is_ruleset_v6_research_disruption_slot_sensing_active_w27_methodology(rules_compatibility_id)
     )
+
+
+def default_arena_size_for_ruleset(rules_compatibility_id: str | None) -> int:
+    """Return the default arena size associated with a ruleset methodology.
+
+    Active Sensing and other v4/v6 seeded-placement methodologies default to
+    ``STANDARD_V4_ARENA_SIZE`` (512 cells), whereas legacy v1/v2 artifacts
+    defaulted to ``Config().arena_size`` (4096 cells).
+    """
+
+    if isinstance(rules_compatibility_id, str) and is_ruleset_v4_derived_methodology(
+        rules_compatibility_id
+    ):
+        return STANDARD_V4_ARENA_SIZE
+    return Config().arena_size
 
 
 # V6 E2: ``is_v6_research_capture_hold_methodology`` is keyword-only on the

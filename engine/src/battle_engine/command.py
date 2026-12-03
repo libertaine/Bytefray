@@ -50,7 +50,9 @@ def _parser() -> argparse.ArgumentParser:
         "design", add_help=False, help="open the optional PySide6 agent designer"
     )
     subcommands.add_parser(
-        "agents", add_help=False, help="list discovered agent manifests"
+        "agents",
+        add_help=False,
+        help="create, validate, test, evaluate, inspect, and manage agents",
     )
     subcommands.add_parser(
         "spectator",
@@ -60,8 +62,16 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _simple_help(command: str, description: str) -> int:
-    parser = argparse.ArgumentParser(prog=f"bytefray {command}", description=description)
+def _simple_help(
+    command: str,
+    description: str,
+    *,
+    raw: bool = False,
+) -> int:
+    kwargs: dict[str, object] = {"prog": f"bytefray {command}", "description": description}
+    if raw:
+        kwargs["formatter_class"] = argparse.RawDescriptionHelpFormatter
+    parser = argparse.ArgumentParser(**kwargs)  # type: ignore[arg-type]
     parser.print_help()
     return 0
 
@@ -202,22 +212,28 @@ def _agents(argv: list[str]) -> int:
     if argv == ["--help"] or argv == ["-h"]:
         return _simple_help(
             "agents",
-            "List agents discovered under the configured Bytefray agents "
-            "directory, 'agents create <agent-id>' to scaffold a new one, "
-            "'agents validate <agent-id>' to dry-run one Python agent, "
-            "'agents test <agent-id>' to run a short development match, "
-            "'agents inspect <run-dir>' to inspect a development trace, "
-            "'agents diverge <run-a> <run-b>' to find the first tick two "
-            "traces disagree, 'agents evaluate <candidate-id>' to run a "
-            "deterministic candidate/baseline evaluation matrix (optionally via "
-            "'--preset <name>'), 'agents evaluation-presets list|show|validate' "
-            "to inspect reusable evaluation presets, "
-            "'agents evaluations list|show|compare' to inspect past evaluation "
-            "runs, 'agents revisions list|show|restore' to inspect/restore "
-            "durably preserved agent source revisions, 'agents export <agent-id>' "
-            "to package an agent into a portable .bytefray-agent file, 'agents "
-            "package show <file>' to inspect one without executing it, or "
-            "'agents import <file>' to import one into this installation.",
+            "Manage, develop, debug, and evaluate Agent API v2 Python agents.\n\n"
+            "Run 'bytefray agents' with no subcommand to list discovered agents.\n\n"
+            "Authoring & validation:\n"
+            "  agents create <agent-id>           Scaffold a new Python agent package\n"
+            "  agents validate <agent-id>         Dry-run lifecycle and manifest checks\n"
+            "  agents test <agent-id>             Run a short development match with trace\n\n"
+            "Debugging:\n"
+            "  agents inspect <run-dir>           Inspect actions, sensing, and failures in a trace\n"
+            "  agents diverge <run-a> <run-b>     Find the first tick two traces disagree\n\n"
+            "Competitive evaluation:\n"
+            "  agents evaluate <candidate-id>     Run a deterministic evaluation matrix\n"
+            "  agents evaluation-presets list|show|validate\n"
+            "                                     Inspect reusable evaluation presets\n"
+            "  agents evaluations list|show|compare\n"
+            "                                     Browse, verify, and compare saved evaluations\n\n"
+            "Revisions & sharing:\n"
+            "  agents revisions list|show|restore Inspect or restore archived agent revisions\n"
+            "  agents export <agent-id>           Package an agent into a .bytefray-agent file\n"
+            "  agents package show <file>         Inspect a package without executing it\n"
+            "  agents import <file>               Import a packaged agent into this catalog\n\n"
+            "Run 'bytefray agents <subcommand> --help' for subcommand options.",
+            raw=True,
         )
     if argv:
         parser = argparse.ArgumentParser(prog="bytefray agents", add_help=False)

@@ -206,8 +206,8 @@ def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
         prog="bytefray run",
         description=(
-            "Bytefray engine CLI. Choose built-ins or point to discovered agents "
-            "under /agents/<name>/."
+            "Run a native Bytefray match between discovered Agent API v2 Python "
+            "agents under <data-root>/agents/<name>/."
         ),
     )
 
@@ -239,11 +239,27 @@ def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
     # Config overrides
     p.add_argument("--seed", type=int)
     p.add_argument(
-        "--arena", type=int, help=f"arena size in cells (default: {PRODUCT_ARENA_SIZE})"
+        "--arena",
+        "--arena-size",
+        dest="arena",
+        type=int,
+        help=f"arena size in cells (default: {PRODUCT_ARENA_SIZE}; alias: --arena-size)",
     )
-    p.add_argument("--quota", type=_positive_int, help="instructions per agent per tick")
+    p.add_argument(
+        "--quota",
+        "--instr-per-tick",
+        dest="quota",
+        type=_positive_int,
+        help="action budget per entrant per tick (alias: --instr-per-tick)",
+    )
     p.add_argument("--alive-w", type=float)
-    p.add_argument("--kill-w", type=float)
+    p.add_argument(
+        "--kill-w",
+        "--kill-weight",
+        dest="kill_w",
+        type=float,
+        help="score awarded per attributed core capture (alias: --kill-weight)",
+    )
     p.add_argument("--territory-w", type=float, help="points per territory bucket")
     p.add_argument(
         "--territory-bucket",
@@ -273,25 +289,25 @@ def parse_args(argv: Iterable[str] | None = None) -> argparse.Namespace:
         "--a-type",
         type=str,
         default="v6_window_scout",
-        help="Agent name for side A (folder under /agents/<name>)",
+        help="Agent discovery id for side A (folder under agents/<name>)",
     )
     p.add_argument(
         "--b-type",
         type=str,
         default="v6_watchful_keeper",
-        help="Agent name for side B (folder under /agents/<name>)",
+        help="Agent discovery id for side B (folder under agents/<name>)",
     )
     p.add_argument(
         "--c-type",
         type=str,
         default="",
-        help="Optional agent name for side C (folder under /agents/<name>)",
+        help="Optional agent discovery id for side C (folder under agents/<name>)",
     )
 
     p.add_argument(
         "--list-agents",
         action="store_true",
-        help="List discovered agents under /agents and exit",
+        help="List discovered agents under <data-root>/agents and exit",
     )
 
     # Entry positions. ``None`` means the caller omitted the flag -- distinct
@@ -447,14 +463,10 @@ def main(argv: Iterable[str] | None = None) -> int:
         print("Discovered agents:")
         for name, spec in sorted(specs.items()):
             disp = f"{spec.display}" if spec.display and spec.display != name else ""
-            # ASCII "none", not an em-dash: the frozen PyInstaller
-            # bytefray.exe mangles non-ASCII on stdout where the source
-            # build renders it correctly, so the shipped product showed a
-            # replacement character here. "none" also matches the CLI's own
-            # existing vocabulary for an absent path (`agents test` prints
-            # `result: none` / `replay: none`).
-            blob = spec.blob.name if spec.blob else "none"
-            print(f" - {name:20} {disp:20} {agent_runtime_label(spec):8} blob={blob}")
+            # Pure ASCII output: the frozen PyInstaller bytefray.exe mangles
+            # non-ASCII characters on Windows stdout. Native VM blobs are
+            # retired, so no blob column is displayed for Python agents.
+            print(f" - {name:22} {disp:36} {agent_runtime_label(spec)}")
         print(f"\n[Python] agents use Agent API v2 and run under {BYTEFRAY_RULESET_V6_ALPHA1_ID}.")
         return 0
 

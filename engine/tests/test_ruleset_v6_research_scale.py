@@ -396,11 +396,11 @@ def test_research_scale_accepts_every_phase4b_arena_size(tmp_path: Path, arena_s
         assert 0 <= cell.opponent_start < arena_size
 
 
-def test_active_sensing_still_rejects_non_512_arena_after_allow_list_change(tmp_path: Path) -> None:
+def test_active_sensing_still_rejects_unsupported_arena_after_allow_list_change(tmp_path: Path) -> None:
     _write_api_v2_agent(tmp_path, "candidate")
     _write_api_v2_agent(tmp_path, "opponent")
     request = _research_request(
-        tmp_path, ruleset_id=BYTEFRAY_RULESET_V6_ALPHA1_ID, arena_size=1024
+        tmp_path, ruleset_id=BYTEFRAY_RULESET_V6_ALPHA1_ID, arena_size=4096
     )
     with pytest.raises(EvaluationConfigurationError, match="incompatible with the"):
         EvaluationService().run(request)

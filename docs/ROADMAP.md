@@ -14,6 +14,19 @@ and [FUTURE_PLANS.md](FUTURE_PLANS.md) for catalogued future ideas and research 
 
 | Boundary | Version / Identity | Status | Description |
 |---|---|---|---|
+| **Current Candidate Preview** | `6.0.0-alpha.4` (`6.0.0a4`) | **Release-Readiness Candidate** | Developer experience modernization: authoritative [Active Sensing Rules](RULES_ACTIVE_SENSING.md), tested [Quick Start](QUICK_START.md), five developer-facing defect fixes, multi-arena Active Sensing evaluation (`256`/`512`/`1024`), enriched headless replay, modernized public documentation, and bundled **Bytefray Spectator `0.1.0-alpha.3`**. Upgrades Alpha 1–3 in place. |
+| **Published 6 Alpha Previews** | `6.0.0-alpha.1` – `6.0.0-alpha.3` | **Published** (`v6.0.0-alpha.3` rollback baseline) | Active Sensing preview series introducing ten official sample agents (`6.0.0-alpha.3`), Arena Broadcast & tactical feedback (`6.0.0-alpha.2`), and Active Sensing standalone debut (`6.0.0-alpha.1`). |
+| **Companion Viewer** | Bytefray Spectator `0.1.0-alpha.3` | **Published** (`v0.1.0-alpha.3`, pinned for 6.0.0-alpha.4) | Standalone Godot viewer adding the adaptive Broadcast Squad Roster (full rows up to 7 processes, compact up to 12, `+N MORE` beyond), tactical action verbs, three-tick activity trails, and hover/pin arena process highlighting. |
+| **Active Product Ruleset** | Active Sensing (Alpha) (`bytefray-rules-6-alpha1`) | **Only Executable Product Ruleset** | Partial-information spatial multi-process ruleset with paid `SENSE`, delayed anonymous observations, `Q=8`, `K=2` chunked rotating scheduling, and 8-cell core capture. See [RULES_ACTIVE_SENSING.md](RULES_ACTIVE_SENSING.md). |
+| **Historical Classic Preview** | `5.1.0-alpha.1` (`5.1.0a1`) | **Published (Historical)** | Last release executing the retired Classic ruleset (`bytefray-rules-4`); installs side by side with 6 Alpha. |
+| **Historical Stable Release** | `5.0.0` | **Published (Stable, Classic)** | Stable product release atop Classic (`bytefray-rules-4`) and Agent API v2 on the `main` branch. |
+
+> **Historical Program Archive Below:** The sections below preserve the detailed engineering history of the V6 architecture modernization, repository diet, controlled gameplay studies (E2–E8), and M1/M2 milestones for provenance and auditability. For current user documentation, start with [README.md](../README.md), [QUICK_START.md](QUICK_START.md), and [RULES_ACTIVE_SENSING.md](RULES_ACTIVE_SENSING.md).
+
+### Archived Detailed Research & Milestone Status (V6 / E2–E9 / M1–M2)
+
+| Boundary | Version / Identity | Status | Description |
+|---|---|---|---|
 | **Current Stable Release** | `5.0.0` | **Released** (2026-09-15) | Shipped stable product line atop `bytefray-rules-4` and Agent API v2. |
 | **Active Development Line** | V6 program (`v6-research` lineage) | **In Progress** | Alpha 1 product expansion after accepted M1; research and release authority remain separate. "V6" names the program and branch, not an application version ([component versioning policy](COMPONENT_VERSIONING.md)). |
 | **Product Ruleset** | Active Sensing (Alpha) (`bytefray-rules-6-alpha1`) | **Only supported Ruleset** | Classic (`bytefray-rules-4`) was retired from execution after 5.1.0-alpha.1 ([retirement record](releases/CLASSIC_RULESET_RETIREMENT.md)); omitted-ruleset requests now mean Active Sensing. The first release after this break needs a version designation from the project lead ([§4.1](COMPONENT_VERSIONING.md)). |

@@ -1006,6 +1006,14 @@ def _parser() -> argparse.ArgumentParser:
         "--ticks", type=_positive_int, default=None, help="tick budget (default: 200)"
     )
     parser.add_argument(
+        "--arena",
+        "--arena-size",
+        dest="arena",
+        type=_positive_int,
+        default=None,
+        help=f"arena size in cells (default: {PRODUCT_ARENA_SIZE}; alias: --arena-size)",
+    )
+    parser.add_argument(
         "--timeout",
         type=_timeout_value,
         default=None,
@@ -1080,6 +1088,7 @@ def main(argv: list[str] | None = None) -> int:
             opponent=args.opponent,
             seed=args.seed,
             ticks=args.ticks,
+            arena_size=args.arena,
             timeout=effective_timeout,
             trace=args.trace,
             ruleset_id=resolved_ruleset_id,

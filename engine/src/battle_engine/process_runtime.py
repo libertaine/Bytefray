@@ -55,6 +55,7 @@ from battle_engine.python_runtime import (
     diagnose_load_failure,
     diagnose_reset_failure,
 )
+from battle_engine.ruleset_names import ruleset_display_name
 from battle_engine.ruleset_policy import RULESET_V6_ALPHA1, RulesetPolicy
 from battle_engine.scoring import ScoreMap, ScoringPolicy
 from battle_engine.statistics import StatisticsCollector, StatisticsMap
@@ -409,11 +410,19 @@ class ProcessMatchController:
         """Load API-v2 entrants and consume their declarations before tick zero."""
 
         if config.instr_per_tick != 8:
+            # Product Rulesets are named by their display name and identity;
+            # research identities keep the historical wording unchanged.
+            display_name = ruleset_display_name(ruleset_policy.ruleset_id)
+            quota_owner = (
+                f"{display_name} ({ruleset_policy.ruleset_id})"
+                if display_name is not None
+                else "Bytefray Ruleset v4"
+            )
             raise cls._initialization_error(
                 code="match_configuration_invalid",
                 stage="configuration",
                 message=(
-                    "Bytefray Ruleset v4 fixes the entrant action quota at Q=8; "
+                    f"{quota_owner} fixes the entrant action quota at Q=8; "
                     f"received {config.instr_per_tick}."
                 ),
             )

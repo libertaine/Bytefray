@@ -53,6 +53,7 @@ from battle_engine.evaluation_cell_execution import (
     execute_cell,
 )
 from battle_engine.evaluation_contracts import (
+    ACTIVE_SENSING_EVALUATION_ARENA_SIZES,
     RESEARCH_SCALE_MAX_ARENA_SIZE,
     RESEARCH_SCALE_MIN_ARENA_SIZE,
     STANDARD_V4_ARENA_SIZE,
@@ -977,17 +978,30 @@ class EvaluationService:
         # already rejects any explicit --ruleset other than the two
         # currently supported identities), never for the research Ruleset,
         # so this lock continues to apply to stable v4 alone.
-        if (
-            request.is_v4_methodology
-            and request.arena_size is not None
-            and request.arena_size != STANDARD_V4_ARENA_SIZE
-        ):
-            raise EvaluationConfigurationError(
-                f"Evaluation --arena-size {request.arena_size} is incompatible with the "
-                f"{request.resolved_rules_compatibility_id} evaluation methodology, which is pinned to "
-                f"{STANDARD_V4_ARENA_SIZE} cells (research report Sec H.1 item 3); omit "
-                "--arena-size, or select a different --ruleset for a non-standard arena."
-            )
+        # Active Sensing (bytefray-rules-6-alpha1) supports the three standard
+        # tournament division arena sizes (256, 512 default, 1024); every other
+        # size fails closed so unsupported worlds cannot silently produce an
+        # Active Sensing evaluation artifact. Historical v4 methodologies remain
+        # pinned to 512 cells.
+        if request.is_v4_methodology and request.arena_size is not None:
+            if request.resolved_rules_compatibility_id == BYTEFRAY_RULESET_V6_ALPHA1_ID:
+                if request.arena_size not in ACTIVE_SENSING_EVALUATION_ARENA_SIZES:
+                    supported = ", ".join(
+                        str(size) for size in sorted(ACTIVE_SENSING_EVALUATION_ARENA_SIZES)
+                    )
+                    raise EvaluationConfigurationError(
+                        f"Evaluation --arena-size {request.arena_size} is incompatible with the "
+                        f"{request.resolved_rules_compatibility_id} evaluation methodology, which "
+                        f"supports {supported} cells (default: {STANDARD_V4_ARENA_SIZE}); omit "
+                        "--arena-size for the default arena, or choose one of the supported sizes."
+                    )
+            elif request.arena_size != STANDARD_V4_ARENA_SIZE:
+                raise EvaluationConfigurationError(
+                    f"Evaluation --arena-size {request.arena_size} is incompatible with the "
+                    f"{request.resolved_rules_compatibility_id} evaluation methodology, which is pinned "
+                    f"to {STANDARD_V4_ARENA_SIZE} cells; omit --arena-size, or select a different "
+                    "--ruleset for a non-standard arena."
+                )
 
         # V6 Phase 4B/4C/4D: the variable-arena research Rulesets
         # accept any explicit arena size within the Phase 4A research

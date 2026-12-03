@@ -246,20 +246,48 @@ def test_evaluate_cli_exposes_the_product_ruleset_choices_excluding_retired_v4_a
     Phase 2B.12 Scope C retired bytefray-rules-1 and bytefray-rules-2 from
     new execution alongside the retired prerelease alphas."""
 
+    import re
+
+    from battle_engine import evaluation_cli
     from battle_engine.agent_evaluation import main as evaluate_main
+
+    ruleset_action = next(
+        action for action in evaluation_cli._parser()._actions if "--ruleset" in action.option_strings
+    )
+    assert list(ruleset_action.choices or ()) == [
+        "bytefray-rules-6-alpha1",
+        "bytefray-rules-6-research-scale",
+        "bytefray-rules-6-research-scale-move",
+        "bytefray-rules-6-research-scale-move-proportional",
+        "bytefray-rules-6-research-capture-hold-k2",
+        "bytefray-rules-6-research-capture-hold-k2-disruption-slot1",
+        "bytefray-rules-6-research-disruption-slot1",
+        "bytefray-rules-6-research-capture-hold-k2-disruption-slot1-mirrored-passes",
+        "bytefray-rules-6-research-disruption-slot1-mirrored-passes",
+        "bytefray-rules-6-research-capture-hold-k2-disruption-slot1-anchor-before-core",
+        "bytefray-rules-6-research-disruption-slot1-anchor-before-core",
+        "bytefray-rules-6-research-sensing-r32",
+        "bytefray-rules-6-research-disruption-slot1-sensing-r32",
+        "bytefray-rules-6-research-sensing-active-w27",
+        "bytefray-rules-6-research-disruption-slot1-sensing-active-w27",
+    ]
+    for retired in (
+        "bytefray-rules-1",
+        "bytefray-rules-2",
+        "bytefray-rules-4",
+        "bytefray-rules-4-alpha1",
+        "bytefray-rules-4-alpha2",
+    ):
+        assert retired not in (ruleset_action.choices or ())
 
     with pytest.raises(SystemExit):
         evaluate_main(["--help"])
     out = capsys.readouterr().out
-    assert (
-        "--ruleset {bytefray-rules-6-alpha1,bytefray-rules-6-research-scale,bytefray-rules-6-research-scale-move,bytefray-rules-6-research-scale-move-proportional,bytefray-rules-6-research-capture-hold-k2,bytefray-rules-6-research-capture-hold-k2-disruption-slot1,bytefray-rules-6-research-disruption-slot1,bytefray-rules-6-research-capture-hold-k2-disruption-slot1-mirrored-passes,bytefray-rules-6-research-disruption-slot1-mirrored-passes,bytefray-rules-6-research-capture-hold-k2-disruption-slot1-anchor-before-core,bytefray-rules-6-research-disruption-slot1-anchor-before-core,bytefray-rules-6-research-sensing-r32,bytefray-rules-6-research-disruption-slot1-sensing-r32,bytefray-rules-6-research-sensing-active-w27,bytefray-rules-6-research-disruption-slot1-sensing-active-w27}"
-        in out
-    )
-    assert "{bytefray-rules-1" not in out
-    assert "{bytefray-rules-2" not in out
-    assert "{bytefray-rules-4," not in out
-    assert "bytefray-rules-4-alpha1" not in out
-    assert "bytefray-rules-4-alpha2" not in out
+    unwrapped = re.sub(r"-\r?\n\s+", "-", out)
+    assert "--ruleset RULESET" in out
+    assert "bytefray-rules-6-alpha1" in unwrapped
+    assert "bytefray-rules-4-alpha1" not in unwrapped
+    assert "bytefray-rules-4-alpha2" not in unwrapped
 
 
 # ---------------------------------------------------------------------------

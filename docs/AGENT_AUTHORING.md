@@ -5,6 +5,9 @@ Bytefray agents are Python programs written against
 runs under **Active Sensing (Alpha)** (`bytefray-rules-6-alpha1`), the only
 product Ruleset, which is also what an omitted `--ruleset` means.
 
+- Want a fast 10-step walkthrough with a `SENSE`-ready starter and valid typed YAML? Start with **[QUICK_START.md](QUICK_START.md)**.
+- Need the complete gameplay specification (core capture, reach contract, scheduling, `SENSE`, disruption, scoring)? Read **[RULES_ACTIVE_SENSING.md](RULES_ACTIVE_SENSING.md)**.
+
 ## Supported and retired agent forms
 
 | Form | Status |
@@ -168,11 +171,11 @@ no balance claim and is not tuned to be strong; a simple agent of your own
 can beat it.
 
 Six competitive samples complete the roster. Select them in Designer, or
-pass their IDs to `bytefray run` and `bytefray tournament`. They came from
-the AGENT-R0-N research and the
-[AGENT-R1 Grand Tournament](research/agent_r1/AGENT_R1_GRAND_TOURNAMENT_REPORT.md).
-They are bundled unchanged, so the module docstrings of Kudzu, Mirage and
-Riposte still describe them as research candidates.
+pass their IDs to `bytefray run`, `bytefray agents evaluate`, and
+`bytefray tournament`. They were qualified in the
+[Grand Tournament](research/agent_r1/AGENT_R1_GRAND_TOURNAMENT_REPORT.md) and
+are bundled unchanged (so the module docstrings of Kudzu, Mirage, and Riposte
+still mention their research origin).
 
 | Agent | ID | Processes | Play style |
 | --- | --- | ---: | --- |
@@ -183,13 +186,14 @@ Riposte still describe them as research candidates.
 | Mirage | `r0n_mirage` | 5 | Uses three self-defending fake cores to draw hunters away from a hidden strike. The illusions offer little against passive rivals, and the all-in leaves home exposed. |
 | Riposte | `r0n_riposte` | 3 | Disrupts intruders, repairs its core late each tick and follows attackers home. It can stall when an opponent breaks off before the counterattack. |
 
-**Spectator shows at most three processes per entrant in Broadcast.** The
-bundled Spectator 0.1.0-alpha.2 Broadcast perspective lists at most three
-processes in each entrant's Squad Roster card, with no count of the rest, so
-Mirage shows three of five and Kudzu three of seven. The hidden processes
-still play, still appear in the arena ring, and are complete in the exported
-presentation. The Agent A perspective lists every process of the entrant it
-follows. This is a display limit of the viewer, not lost match data.
+**Watching multi-process matches in Bytefray Spectator 0.1.0-alpha.3.**
+Spectator `0.1.0-alpha.3`'s adaptive Broadcast Squad Roster lists every process
+for all ten bundled agents at full row size (up to 7 processes per entrant,
+compact rows up to 12, and an explicit `+N MORE` summary beyond 12), shows
+per-process tactical action verbs (`SCANNING`, `ATTACKING`, `BREACHING`,
+`RECOVERING`, etc.) with three-tick activity trails, and lets you hover or click
+any process row to highlight or pin that process on the arena ring. Agent A
+remains strictly isolated to that entrant's partial-information perspective.
 
 ### Start from a bundled agent
 

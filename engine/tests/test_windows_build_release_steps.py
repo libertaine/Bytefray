@@ -82,7 +82,7 @@ def test_release_builds_can_pin_every_dependency() -> None:
 
 def test_only_the_pinned_spectator_build_is_staged_and_self_checked() -> None:
     companion = json.loads((ROOT / "tools" / "spectator_companion.json").read_text(encoding="utf-8"))
-    assert companion["version"] == "0.1.0-alpha.2"
+    assert companion["version"] == "0.1.0-alpha.3"
     assert len(companion["windows"]["sha256"]) == 64
     assert "if ($SpectatorHash -ne $Companion.windows.sha256)" in SOURCE
     assert '"--fixture=sample", "--check"' in SOURCE

@@ -1,13 +1,41 @@
 # Bytefray Future Plans
 
-This document catalogues architectural concepts, evaluation methodologies,
-tooling, and gameplay ideas that lie beyond the currently scheduled work of the
-active V6 modernization program (or were resolved during past milestones). See
-[ROADMAP.md](ROADMAP.md) for the active V6 execution sequence and shipped
-milestone history.
+This document catalogues deferred engineering items, candidate tooling
+extensions, and open gameplay research questions beyond the current **Bytefray
+6.0 Alpha** (`bytefray-rules-6-alpha1`, Active Sensing) developer experience
+release (`6.0.0-alpha.4`). See [ROADMAP.md](ROADMAP.md) for active release
+status and historical milestone records.
 
 Ideas are preserved here, organized by area, so they are not lost — while being
 labeled honestly by maturity so none of them is mistaken for an active commitment.
+
+## Currently Deferred Product & Platform Items (Post-6.0.0-alpha.4)
+
+- **`result.json` entrant-ID normalization across commands — Status: Deliberately Deferred.**
+  `bytefray run` and `bytefray agents test` record physical slot IDs (`"A"`, `"B"`)
+  in `winner`/`score`, whereas `bytefray tournament` records agent discovery IDs.
+  Both conventions are documented in [RESULT_SCHEMA.md](RESULT_SCHEMA.md) and
+  preserved to avoid breaking existing parsers; unifying them requires a future
+  schema revision.
+- **Reach economics / reach cap evaluation — Status: Research Question (Deferred).**
+  Under `bytefray-rules-6-alpha1`, declared `reach` is uncapped up to
+  `arena_size - 1` with no action or score cost (documented explicitly in
+  [RULES_ACTIVE_SENSING.md](RULES_ACTIVE_SENSING.md#5-reach-contract)). Any
+  change to reach bounds or cost would alter gameplay balance and requires a new
+  Ruleset ID and controlled qualification.
+- **Native Ubuntu desktop, GPU, and audio Spectator qualification — Status: Deferred.**
+  Linux Spectator `0.1.0-alpha.3` is currently checked under Ubuntu 24.04 WSL2
+  (headless and software rendering); native Ubuntu desktop/GPU/audio acceptance
+  remains open.
+- **Designer per-code Spectator Unavailable messages — Status: Candidate.**
+  Five Spectator export status codes (`source_unavailable`, `unsupported_ruleset`,
+  `unsupported_roster`, `output_unsafe`, `presentation_invalid`) still display
+  Designer's generic message rather than stage-specific copy.
+- **Microsoft Visual C++ runtime redistribution grant renewal — Status: Operational Deadline (January 13, 2027 at 17:00 UTC).**
+  The Visual Studio Community 2026 18.11.1 redistribution grant expires on
+  January 13, 2027 at 17:00 UTC; any Windows installer built or published after
+  that date requires renewing the Visual Studio license and re-verifying runtime
+  terms.
 
 ## Status Classification
 
@@ -54,14 +82,13 @@ Principles this would need to hold to, if pursued:
   revision store already established for hand-written agents.
 - Possible future `compile`/`explain` commands.
 
-**Current disposition:** The earlier blocker ("do not begin until Agent API v2
-exists") was resolved when Agent API v2 shipped in Bytefray 4.0.0 (`bytefray-rules-4`).
-If implemented, the DSL would compile directly to Agent API v2 (`declare_processes`,
-`act`, `ObservationV2`, `ActionKindV2`). However, this remains an unscheduled
-candidate: bundled scaffold templates (`bytefray agents create --template ...`)
-and starter examples currently meet authoring needs, and active V6 priorities
-remain focused on repository diet and runtime modernization rather than new
-authoring layers.
+**Current disposition:** Agent API v2 shipped in Bytefray 4.0.0 and is the sole
+executable contract under Active Sensing (`bytefray-rules-6-alpha1`). If
+implemented, a DSL would compile directly to Agent API v2 (`declare_processes`,
+`act`, `ObservationV2`, `ActionKindV2`). This remains an unscheduled candidate:
+the [Newcomer Quick Start](QUICK_START.md), bundled scaffold templates
+(`bytefray agents create --template ...`), and ten official sample agents meet
+current authoring needs.
 
 ---
 
@@ -235,13 +262,12 @@ remains an open research direction.
 
 ### Agent API v2
 
-**Status: Completed / Shipped (v4.0.0).**
+**Status: Completed / Shipped (v4.0.0; sole executable agent API since 6.0.0-alpha.1).**
 
-Agent API v2 was designed, qualified, and released in Bytefray 4.0.0 as the
-modern, stable contract for multi-process Python agents (`declare_processes()`,
-`act()`, `ObservationV2`, `ActionKindV2`). It is the active production interface
-for `bytefray-rules-4`. Agent API v1 remains frozen and is audited for execution
-retirement in V6 Scope C (Phase 2B.11/2B.12).
+Agent API v2 (`reset()`, `declare_processes()`, `act()`, `ObservationV2`,
+`ActionKindV2`) is the sole active production interface for Active Sensing
+(`bytefray-rules-6-alpha1`). Agent API v1 and VM/blob execution are retired
+from execution while historical artifacts remain readable.
 
 ### Agent lifecycle: mutation, evolution, and replication economics
 
@@ -532,9 +558,10 @@ Current status across the repository:
 - **Richer GUI access to evaluation / history / provenance — Status: Shipped.**
   Evaluation History browser (v1.1), comparison drill-down (v1.3), visual
   analytics (v3.0), and Replay History (v5.0) are fully shipped.
-- **Additional starter / reference agents — Status: Ongoing Candidate.**
-  V4 bundled multi-process starters and `v4_quorum`; V5 added `v5_dual_team`.
-  Phase 2B.12 will align all default starters with Agent API v2.
+- **Additional starter / reference agents — Status: Substantially Delivered (6.0.0-alpha.3); Ongoing Candidate.**
+  Bytefray 6 Alpha ships ten official Active Sensing sample agents (three
+  teaching starters, one practice opponent, and six competitive agents); all
+  legacy API v1, VM, and Classic starters are retired from installation.
 - **Agent ecosystem & sharing — Status: Unscheduled Candidate.**
   See "Agent packaging / sharing" above.
 - **Future rules experimentation — Status: Postponed.**

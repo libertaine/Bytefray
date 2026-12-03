@@ -157,6 +157,49 @@ def all_subject_aggregates(
     return tuple(aggregates)
 
 
+def subject_opponent_aggregates(
+    subject_role: str,
+    subject_id: str,
+    cells: Sequence[EvaluationCell],
+    opponent_order: Sequence[str] = (),
+) -> tuple[tuple[str, SubjectAggregate], ...]:
+    """Per-opponent ``SubjectAggregate`` breakdown for one pairwise subject.
+
+    Preserves ``opponent_order`` when supplied, followed by any additional
+    opponent ids found in ``cells`` in deterministic sorted order. Returns an
+    empty tuple for group evaluations (where cells carry multi-entrant rosters
+    rather than individual pairwise opponents).
+    """
+
+    own = [
+        cell
+        for cell in cells
+        if cell.subject_role == subject_role
+        and cell.subject_id == subject_id
+        and not cell.is_group
+    ]
+    if not own:
+        return ()
+    seen: list[str] = []
+    for opponent_id in opponent_order:
+        if opponent_id not in seen and any(cell.opponent_id == opponent_id for cell in own):
+            seen.append(opponent_id)
+    for opponent_id in sorted({cell.opponent_id for cell in own}):
+        if opponent_id not in seen:
+            seen.append(opponent_id)
+    return tuple(
+        (
+            opponent_id,
+            aggregate_cells(
+                subject_role,
+                subject_id,
+                [cell for cell in own if cell.opponent_id == opponent_id],
+            ),
+        )
+        for opponent_id in seen
+    )
+
+
 def classify(candidate_outcome: str, baseline_outcome: str) -> str:
     """Deterministic outcome-rank comparator (Sec 11). ``win > tie > loss`` only."""
 
