@@ -170,10 +170,9 @@ def test_history_dialog_lists_and_renders_selected_evaluation(tmp_path):
         assert dialog.cellsList.count() > 0
         assert dialog.revisionButton.isEnabled()
         assert dialog.compareButton.isEnabled()
-        # Stable v4's methodology pins 512 cells, which differs from the
-        # generic Config default and is therefore disclosed as recorded
-        # evidence even when the caller omitted --arena-size.
-        assert "arena size: 512 (non-default) (recorded)" in text
+        # Active Sensing's default arena is 512 cells and must not be
+        # misclassified as non-default in the history detail pane.
+        assert "arena size: 512 (non-default)" not in text
     finally:
         dialog.deleteLater()
 

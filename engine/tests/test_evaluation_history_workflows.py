@@ -538,9 +538,9 @@ def test_format_evaluation_summary_text_hides_default_conditions(tmp_path: Path)
     summary, verify_error = load_evaluation_summary(path, verify=False)
     assert verify_error is None
     text = format_evaluation_summary_text(summary)
-    # Stable Ruleset 4 deliberately pins 512 rather than Config's global
-    # arena default, so that methodology condition is disclosed.
-    assert "arena size: 512 (non-default)" in text
+    # Active Sensing defaults to 512 cells, so the default arena must not be
+    # misclassified as non-default.
+    assert "arena size:" not in text
     assert "action budget" not in text
     assert "kill weight" not in text
     assert "locality reach" not in text

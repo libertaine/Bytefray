@@ -509,11 +509,11 @@ def test_rejects_arena_size_above_research_range(tmp_path: Path, arena_size: int
         EvaluationService().run(request)
 
 
-def test_active_sensing_remains_isolated_at_512(tmp_path: Path) -> None:
+def test_active_sensing_remains_isolated_from_research_arena_range(tmp_path: Path) -> None:
     _write_api_v2_agent(tmp_path, "candidate")
     _write_api_v2_agent(tmp_path, "opponent")
     request = _research_move_request(
-        tmp_path, arena_size=1024, ruleset_id=BYTEFRAY_RULESET_V6_ALPHA1_ID
+        tmp_path, arena_size=4096, ruleset_id=BYTEFRAY_RULESET_V6_ALPHA1_ID
     )
     with pytest.raises(EvaluationConfigurationError, match="incompatible with the bytefray-rules-6-alpha1"):
         EvaluationService().run(request)

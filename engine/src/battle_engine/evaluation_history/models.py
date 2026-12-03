@@ -15,7 +15,12 @@ from typing import Any
 
 from battle_engine.config import Config
 from battle_engine.evaluation_analysis import EvaluationAnalysis
-from battle_engine.evaluation_contracts import ComparisonEntry, EvaluationCell, SubjectAggregate
+from battle_engine.evaluation_contracts import (
+    ComparisonEntry,
+    EvaluationCell,
+    SubjectAggregate,
+    default_arena_size_for_ruleset,
+)
 from battle_engine.result_model import stable_id
 
 
@@ -572,10 +577,12 @@ def effective_condition_lines(summary: EvaluationSummary) -> list[str]:
     if not isinstance(conditions, dict):
         return []
     defaults = Config()
+    rules_id = summary.rules_compatibility_id.value
+    default_arena = default_arena_size_for_ruleset(rules_id if isinstance(rules_id, str) else None)
     confidence = summary.effective_conditions.confidence.value
     lines: list[str] = []
     arena_size = conditions.get("arena_size")
-    if isinstance(arena_size, int) and arena_size != defaults.arena_size:
+    if isinstance(arena_size, int) and arena_size != default_arena:
         lines.append(f"arena size: {arena_size} (non-default) ({confidence})")
     action_budget = conditions.get("action_budget")
     if isinstance(action_budget, int) and action_budget != defaults.instr_per_tick:

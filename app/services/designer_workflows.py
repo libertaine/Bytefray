@@ -860,6 +860,17 @@ def read_evaluation_presentation(state_path: Path) -> EvaluationPresentation:
         for row in data.get("aggregates", ())
         if row.get("orientation_scope", "all") == "all"
     )
+    effective_conditions = data.get("effective_conditions")
+    raw_arena_size = (
+        effective_conditions.get("arena_size")
+        if isinstance(effective_conditions, dict)
+        else None
+    )
+    arena_size = (
+        raw_arena_size
+        if isinstance(raw_arena_size, int) and not isinstance(raw_arena_size, bool)
+        else None
+    )
     comparison = tuple(
         EvaluationComparisonPresentation(
             opponent_id=str(row.get("opponent_id", "")),
@@ -873,6 +884,7 @@ def read_evaluation_presentation(state_path: Path) -> EvaluationPresentation:
                 int(row.get("seed", 0)),
                 ticks,
                 str(row.get("orientation", ORIENTATION_CANDIDATE_FIRST)),
+                arena_size=arena_size,
             ),
             rerun_baseline=(
                 rerun_command(
@@ -881,6 +893,7 @@ def read_evaluation_presentation(state_path: Path) -> EvaluationPresentation:
                     int(row.get("seed", 0)),
                     ticks,
                     str(row.get("orientation", ORIENTATION_CANDIDATE_FIRST)),
+                    arena_size=arena_size,
                 )
                 if baseline_id
                 else None

@@ -33,7 +33,6 @@ from battle_engine.evaluation_contracts import (
     ORIENTATION_CANDIDATE_FIRST,
     ORIENTATION_MODE_BOTH,
     ORIENTATION_OPPONENT_FIRST,
-    STANDARD_V4_ARENA_SIZE,
     STANDARD_V4_SEEDS,
     ComparisonEntry,
     EvaluationCell,
@@ -41,6 +40,7 @@ from battle_engine.evaluation_contracts import (
     EvaluationRequest,
     EvaluationResult,
     SubjectAggregate,
+    default_arena_size_for_ruleset,
 )
 from battle_engine.evaluation_planning import (
     build_matrix,
@@ -104,6 +104,8 @@ def rerun_command(
     seed: int,
     ticks: int,
     orientation: str = ORIENTATION_CANDIDATE_FIRST,
+    *,
+    arena_size: int | None = None,
 ) -> str:
     """The exact ``agents test`` invocation that reproduces one cell (Sec 8/10).
 
@@ -118,7 +120,10 @@ def rerun_command(
         first_id, second_id = opponent_id, subject_id
     else:
         first_id, second_id = subject_id, opponent_id
-    return f"bytefray agents test {first_id} --opponent {second_id} --seed {seed} --ticks {ticks}"
+    command = f"bytefray agents test {first_id} --opponent {second_id} --seed {seed} --ticks {ticks}"
+    if arena_size is not None and arena_size != PRODUCT_ARENA_SIZE:
+        command += f" --arena {arena_size}"
+    return command
 
 
 # ---------------------------------------------------------------------------
@@ -182,10 +187,8 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="bytefray agents evaluate",
         description=(
-            "Run a deterministic Python-agent evaluation matrix: a candidate "
-            "(and optional baseline) against explicit opponents and seeds, "
-            "through the exact 'bytefray agents test' execution boundary. "
-            "See docs/specs/agent_evaluation.md."
+            "Run a deterministic evaluation matrix for a Python agent (and optional "
+            "baseline) against explicit opponents and seeds under Active Sensing."
         ),
     )
     parser.add_argument(
@@ -198,11 +201,8 @@ def _parser() -> argparse.ArgumentParser:
         "--preset",
         default=None,
         help=(
-            "name of a bytefray.evaluation_preset (see 'bytefray agents "
-            "evaluation-presets') supplying default values for any option not "
-            "explicitly given below; an explicit option always overrides the "
-            "preset. Never affects evaluation_id or any per-cell result -- see "
-            "docs/V1_6_PHASE3_EVALUATION_PRESETS.md."
+            "name of an evaluation preset (see 'bytefray agents evaluation-presets') "
+            "supplying default options; explicit CLI flags always override the preset"
         ),
     )
     parser.add_argument(
@@ -212,89 +212,12 @@ def _parser() -> argparse.ArgumentParser:
         "--ruleset",
         type=ruleset_argument(_EVALUATE_RULESET_CHOICES),
         choices=_EVALUATE_RULESET_CHOICES,
+        metavar="RULESET",
         default=None,
         help=(
-            f"gameplay Ruleset identity. {BYTEFRAY_RULESET_V6_ALPHA1_ID} "
-            "(Active Sensing) is selected automatically when this flag is "
-            "omitted (and no --preset supplies one). It runs Agent API v2 "
-            "process entrants through the same production match service "
-            "under the seeded-placement methodology: arena pinned "
-            f"to {STANDARD_V4_ARENA_SIZE}, {len(STANDARD_V4_SEEDS)} "
-            "deterministic placement samples by default, both orientations "
-            "paired over the same seat-bound geometry. See "
-            "docs/research/v4/V4_RC1_PHASE2_STABLE_CONTRACT_PROMOTION.md and "
-            f"docs/research/v4/V4_RC1_PHASE1_EVALUATION_METHODOLOGY.md. "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_SCALE_ID} is the V6 Phase 4B "
-            "variable-arena research identity: behaviorally identical to "
-            "the retired stable bytefray-rules-4 (same scheduler, seeded placement, "
-            "process selection, scoring, quota, and termination), but "
-            "--arena-size may be set to any value in the Phase 4A research "
-            "range instead of being pinned to the 512-cell control arena. "
-            "Not selected automatically for any request; must be named "
-            "explicitly. See "
-            "docs/research/v6/V6_PHASE4_GAMEPLAY_RESEARCH_METHODOLOGY.md. "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_SCALE_MOVE_ID} is the V6 Phase 4C "
-            "movement-normalized variable-arena research identity: identical to "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_SCALE_ID} except maximum displacement "
-            "per MOVE action scales proportionally with arena size according to "
-            "max_move_delta(A) = max(64, floor(A / 8)). Not selected automatically; "
-            "must be named explicitly. See "
-            "docs/research/v6/V6_PHASE4C_MOVEMENT_NORMALIZATION_STUDY.md. "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_SCALE_MOVE_PROPORTIONAL_ID} is the V6 Phase 4D "
-            "proportional-movement variable-arena research identity: identical to "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_SCALE_ID} except accepted MOVE operands "
-            "(clamped to 64) scale into proportional physical displacement from the "
-            "512-cell reference world: actual_delta = sign(op) * floor(abs(op) * arena_size / 512). "
-            "Not selected automatically; must be named explicitly. See "
-            "docs/research/v6/V6_PHASE4D_PROPORTIONAL_MOVEMENT_STUDY.md. "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_CAPTURE_HOLD_K2_ID} is the V6 E2 "
-            "capture-hold research identity (explicit-only research): identical to "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_SCALE_ID} except an entrant is core-captured "
-            "only after its core holds zero self-owned cells at two consecutive "
-            "end-of-tick evaluations. Not selected automatically; must be named "
-            "explicitly. See docs/research/v6/V6_E2_CAPTURE_HOLD_DESIGN_REVIEW.md. "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_CAPTURE_HOLD_K2_DISRUPTION_SLOT1_ID} and "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_DISRUPTION_SLOT1_ID} are the V6 E3 "
-            "slot-limited disruption research identities (explicit-only research): "
-            f"identical to {BYTEFRAY_RULESET_V6_RESEARCH_CAPTURE_HOLD_K2_ID} and "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_SCALE_ID} respectively, except a disrupted "
-            "process is suppressed only for its entrant's next action offer rather "
-            "than for the rest of the tick. Not selected automatically; must be named "
-            "explicitly. See docs/research/v6/V6_E3_SLOT_LIMITED_DISRUPTION_REGISTRATION.md. "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_CAPTURE_HOLD_K2_DISRUPTION_SLOT1_MIRRORED_PASSES_ID} and "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_DISRUPTION_SLOT1_MIRRORED_PASSES_ID} are the V6 E4 "
-            "mirrored-pass-order research identities (explicit-only research): "
-            f"identical to {BYTEFRAY_RULESET_V6_RESEARCH_CAPTURE_HOLD_K2_DISRUPTION_SLOT1_ID} and "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_DISRUPTION_SLOT1_ID} respectively, except the "
-            "scheduler reverses which entrant goes first in the second half of each "
-            "tick's passes. Not selected automatically; must be named explicitly. See "
-            "docs/research/v6/V6_E4_MIRRORED_PASS_ORDER_REGISTRATION.md. "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_CAPTURE_HOLD_K2_DISRUPTION_SLOT1_ANCHOR_BEFORE_CORE_ID} and "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_DISRUPTION_SLOT1_ANCHOR_BEFORE_CORE_ID} are the V6 E5 "
-            "anchor/core-0 separation research identities (explicit-only research): "
-            f"identical to {BYTEFRAY_RULESET_V6_RESEARCH_CAPTURE_HOLD_K2_DISRUPTION_SLOT1_ID} and "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_DISRUPTION_SLOT1_ID} respectively, except a process "
-            "with no declared position spawns one cell before its entrant's core instead of "
-            "on core cell 0 (a spawn rule only; movement is unrestricted). Not selected "
-            "automatically; must be named explicitly. See "
-            "docs/research/v6/V6_E5_ANCHOR_CORE_SEPARATION_REGISTRATION.md. "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_SENSING_R32_ID} and "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_DISRUPTION_SLOT1_SENSING_R32_ID} are the V6 E6 "
-            "priced-sensing research identities (explicit-only research): identical to "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_SCALE_ID} and "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_DISRUPTION_SLOT1_ID} respectively, except a process "
-            "passively senses enemy anchors only within min(its reach, 32) cells (READ and "
-            "WRITE reach is unchanged). Not selected automatically; must be named explicitly. "
-            "See docs/research/v6/V6_E6_PRICED_SENSING_PREREGISTRATION.md. "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_SENSING_ACTIVE_W27_ID} and "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_DISRUPTION_SLOT1_SENSING_ACTIVE_W27_ID} are the V6 E8 "
-            "active-sensing research identities (explicit-only research): identical to "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_SENSING_R32_ID} and "
-            f"{BYTEFRAY_RULESET_V6_RESEARCH_DISRUPTION_SLOT1_SENSING_R32_ID} respectively, except "
-            "passive enemy-anchor visibility is off and the research-only SENSE action reports "
-            "enemy anchors within 27 cells of its target instead. Not selected automatically; "
-            "must be named explicitly. See "
-            "docs/research/v6/V6_E8_ACTIVE_SPATIAL_SENSING_PREREGISTRATION.md."
+            f"gameplay Ruleset identity (default: {BYTEFRAY_RULESET_V6_ALPHA1_ID}, "
+            "Active Sensing). Explicit historical research rulesets remain accepted "
+            "for archival reproduction; see docs/COMPATIBILITY.md."
         ),
     )
     parser.add_argument(
@@ -306,9 +229,8 @@ def _parser() -> argparse.ArgumentParser:
         "--group",
         action="store_true",
         help=(
-            "retired compatibility flag: new group evaluations can no longer be "
-            "created because their Ruleset 2 methodology is retired; historical "
-            "group artifacts remain readable"
+            "retired compatibility flag: new group evaluations are unavailable; "
+            "historical group artifacts remain readable"
         ),
     )
     seed_group = parser.add_mutually_exclusive_group()
@@ -324,52 +246,49 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--arena-size",
+        "--arena",
+        dest="arena_size",
         type=_positive_int,
         default=None,
         help=(
-            f"arena size in cells (default: {PRODUCT_ARENA_SIZE} under Active Sensing, unless set by "
-            "--preset). A controlled experimental variable: it changes the standard "
-            "placement/layout coordinates (which are fractions of arena size) and "
-            "therefore the evaluation_id, but is NOT a Ruleset change. See "
-            "docs/V3_PHASE0_RESEARCH_BASELINE.md."
+            f"arena size in cells (Active Sensing supports 256, {PRODUCT_ARENA_SIZE} "
+            "[default], or 1024; alias: --arena)"
         ),
     )
     parser.add_argument(
         "--instr-per-tick",
+        "--quota",
+        dest="instr_per_tick",
         type=_positive_int,
         default=None,
         help=(
             f"per-entrant action budget per tick (default: {Config().instr_per_tick}, "
-            "unless set by --preset). A controlled experimental variable, not a "
-            "Ruleset change -- see docs/V3_PHASE0_RESEARCH_BASELINE.md."
+            "unless set by --preset; alias: --quota)"
         ),
     )
     parser.add_argument(
         "--kill-weight",
+        "--kill-w",
+        dest="kill_weight",
         type=float,
         default=None,
         help=(
-            f"score awarded per attributed core capture (default: {Config().weights.kill}). "
-            "A controlled experimental variable, per-match configuration rather than a "
-            "Ruleset change -- see docs/V3_PHASE3_OFFENSE_PAYOFF_CHARACTERIZATION.md."
+            f"score awarded per attributed core capture (default: {Config().weights.kill}; "
+            "alias: --kill-w)"
         ),
     )
     parser.add_argument("--output", type=Path, default=None, help="evaluation artifact directory")
-    parser.add_argument("--retry-failed", action="store_true")
+    parser.add_argument("--retry-failed", action="store_true", help="retry failed or corrupted cells when resuming")
     parser.add_argument(
         "--dry-run", action="store_true", help="print the matrix and exit without running anything"
     )
-    parser.add_argument("--quiet", action="store_true")
+    parser.add_argument("--quiet", action="store_true", help="suppress stdout summary output")
     parser.add_argument(
         "--json",
         action="store_true",
         help=(
-            "print the result as JSON instead of the human-readable summary -- the same "
-            "analysis/behavior/capture/group_analysis structure 'bytefray agents "
-            "evaluations show --json' produces, over the artifact this run just wrote, so "
-            "no second command is needed to get structured output for a run just executed. "
-            "Replaces the human summary entirely (never mixed with it); --quiet still "
-            "suppresses it. See docs/V3_PRODUCT_SCOPE.md Phase 3."
+            "print structured JSON (matching 'bytefray agents evaluations show --json') "
+            "instead of the human-readable summary"
         ),
     )
     orientation_group = parser.add_mutually_exclusive_group()
@@ -378,32 +297,21 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         default=None,
         help=(
-            "opt out of the both-entrant-orientations methodology; candidate_first "
-            "only, matching pre-v0.9 behavior and matrix size. Overrides --preset. "
-            "Does not generalize across entrant order -- see docs/AGENT_LAB.md."
+            "run candidate_first only instead of both entrant orientations (overrides "
+            "--preset; does not generalize across seat order)"
         ),
     )
     orientation_group.add_argument(
         "--both-orientations",
         action="store_true",
         default=None,
-        help=(
-            "force the both-entrant-orientations methodology, overriding a "
-            "--preset that requested single-orientation. Redundant with the "
-            "ordinary default when no --preset is given."
-        ),
+        help="run both entrant orientations (default; overrides a single-orientation --preset)",
     )
     parser.add_argument(
         "--workers",
         type=_positive_int,
         default=1,
-        help=(
-            "number of evaluation cells to execute concurrently, via a pool of "
-            "long-lived worker subprocesses (default: 1, serial). Never affects "
-            "evaluation_id or any per-cell result -- only wall-clock speed. Never "
-            "settable by --preset -- execution machinery, not experiment content. "
-            "See docs/V1_6_PHASE2_PARALLEL_EVALUATION.md."
-        ),
+        help="concurrent evaluation worker subprocesses (default: 1; does not change results)",
     )
     return parser
 
@@ -498,9 +406,8 @@ def _print_experimental_conditions(request: EvaluationRequest) -> None:
     """
 
     defaults = Config()
-    # Always shown (6.0.0-alpha.1), so a test and an evaluation of the same agent
-    # can be compared; marked only when it differs from the product arena.
-    if request.resolved_arena_size == PRODUCT_ARENA_SIZE:
+    default_arena = default_arena_size_for_ruleset(request.resolved_rules_compatibility_id)
+    if request.resolved_arena_size == default_arena:
         print(f"arena size: {request.resolved_arena_size}")
     else:
         print(f"arena size: {request.resolved_arena_size} (non-default)")
@@ -692,7 +599,35 @@ def _print_orientation_breakdown(subject_aggregates: Sequence[SubjectAggregate])
         )
 
 
-def _print_comparison_entry(entry: ComparisonEntry, ticks: int) -> None:
+def _print_opponent_breakdown(
+    subject_role: str,
+    subject_id: str,
+    cells: Sequence[EvaluationCell],
+    opponent_order: Sequence[str],
+) -> None:
+    from battle_engine.evaluation_analysis import subject_opponent_aggregates
+
+    rows = subject_opponent_aggregates(subject_role, subject_id, cells, opponent_order)
+    if not rows:
+        return
+    print("  by opponent:")
+    for opponent_id, opp_agg in rows:
+        diff = opp_agg.score_differential_avg
+        diff_text = f", diff={diff:+g}" if diff is not None else ""
+        print(
+            f"    {opponent_id}: {opp_agg.wins}W-{opp_agg.losses}L-{opp_agg.ties}T "
+            f"({opp_agg.win_rate_display}, score_avg={opp_agg.score_avg:g}{diff_text})"
+        )
+
+
+def _print_comparison_entry(
+    entry: ComparisonEntry,
+    ticks: int,
+    *,
+    candidate_id: str = "<candidate>",
+    baseline_id: str | None = "<baseline>",
+    arena_size: int | None = None,
+) -> None:
     placement_suffix = f" placement={entry.placement_id}" if entry.placement_id != "fixed" else ""
     print(
         f"  opponent={entry.opponent_id} seed={entry.seed} orientation={entry.orientation}"
@@ -705,12 +640,12 @@ def _print_comparison_entry(entry: ComparisonEntry, ticks: int) -> None:
         print(f"    score: candidate={entry.candidate_score:g} baseline={entry.baseline_score:g}")
     print(
         "    rerun candidate: "
-        f"{rerun_command('<candidate>', entry.opponent_id, entry.seed, ticks, entry.orientation)}"
+        f"{rerun_command(candidate_id, entry.opponent_id, entry.seed, ticks, entry.orientation, arena_size=arena_size)}"
     )
-    if entry.baseline_outcome is not None:
+    if entry.baseline_outcome is not None and baseline_id is not None:
         print(
             "    rerun baseline:  "
-            f"{rerun_command('<baseline>', entry.opponent_id, entry.seed, ticks, entry.orientation)}"
+            f"{rerun_command(baseline_id, entry.opponent_id, entry.seed, ticks, entry.orientation, arena_size=arena_size)}"
         )
 
 
@@ -973,6 +908,13 @@ def _print_result(
                 if a.subject_role == aggregate.subject_role and a.subject_id == aggregate.subject_id
             ]
             _print_orientation_breakdown(subject_aggregates)
+        if not request.group:
+            _print_opponent_breakdown(
+                aggregate.subject_role,
+                aggregate.subject_id,
+                result.cells,
+                request.opponent_ids,
+            )
     # v2.0.0-beta2 Phase 2: evaluation_behavior/evaluation_capture's Tier-2
     # readers resolve the subject's physical match slot via `cell.
     # orientation` (a 2-value candidate_first/opponent_first axis) --
@@ -1014,11 +956,23 @@ def _print_result(
         if regressed:
             print("regressions:")
             for entry in regressed:
-                _print_comparison_entry(entry, request.ticks)
+                _print_comparison_entry(
+                    entry,
+                    request.ticks,
+                    candidate_id=request.candidate_id,
+                    baseline_id=request.baseline_id,
+                    arena_size=request.resolved_arena_size,
+                )
         if inconclusive:
             print("inconclusive:")
             for entry in inconclusive:
-                _print_comparison_entry(entry, request.ticks)
+                _print_comparison_entry(
+                    entry,
+                    request.ticks,
+                    candidate_id=request.candidate_id,
+                    baseline_id=request.baseline_id,
+                    arena_size=request.resolved_arena_size,
+                )
     failed = result.failed_cells
     corrupted = result.corrupted_cells
     if failed:

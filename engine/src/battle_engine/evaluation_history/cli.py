@@ -312,6 +312,8 @@ def _print_show(
                 f"    candidate_first: {candidate_first.win_rate_display if candidate_first else 'n/a'}   "
                 f"opponent_first: {opponent_first.win_rate_display}"
             )
+        if summary.group.value is not True:
+            _print_show_by_opponent(summary, aggregate.subject_role, aggregate.subject_id)
     _print_analysis(summary)
     if behavior is not None:
         _print_behavior(behavior)
@@ -323,6 +325,40 @@ def _print_show(
     _print_agent_revisions(summary)
     if verified is not None:
         print(f"verified: {verified}" + (f"  ({verify_error})" if verify_error else ""))
+
+
+def _print_show_by_opponent(summary, subject_role: str, subject_id: str) -> None:
+    own = [
+        cell
+        for cell in summary.cells
+        if cell.subject_role == subject_role and cell.subject_id == subject_id
+    ]
+    if not own:
+        return
+    ordered: list[str] = []
+    for opponent_id in summary.opponent_ids:
+        if opponent_id not in ordered and any(cell.opponent_id == opponent_id for cell in own):
+            ordered.append(opponent_id)
+    for opponent_id in sorted({cell.opponent_id for cell in own}):
+        if opponent_id not in ordered:
+            ordered.append(opponent_id)
+    print("    by opponent:")
+    for opponent_id in ordered:
+        opp_cells = [cell for cell in own if cell.opponent_id == opponent_id]
+        scored = [cell for cell in opp_cells if cell.is_scored]
+        wins = sum(1 for cell in scored if cell.outcome == "win")
+        losses = sum(1 for cell in scored if cell.outcome == "loss")
+        ties = sum(1 for cell in scored if cell.outcome == "tie")
+        played = len(scored)
+        if played:
+            win_pct = f"{(wins / played) * 100.0:.1f}%"
+            score_avg = sum(cell.score_subject or 0.0 for cell in scored) / played
+            print(
+                f"      {opponent_id}: {wins}W-{losses}L-{ties}T "
+                f"({win_pct}, score_avg={score_avg:g})"
+            )
+        else:
+            print(f"      {opponent_id}: 0W-0L-0T (n/a)")
 
 
 def _rate_estimate_line(label: str, estimate) -> str:

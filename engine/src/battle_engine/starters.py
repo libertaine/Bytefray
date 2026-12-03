@@ -221,7 +221,12 @@ def starter_content_digest(agent_dir: Path) -> str | None:
 #: that starter's tuple here. Forgetting to is not dangerous -- it only means
 #: existing installs keep the older copy -- but the pinned-digest test fails
 #: first and says so.
-SUPERSEDED_STARTER_DIGESTS: Mapping[str, tuple[str, ...]] = {}
+SUPERSEDED_STARTER_DIGESTS: Mapping[str, tuple[str, ...]] = {
+    "v6_window_scout": (
+        # 6.0.0-alpha.1..3: unconditional READ(own_core_base) fallback when beyond reach 128
+        "9d8a90ff209c2a9f13d5f3615cc67923204a095fdde6de9e183ca4ef8be10ce7",
+    ),
+}
 
 #: The digest each bundled starter currently has, pinned so that changing one
 #: is a deliberate act. A failure here means the bundled content moved: append
@@ -230,7 +235,7 @@ SUPERSEDED_STARTER_DIGESTS: Mapping[str, tuple[str, ...]] = {}
 #: upgrade instead of being frozen as "customized"), then update the value
 #: below. Never update this alone.
 CURRENT_STARTER_DIGESTS: Mapping[str, str] = {
-    "v6_window_scout": "9d8a90ff209c2a9f13d5f3615cc67923204a095fdde6de9e183ca4ef8be10ce7",
+    "v6_window_scout": "f00934f5afd0aa6e401bfb180fa85e9bc009ae643a2c531e5698be512698779e",
     "v6_watchful_keeper": "35b945ad33f34168ea4374dad05fa61fe5b20d08cc15ca2e9af293ebb0c8016e",
     "v6_roaming_reacquirer": "65866988dd2dfdddd9782a8040d932dc84f05cec9b5d6feab3fb6a73c9697f21",
     "v6_practice_hunter": "6e47e865d86bfc7dc4999fefa38d6c6b8537edf0b4d2cd3a85424142204d878f",
