@@ -6,6 +6,28 @@
 **Stable Baseline (Untouched):** `origin/main` (`f7fc4a8`, Bytefray `5.0.0`)  
 **Date:** 2026-12-02
 
+> **Corrections after independent review (AUTHOR-R2 and AUTHOR-R3, 2026-12-03).**
+> This report is kept as AUTHOR-R1 wrote it, apart from replacing local
+> machine paths with neutral descriptions. The independent review found three
+> claims that did not hold for the reviewed head `2542c59`; all three are
+> corrected in the integrated release:
+>
+> - **Headless replay core health** misreported cores that wrap past the end
+>   of the arena (for example seed 23 at 512 cells reported `intact=0/6` for
+>   an entrant that still held 2 of 8 cells). The renderer now counts every
+>   recorded tick-0 seeding diff, with regression coverage at 256, 512 and
+>   1,024 cells.
+> - **Spectator launch (Quick Start step 10).** Spectator resolves a relative
+>   `--fixture` path against its own executable's folder, so the documented
+>   relative-path command failed unless the executable sat in the working
+>   folder. The documentation now uses a full executable path and an absolute
+>   presentation path.
+> - **Flag aliases.** `run`, `tournament` and `agents evaluate` accept all three
+>   alias pairs; `agents test` gained only `--arena` / `--arena-size`.
+>
+> The research Rulesets `agents evaluate --help` refers to are now listed in
+> [COMPATIBILITY.md](../COMPATIBILITY.md#research-only-evaluation-rulesets).
+
 ---
 
 ## 1. Executive Summary & Baseline Audit
@@ -16,7 +38,7 @@ AUTHOR-R1 modernizes Bytefray's newcomer documentation, resolves five reproduced
 
 - Verified `origin/development/post-5.1-alpha` (`bd52f58`), `origin/main` (`f7fc4a8`), and open/merged repository PRs.
 - Confirmed **no MAINT-R1 branch, PR, or commit exists** (only MAINT-R0 PR #21 and open PR #9 exist). Every deficiency reported in AUTHOR-R0 remained present in `development/post-5.1-alpha` and was independently reproduced in an isolated scratch directory before any code was modified.
-- Created an isolated Git worktree (`feature/author-r1-developer-experience`), preserving existing checkouts (`d:\Projects\BATTLE2`, `d:\Projects\Bytefray-Spectator`, and AUTHOR-R0 artifacts).
+- Created an isolated Git worktree (`feature/author-r1-developer-experience`), preserving the existing Bytefray and Bytefray-Spectator checkouts and the AUTHOR-R0 artifacts.
 - **Strict boundaries preserved:**
   - Zero gameplay ruleset, scoring, scheduler, or balance changes (`bytefray-rules-6-alpha1` unchanged; no reach cap or reach cost added).
   - *Sonar Corsair* was **not** integrated into Bytefray.

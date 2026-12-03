@@ -19,7 +19,12 @@ Download the latest **6.0.0-alpha.4** prerelease assets from [Bytefray Releases]
 
 ## Step 2 & 3: Install in an Isolated Python Environment
 
-If you installed the Windows `.exe` installer, `bytefray.exe` is ready under `%LOCALAPPDATA%\Programs\Bytefray 6 Alpha\bin\bytefray\`.
+If you installed the Windows `.exe` installer, `bytefray.exe` is in `%LOCALAPPDATA%\Programs\Bytefray 6 Alpha\bin\bytefray\`. The installer does not change `PATH`, so add that folder for the current PowerShell session before using the commands below (installed builds always keep their data in `%LOCALAPPDATA%\Bytefray 6 Alpha` and ignore `BYTEFRAY_ROOT`):
+
+```powershell
+$env:Path = "$env:LOCALAPPDATA\Programs\Bytefray 6 Alpha\bin\bytefray;$env:Path"
+bytefray --version
+```
 
 For the Python wheel (recommended for Python agent development), create an isolated virtual environment and set a clean data directory (`BYTEFRAY_ROOT`) if you want your workspace kept separate from your system profile:
 
@@ -53,7 +58,9 @@ Running `bytefray agents` automatically populates `BYTEFRAY_ROOT/agents/` with t
 
 ## Step 4: Run Your First Match
 
-Run a deterministic 200-tick Active Sensing match between **Window Scout** (`v6_window_scout`) and **Practice Hunter** (`v6_practice_hunter`) with both a replay and a decision trace:
+Run a deterministic Active Sensing match (200-tick limit) between **Window Scout** (`v6_window_scout`) and **Practice Hunter** (`v6_practice_hunter`) with both a replay and a decision trace. Practice Hunter captures Window Scout's core at tick 50.
+
+> **PowerShell users:** the multi-line commands in Steps 4–9 use bash line continuations (`\`). In PowerShell, type each command on one line, or end each continued line with a backtick (`` ` ``) instead of `\`.
 
 ```bash
 bytefray run \
@@ -136,8 +143,10 @@ presets:
 
 Replace `agent.py` with this clean two-process Active Sensing starter:
 
-- **`guardian`** (25% share) watches the 8-cell home core using `READ` and immediately repairs any overwritten cell with `WRITE`.
-- **`hunter`** (75% share) sweeps the ring with `SENSE`, tracks contacts delivered in `observation.previous_sense_anchors`, moves within reach, and disrupts/writes on detected enemy anchors.
+- **`guardian`** (25% share, so 2 of the entrant's 8 actions per tick) `READ`s one core cell per action, cycling through all eight. A `READ` result arrives on the guardian's next callback; if it shows that the inspected cell now belongs to another entrant, that next action `WRITE`s the cell back. Because it inspects two cells per tick, the guardian can take up to four ticks to revisit a cell, so it only repairs damage it has actually observed, and a fast attacker can capture the core before the guardian notices.
+- **`hunter`** (75% share) sweeps the ring with `SENSE`, tracks contacts delivered in `observation.previous_sense_anchors`, moves within reach, and writes on detected enemy anchors, which disrupts any enemy process standing there.
+
+This starter teaches the API — two processes, `SENSE`, delayed results, reach checks — rather than a winning strategy. Expect it to lose to Practice Hunter.
 
 ```python
 from __future__ import annotations
@@ -269,6 +278,8 @@ Run a short supervised development match (writes `replay.jsonl`, `result.json`, 
 bytefray agents test my_pulse_scout --opponent v6_practice_hunter --seed 17 --ticks 200
 ```
 
+The output reports `winner: v6_practice_hunter` and `termination: last_agent_standing` after 4 ticks: Practice Hunter overwrites the core faster than the guardian's rotation revisits it. A loss is a normal test result (exit code `0`); use the trace to see why.
+
 You can also test a custom preset in `bytefray run`:
 
 ```bash
@@ -337,17 +348,33 @@ bytefray spectator verify --presentation runs/preset_presentation
 
 ## Step 10: Watch the Match in Bytefray Spectator 0.1.0-alpha.3
 
-- **Windows installer users:** Open **Bytefray Spectator (6 Alpha)** from the Start Menu (or click **View Last Match** in Bytefray Agent Designer), then choose **File -> Open Presentation** (`Ctrl+O`) and select `runs/preset_presentation`.
-- **Wheel / CLI users (Windows or Linux):** Download `bytefray-spectator.exe` (Windows) or `bytefray-spectator.x86_64` (Linux x86_64) from [Bytefray Spectator v0.1.0-alpha.3](https://github.com/libertaine/Bytefray-Spectator/releases/tag/v0.1.0-alpha.3), verify its SHA-256 against `SHA256SUMS`, and launch:
+- **Windows installer users:** Open **Bytefray Spectator (6 Alpha)** from the Start Menu (or click **View Last Match** in Bytefray Agent Designer), then choose **File -> Open Presentation** (`Ctrl+O`) and select the `runs\preset_presentation` folder inside the folder where you ran the commands above.
+- **Wheel / CLI users (Windows or Linux):** Download `bytefray-spectator.exe` (Windows) or `bytefray-spectator.x86_64` (Linux x86_64) together with `SHA256SUMS` from [Bytefray Spectator v0.1.0-alpha.3](https://github.com/libertaine/Bytefray-Spectator/releases/tag/v0.1.0-alpha.3), verify the checksum, and launch it with the **full path** to the executable and an **absolute** presentation path.
+
+> Spectator resolves a relative `--fixture` path against the folder that contains the Spectator executable, not against your current folder. Always pass an absolute presentation path, as below. Everything after the standalone `--` is passed to Spectator itself.
+
+**Windows (PowerShell)**, run from the folder that contains `runs`. Set `$Spectator` to wherever you saved the download:
+
+```powershell
+$Spectator = "$HOME\Downloads\bytefray-spectator.exe"
+# Verify: this hash must equal the bytefray-spectator.exe line in SHA256SUMS
+(Get-FileHash -Algorithm SHA256 -LiteralPath $Spectator).Hash.ToLowerInvariant()
+$Presentation = (Resolve-Path -LiteralPath "runs\preset_presentation").Path
+& $Spectator -- "--fixture=$Presentation" --perspective=broadcast
+```
+
+**Linux (bash)**, run from the folder that contains `runs`:
 
 ```bash
-# Windows
-bytefray-spectator.exe -- --fixture=runs/preset_presentation --perspective=broadcast
-
-# Linux
-chmod +x ./bytefray-spectator.x86_64
-./bytefray-spectator.x86_64 -- --fixture=runs/preset_presentation --perspective=broadcast
+SPECTATOR="$HOME/Downloads/bytefray-spectator.x86_64"
+# Verify (run where you saved both files): prints "bytefray-spectator.x86_64: OK"
+(cd "$(dirname "$SPECTATOR")" && sha256sum --check --ignore-missing SHA256SUMS)
+chmod +x "$SPECTATOR"
+PRESENTATION="$(realpath runs/preset_presentation)"
+"$SPECTATOR" -- "--fixture=$PRESENTATION" --perspective=broadcast
 ```
+
+The quotes keep paths that contain spaces intact. To let Agent Designer and `bytefray` find the same download, set `BYTEFRAY_SPECTATOR` to its full path (see [INSTALL.md](../INSTALL.md#connect-spectator-to-bytefray)).
 
 In **Spectator 0.1.0-alpha.3**:
 

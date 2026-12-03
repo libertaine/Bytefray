@@ -26,10 +26,36 @@ Agent API v1, VM/blob agents, Redcode/pMARS and every other Ruleset (see
 [Retired from execution / still recognised](#retired-from-execution--still-recognised-v6-phase-2b9-2b10-scope-b-post-51-classic));
 their artifacts stay readable, 5.0.0 still runs them, and 5.1.0-alpha.1 still
 runs Classic. The display name is presentation only: artifacts, `--ruleset`
-and diagnostics use the exact ID. The per-surface details are in the proposed
-[development compatibility record](releases/BYTEFRAY_6_0_0_ALPHA_1_COMPATIBILITY.md);
+and diagnostics use the exact ID. The per-surface details are in the current
+[6.0.0-alpha.4 compatibility record](releases/BYTEFRAY_6_0_0_ALPHA_4_COMPATIBILITY.md);
 the [5.1.0-alpha.1 record](releases/BYTEFRAY_5_1_0_ALPHA_1_COMPATIBILITY.md)
 describes the published preview.
+
+### Research-only evaluation Rulesets
+
+`bytefray agents evaluate --ruleset <id>` still accepts these fourteen V6
+research identities, for reproducing archived research only. None is a product
+feature or carries a stability promise, none is ever selected automatically,
+and no other command runs them. `--arena-size` may range from 64 to 65,536
+cells, subject to each Ruleset's own minimum (the sensing identities need more
+than 64). The governing studies are under `docs/research/v6/`.
+
+| Ruleset ID | Study | Difference |
+| --- | --- | --- |
+| `bytefray-rules-6-research-scale` | Phase 4B | The retired `bytefray-rules-4` rules with a variable arena size |
+| `bytefray-rules-6-research-scale-move` | Phase 4C | As `research-scale`; the largest MOVE is `max(64, floor(A / 8))` cells |
+| `bytefray-rules-6-research-scale-move-proportional` | Phase 4D | As `research-scale`; a MOVE operand (clamped to 64) moves `floor(abs(op) * A / 512)` cells |
+| `bytefray-rules-6-research-capture-hold-k2` | E2 | A core is captured only after two consecutive end-of-tick evaluations at zero cells |
+| `bytefray-rules-6-research-capture-hold-k2-disruption-slot1` | E3 | `capture-hold-k2` with disruption lasting one action offer |
+| `bytefray-rules-6-research-disruption-slot1` | E3 | `research-scale` with disruption lasting one action offer |
+| `bytefray-rules-6-research-capture-hold-k2-disruption-slot1-mirrored-passes` | E4 | Its E3 parent with the entrant order reversed for the second half of each tick's passes |
+| `bytefray-rules-6-research-disruption-slot1-mirrored-passes` | E4 | As above, for `disruption-slot1` |
+| `bytefray-rules-6-research-capture-hold-k2-disruption-slot1-anchor-before-core` | E5 | Its E3 parent; a process with no declared position spawns one cell before its core |
+| `bytefray-rules-6-research-disruption-slot1-anchor-before-core` | E5 | As above, for `disruption-slot1` |
+| `bytefray-rules-6-research-sensing-r32` | E6 | `research-scale` with passive enemy-anchor sensing limited to `min(reach, 32)` |
+| `bytefray-rules-6-research-disruption-slot1-sensing-r32` | E6 | As above, for `disruption-slot1` |
+| `bytefray-rules-6-research-sensing-active-w27` | E8 | `sensing-r32` with passive sensing off and a research `SENSE` window of 27 cells |
+| `bytefray-rules-6-research-disruption-slot1-sensing-active-w27` | E8 | As above, for `disruption-slot1-sensing-r32` |
 
 ## Current V5 product boundary
 

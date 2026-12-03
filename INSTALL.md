@@ -160,6 +160,18 @@ exact qualified Spectator version and SHA-256 checksums) and verify it against
 | Windows 11 x64 | `bytefray-spectator.exe` | Single file; no Python or Godot required |
 | Linux x86_64 (evaluation) | `bytefray-spectator.x86_64` | Single file; glibc 2.28+ and OpenGL 3.3 driver; run `chmod +x` first |
 
+Download `SHA256SUMS` from the same release, then compare:
+
+```powershell
+# Windows PowerShell: must equal the bytefray-spectator.exe line in SHA256SUMS
+(Get-FileHash -Algorithm SHA256 -LiteralPath "C:\Tools\Bytefray Spectator\bytefray-spectator.exe").Hash.ToLowerInvariant()
+```
+
+```bash
+# Linux, in the folder holding both files: prints "bytefray-spectator.x86_64: OK"
+sha256sum --check --ignore-missing SHA256SUMS
+```
+
 ### Connect Spectator to Bytefray
 
 Agent Designer and `bytefray` locate Spectator in this order:
@@ -185,12 +197,26 @@ export BYTEFRAY_SPECTATOR="$HOME/Applications/bytefray-spectator/bytefray-specta
 ```
 
 Verified presentations are cached under `<data root>/cache/spectator/`, and
-deleting that folder is always safe. To export and open a completed match from
-the command line:
+deleting that folder is always safe.
+
+To export a completed match and open it directly, run Spectator by its full
+path and give it an **absolute** presentation path. Spectator resolves a
+relative `--fixture` path against its own executable's folder, not your
+current folder. Everything after the standalone `--` is passed to Spectator.
+
+```powershell
+# Windows PowerShell, from the folder that contains <match dir>
+bytefray spectator export --source "<match dir>" --out "<presentation dir>"
+$Spectator = "C:\Tools\Bytefray Spectator\bytefray-spectator.exe"
+$Presentation = (Resolve-Path -LiteralPath "<presentation dir>").Path
+& $Spectator -- "--fixture=$Presentation" --perspective=broadcast
+```
 
 ```bash
-bytefray spectator export --source <match dir> --out <presentation dir>
-bytefray-spectator -- --fixture=<presentation dir> --perspective=broadcast
+# Linux, from the folder that contains <match dir>
+bytefray spectator export --source "<match dir>" --out "<presentation dir>"
+SPECTATOR="$HOME/Applications/bytefray-spectator/bytefray-spectator.x86_64"
+"$SPECTATOR" -- "--fixture=$(realpath "<presentation dir>")" --perspective=broadcast
 ```
 
 See [docs/QUICK_START.md](docs/QUICK_START.md) and

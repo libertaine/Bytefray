@@ -43,7 +43,9 @@ and the
 - Enriched `bytefray replay --renderer headless` with header entrants/ruleset,
   per-tick core health and write counts, `CORE_BREACH` / `CORE_RECOVER` lines,
   `FORFEIT` lines, and match termination reason using existing schema-4 replay
-  data.
+  data. Core health counts every cell of the recorded tick-0 core seeding, so
+  a core that wraps past the end of the arena (recorded as two diffs) keeps its
+  eight-cell total.
 
 ### Fixed — Developer-Facing Defects and CLI Usability
 
@@ -65,8 +67,18 @@ and the
   while preserving explicit historical research ruleset support, updated stale
   `bytefray run --help` text, and added backward-compatible flag aliases
   (`--arena`/`--arena-size`, `--quota`/`--instr-per-tick`,
-  `--kill-w`/`--kill-weight`) across `run`, `tournament`, `agents test`, and
-  `agents evaluate`.
+  `--kill-w`/`--kill-weight`) to `run`, `tournament`, and `agents evaluate`.
+  `agents test` gained `--arena`/`--arena-size` only. The research Rulesets
+  that `agents evaluate --ruleset` still accepts are listed in
+  `docs/COMPATIBILITY.md`.
+- The Active Sensing action-quota error now names Active Sensing
+  (`bytefray-rules-6-alpha1`) instead of "Bytefray Ruleset v4"; the quota rule
+  itself is unchanged.
+- Corrected the Spectator launch instructions in the Quick Start, `INSTALL.md`,
+  `docs/LINUX_INSTALL.md` and the release notes: Spectator resolves a relative
+  `--fixture` path against its own executable's folder, so the documented
+  commands now run Spectator by its full path with an absolute presentation
+  path.
 
 ## [6.0.0-alpha.3] - 2026-11-30
 

@@ -60,7 +60,12 @@ resolving the 3-process Broadcast Squad Roster display limit from Alpha 3:
 - **Executable evaluation rerun commands:** Regression and inconclusive rerun
   commands printed by `bytefray agents evaluate` now use the real candidate and
   baseline agent IDs instead of literal `<candidate>` / `<baseline>` placeholders
-  and include `--arena <N>` when reproducing a non-default arena.
+  and include `--arena <N>` when reproducing a non-default arena. They reproduce
+  a cell exactly at the default kill weight; `bytefray agents test` has no
+  kill-weight option, so a command printed for an evaluation run with
+  `--kill-weight` replays the cell at the default weight. Agent Designer's
+  **Test in Agent Lab** still replays a cell at the default 512-cell arena; for
+  a 256- or 1,024-cell evaluation, run the printed command instead.
 - **Accurate default-arena reporting:** `bytefray agents evaluations show` and
   Designer's evaluation history derive default arena size from the evaluation's
   Ruleset contract (512 cells for Active Sensing, 4096 for legacy v1/v2) rather
@@ -68,10 +73,13 @@ resolving the 3-process Broadcast Squad Roster display limit from Alpha 3:
 - **Cleaner CLI discoverability & consistent flags:** `bytefray agents --help`
   now prints a structured subcommand index; `bytefray agents` removes retired
   `blob=none` noise; `bytefray agents evaluate --help` summarizes Active Sensing
-  cleanly while retaining explicit historical research rulesets for reproduction;
-  and backward-compatible flag aliases (`--arena` / `--arena-size`,
-  `--quota` / `--instr-per-tick`, `--kill-w` / `--kill-weight`) work
-  consistently across `run`, `tournament`, `agents test`, and `agents evaluate`.
+  cleanly while retaining explicit historical research rulesets for reproduction
+  (listed in [COMPATIBILITY.md](../COMPATIBILITY.md#research-only-evaluation-rulesets));
+  `run`, `tournament` and `agents evaluate` accept both spellings of
+  `--arena` / `--arena-size`, `--quota` / `--instr-per-tick` and
+  `--kill-w` / `--kill-weight`; and `agents test` gains `--arena` /
+  `--arena-size` (it has no quota or kill-weight options). If both spellings
+  of one option are given, the last one wins.
 - **Per-opponent evaluation summaries:** `bytefray agents evaluate` and
   `bytefray agents evaluations show` print concise per-opponent `W-L-T`
   breakdowns alongside pooled statistics without altering JSON output contracts.
@@ -88,7 +96,9 @@ resolving the 3-process Broadcast Squad Roster display limit from Alpha 3:
   now reports match entrants/ruleset in the header, per-tick core health
   (`cores={A:8/8, B:7/8}`) and write counts (`writes={...}`), explicit
   `CORE_BREACH` / `CORE_RECOVER` and `FORFEIT` lines, and final termination
-  reason — using only existing schema-4 replay records.
+  reason — using only existing schema-4 replay records. Core health is derived
+  from each entrant's recorded tick-0 core seeding and the recorded cell
+  ownership changes, including cores that wrap past the end of the arena.
 
 ## Installing on Windows or Linux
 
@@ -134,10 +144,21 @@ the Godot-based Spectator binary. To watch exported presentations in Spectator:
      (`102,238,280` bytes, SHA-256 `d929f99a9f00f1b51d3e5af8374bdbcbe2419bc012da8b46a634ad2687e9f46c`)
 2. Verify its SHA-256 against `SHA256SUMS`.
 3. Either point `BYTEFRAY_SPECTATOR` at the downloaded executable, place it in
-   `<data-root>/spectator/`, or launch it directly with:
+   `<data-root>/spectator/`, or launch it directly by its full path with an
+   **absolute** presentation path. Spectator resolves a relative `--fixture`
+   path against its own executable's folder, not the current folder:
 
-```text
-bytefray-spectator -- --fixture=<presentation-dir> --perspective=broadcast
+```powershell
+# Windows PowerShell
+$Spectator = "$HOME\Downloads\bytefray-spectator.exe"
+$Presentation = (Resolve-Path -LiteralPath "<presentation-dir>").Path
+& $Spectator -- "--fixture=$Presentation" --perspective=broadcast
+```
+
+```bash
+# Linux
+SPECTATOR="$HOME/Downloads/bytefray-spectator.x86_64"
+"$SPECTATOR" -- "--fixture=$(realpath "<presentation-dir>")" --perspective=broadcast
 ```
 
 ## Spectator provenance

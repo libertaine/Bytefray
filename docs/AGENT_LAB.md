@@ -399,6 +399,10 @@ already uses — there is no separate error vocabulary to learn.
 entry points (5-second timeout); `bytefray run`/`bytefray tournament`
 remain completely unsupervised and untimed, exactly as before Agent Lab
 existed — nothing about normal match/tournament execution changed.
+`bytefray agents evaluate` is also untimed: it runs each cell's agents
+without per-call supervision, in its own process or, with `--workers N`
+(N > 1), in evaluation worker subprocesses that exist for throughput, not
+hang containment. Validate and test a new agent before evaluating it.
 
 ## Security boundary
 

@@ -50,8 +50,10 @@ runs:
   [docs/AGENT_LAB.md](docs/AGENT_LAB.md)) exists to contain accidental
   non-returning `reset()`/`act()` calls during agent development — it is
   **development-time hang containment, not a security boundary**, and it is
-  not used on every execution path (`bytefray run` and headless tournaments
-  do not run through it).
+  not used on every execution path (`bytefray run`, `bytefray agents
+  evaluate` and tournaments do not run through it; Agent Designer runs each
+  workflow as a child `bytefray` process with the same protections as the
+  command it runs).
 **Do not run agents you do not trust, or run them only in an environment
 (dedicated user account, container, VM, or similar) whose blast radius you
 have already accepted.** Bytefray is a simulation/competition platform, not

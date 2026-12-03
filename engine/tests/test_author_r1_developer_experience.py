@@ -520,3 +520,69 @@ def test_active_sensing_rejects_unsupported_arena_with_user_friendly_message(
     assert "incompatible with the" in msg
     assert "256, 512, 1024" in msg
     assert "Sec H.1" not in msg
+
+
+# ---------------------------------------------------------------------------
+# AUTHOR-R3: research Ruleset reference and the Active Sensing quota message
+# ---------------------------------------------------------------------------
+
+
+def test_compatibility_doc_lists_every_research_evaluation_ruleset(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """`agents evaluate --help` points here, so the list must match the parser."""
+
+    import re
+
+    text = (REPO_ROOT / "docs" / "COMPATIBILITY.md").read_text(encoding="utf-8")
+    section = text.split("### Research-only evaluation Rulesets", 1)[1].split("\n## ", 1)[0]
+    listed = re.findall(r"^\| `(bytefray-rules-6-research-[a-z0-9-]+)` \|", section, flags=re.MULTILINE)
+    research = [
+        ruleset
+        for ruleset in evaluation_cli._EVALUATE_RULESET_CHOICES
+        if ruleset != BYTEFRAY_RULESET_V6_ALPHA1_ID
+    ]
+    assert listed == research
+    assert len(research) == 14
+
+    with pytest.raises(SystemExit):
+        evaluation_cli._parser().parse_args(["--help"])
+    help_text = " ".join(capsys.readouterr().out.split())
+    assert "14 V6 research rulesets" in help_text
+    assert "docs/COMPATIBILITY.md lists them under 'Research-only evaluation Rulesets'" in help_text
+
+
+def test_active_sensing_quota_error_names_active_sensing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _setup_starters(tmp_path, monkeypatch)
+    monkeypatch.chdir(tmp_path)
+    code = cli_main(
+        ["run", "--a-type", "v6_window_scout", "--b-type", "v6_practice_hunter",
+         "--ticks", "5", "--quota", "4"]
+    )
+    captured = capsys.readouterr()
+    assert code == 2
+    output = captured.out + captured.err
+    assert (
+        "Active Sensing (Alpha) (bytefray-rules-6-alpha1) fixes the entrant action "
+        "quota at Q=8; received 4." in output
+    )
+    assert "Ruleset v4" not in output
+
+
+def test_research_ruleset_quota_error_keeps_its_historical_wording() -> None:
+    from battle_engine.config import Config
+    from battle_engine.process_runtime import ProcessMatchController
+    from battle_engine.python_runtime import PythonEntrantInitializationError
+    from battle_engine.ruleset_policy import resolve_ruleset_policy
+
+    policy = resolve_ruleset_policy("bytefray-rules-6-research-scale")
+    with pytest.raises(PythonEntrantInitializationError) as info:
+        ProcessMatchController.from_python_entrants(
+            Config(arena_size=512, instr_per_tick=4), (), 10, ruleset_policy=policy
+        )
+    assert info.value.diagnostic.code == "match_configuration_invalid"
+    assert info.value.diagnostic.message == (
+        "Bytefray Ruleset v4 fixes the entrant action quota at Q=8; received 4."
+    )

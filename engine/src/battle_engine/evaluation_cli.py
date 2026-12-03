@@ -216,8 +216,10 @@ def _parser() -> argparse.ArgumentParser:
         default=None,
         help=(
             f"gameplay Ruleset identity (default: {BYTEFRAY_RULESET_V6_ALPHA1_ID}, "
-            "Active Sensing). Explicit historical research rulesets remain accepted "
-            "for archival reproduction; see docs/COMPATIBILITY.md."
+            f"Active Sensing). {len(_EVALUATE_RULESET_CHOICES) - 1} V6 research "
+            "rulesets remain accepted by exact ID for archival reproduction only; "
+            "docs/COMPATIBILITY.md lists them under 'Research-only evaluation "
+            "Rulesets', and an unrecognized value prints every accepted ID."
         ),
     )
     parser.add_argument(

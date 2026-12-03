@@ -81,13 +81,19 @@ class HeadlessRenderer(AbstractRenderer):
                 length = max(0, int(diff.length))
                 if length <= 0:
                     continue
-                if record.tick == 0 and diff.owner and diff.owner not in self._core_cells:
-                    core = tuple(
-                        (int(diff.address) + offset) % self._arena_size
-                        for offset in range(length)
-                    )
-                    self._core_cells[diff.owner] = core
-                    self._prev_core_intact[diff.owner] = len(core)
+                if record.tick == 0 and diff.owner:
+                    # The tick-0 diffs are the recorded core seeding. The VM
+                    # merges a run of writes only while addresses ascend, so a
+                    # core that crosses the end of the ring is recorded as two
+                    # diffs (for example 506..511 and 0..1 on a 512-cell
+                    # arena). Every seeded cell belongs to its owner's core.
+                    seeded = list(self._core_cells.get(diff.owner, ()))
+                    for offset in range(length):
+                        cell = (int(diff.address) + offset) % self._arena_size
+                        if cell not in seeded:
+                            seeded.append(cell)
+                    self._core_cells[diff.owner] = tuple(seeded)
+                    self._prev_core_intact[diff.owner] = len(seeded)
                 for offset in range(length):
                     self._owners[(int(diff.address) + offset) % self._arena_size] = diff.owner
                 if record.tick > 0 and diff.owner:

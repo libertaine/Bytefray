@@ -716,9 +716,10 @@ guide replaced.
 
 1. **Attacking one address forever.** The objective is an eight-cell region
    and the defender survives on one cell. Press a region. ([§H](#h-objective-geometry--the-most-important-section))
-2. **Assuming a visible target is a reachable target.** Sensing is
-   entrant-wide; legality is local to the acting process. Check reach in the
-   process that is about to act. ([§G](#g-entrant-wide-sensing-process-local-action))
+2. **Assuming a known target is a reachable target.** A contact one process
+   sensed and stored in shared agent state is not necessarily within another
+   process's reach; legality is local to the acting process. Check reach in
+   the process that is about to act. ([§G](#g-process-local-reach-and-shared-agent-memory))
 3. **Stopping at maximum reach.** If your sweep window is wider than the
    margin you left, the far half of it is unwritable and you will skip it
    silently for the whole match. Close by `reach - core_size`.

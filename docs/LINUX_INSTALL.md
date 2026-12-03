@@ -123,15 +123,19 @@ watch exported presentations on Linux x86_64:
    [Bytefray Spectator Releases](https://github.com/libertaine/Bytefray-Spectator/releases)
    (see [README.md](../README.md) and the current release notes in
    `docs/releases/` for the exact qualified version and SHA-256 checksum).
-2. Verify the checksum against `SHA256SUMS`, mark it executable, and export a
-   match presentation:
+2. Download `SHA256SUMS` from the same release, verify the checksum, mark the
+   file executable, export a match presentation and open it. Run Spectator by
+   its full path with an **absolute** presentation path: Spectator resolves a
+   relative `--fixture` path against its own executable's folder, not your
+   current folder. Everything after the standalone `--` goes to Spectator.
 
 ```bash
-sha256sum bytefray-spectator.x86_64
-chmod +x ./bytefray-spectator.x86_64
-export BYTEFRAY_SPECTATOR="$PWD/bytefray-spectator.x86_64"
+SPECTATOR="$HOME/Downloads/bytefray-spectator.x86_64"
+(cd "$(dirname "$SPECTATOR")" && sha256sum --check --ignore-missing SHA256SUMS)
+chmod +x "$SPECTATOR"
+export BYTEFRAY_SPECTATOR="$SPECTATOR"   # lets Designer and bytefray find it too
 bytefray spectator export --source runs/demo --out runs/demo-presentation
-./bytefray-spectator.x86_64 -- --fixture=runs/demo-presentation --perspective=broadcast
+"$SPECTATOR" -- "--fixture=$(realpath runs/demo-presentation)" --perspective=broadcast
 ```
 
 Requires glibc 2.28+ and an OpenGL 3.3 driver. Note that the Linux Spectator

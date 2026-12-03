@@ -468,14 +468,25 @@ Agents are trusted local Python code executed through Bytefray's gameplay interf
 
 > **Security Boundary**: Bytefray does **not** provide a hardened security sandbox against hostile or untrusted code. Never execute unreviewed third-party agents from untrusted sources.
 
-### Hang and Timeout Containment
-To protect development workflows, test harnesses, and automated tournaments from broken agent code, Bytefray provides isolated process supervision:
+### Hang Containment (Development Only)
+Some workflows supervise agent calls so a broken agent cannot hang the tool. This is development-time hang containment with a time limit, not protection against malicious code: a supervised agent still runs with your full user permissions.
 
-* **Supervised Worker Subprocesses**: `bytefray agents test`, `bytefray agents validate`, and parallel evaluation cells execute Python entrants inside dedicated worker subprocesses (`AgentWorkerHandle`).
-* **IPC Isolation**: Workers communicate via newline-delimited JSON over standard input and output pipes. Standard output is redirected to standard error before agent execution to prevent `print()` statements from corrupting protocol streams. Standard input is closed to prevent interactive `input()` calls from blocking.
-* **Uniform Per-Call Timeouts**: Supervised calls enforce an explicit deadline (default `5.0s`, configurable via `--timeout`). If an agent blocks during load, `reset()`, or an individual `act()` call, the worker process is terminated unconditionally.
-* **Actionable Diagnostics**: Timeouts and uncaught exceptions produce structured diagnostic events (`agent_action_timeout`, `agent_worker_exited`, etc.) and forfeit the match without hanging the caller.
-* **Direct Execution Performance**: Standard `bytefray run` matches execute in-process by default to eliminate IPC overhead (~120 ms for a 200-tick match).
+| Workflow | Where agent code runs | Per-call timeout |
+| --- | --- | --- |
+| `bytefray agents validate` | A supervised worker subprocess | Yes: 5 s by default, `--timeout` 0.1–300 s |
+| `bytefray agents test` | A supervised worker subprocess | Yes: 5 s by default, `--timeout` 0.1–300 s |
+| `bytefray agents evaluate` | The `bytefray` process itself, or with `--workers N` (N > 1) long-lived evaluation worker subprocesses that exist for throughput | **No** |
+| `bytefray run` | The `bytefray` process itself | **No** |
+| `bytefray tournament` | The `bytefray` process itself | **No** |
+| Agent Designer | Each workflow runs as a separate `bytefray` child process with the same protections as the command above; **Stop** ends that child process | Validate and Test use the Development panel's timeout; Run, Tournament and Evaluation have none |
+
+Where supervision applies:
+
+* **IPC isolation**: workers communicate via newline-delimited JSON over standard input and output. Standard output is redirected to standard error before agent execution so `print()` cannot corrupt the protocol, and standard input is closed so `input()` cannot block.
+* **Per-call deadline**: if an agent blocks during load, `reset()`, or an individual `act()` call past the deadline, the worker process is terminated.
+* **Actionable diagnostics**: timeouts and uncaught exceptions produce structured diagnostic events (`agent_action_timeout`, `agent_worker_exited`, etc.) and forfeit the match without hanging the caller.
+
+An agent that never returns will hang `bytefray run`, `bytefray tournament` and `bytefray agents evaluate`; interrupt the command (Ctrl+C) or press **Stop** in Designer. Test new agents with `bytefray agents validate` and `bytefray agents test` first.
 
 ---
 
