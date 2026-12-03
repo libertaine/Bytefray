@@ -1,14 +1,22 @@
 # Headless Tournament Service
 
-Phase 5 introduces `TournamentService`, a headless orchestration layer over
-`NativeMatchService`. It accepts a `TournamentRequest`, creates a deterministic
-round-robin schedule, runs each pair in its own artifact directory, reads the
-canonical `battle2.result` v2 artifact, and derives standings.
+`TournamentService` is Bytefray's headless round-robin tournament orchestrator
+over `NativeMatchService`. It accepts a `TournamentRequest`, creates a
+deterministic round-robin schedule under **Active Sensing (Alpha)**
+(`bytefray-rules-6-alpha1`), runs each pair in its own artifact directory,
+reads each match's canonical `battle2.result` v2 artifact, and derives
+standings.
 
 Each of two or more entrants plays every other entrant once per configured
 round. Request order defines stable pair order. Match seeds are derived with
-SHA-256 from the tournament seed, round, and ordered entrant IDs. Standings
-record played matches, wins, losses, ties, and cumulative canonical score.
+SHA-256 from the tournament seed, round, and ordered entrant IDs, and Active
+Sensing places each scheduled pairing's cores deterministically from its
+derived match seed. Standings record played matches, wins, losses, ties, and
+cumulative canonical score, sorted by:
+
+1. **Most wins** (descending)
+2. **Highest cumulative score** (descending)
+3. **Agent discovery ID** (ascending, deterministic final tiebreak)
 
 The tournament root contains `tournament.json` using schema
 `battle2.tournament` version 1. It is atomically checkpointed after every match.
@@ -28,17 +36,33 @@ contains its replay, canonical result, and compatibility summary where produced.
 The canonical match and result IDs are recorded in tournament state.
 
 Every entrant must be a discovered Agent API v2 Python agent. VM built-ins,
-blob manifests and Agent API v1 agents are retired from execution and are
-rejected before artifacts are created. Phase 6a exposes the service through
-the supported headless CLI:
+blob manifests, and Agent API v1 agents are retired from execution and are
+rejected before artifacts are created. Run tournaments via the CLI:
 
 ```bash
 bytefray tournament v6_practice_hunter v6_lattice_architect r0n_kudzu \
-  --rounds 2 --seed 1337 --ticks 3000 --output runs/league
+  --rounds 2 --arena 512 --seed 1337 --ticks 3000 --output runs/league
 ```
+
+Supported arena sizes under Active Sensing are any integer `>= 65` (standard
+divisions are `256`, `512` default, and `1024`). Flag aliases
+`--arena`/`--arena-size`, `--quota`/`--instr-per-tick`, and
+`--kill-w`/`--kill-weight` are accepted for consistency with `bytefray run`
+and `bytefray agents evaluate`.
 
 The CLI uses the normal writable data root, starter initialization, and agent
 discovery.
+
+### Entrant IDs in tournament `result.json` files
+
+Each scheduled tournament match sets `MatchEntrant.agent_id` to each entrant's
+**discovery ID** (such as `"v6_practice_hunter"` or `"r0n_kudzu"`), so
+`result.json` records `winner` and `score` keys by agent discovery ID. By
+contrast, `bytefray run` and `bytefray agents test` assign physical slot IDs
+(`"A"`, `"B"`, `"C"`) as `agent_id` and store the discovery ID in
+`entrants[i].name`. Scripts that read `result.json` across both commands
+should map `winner` / `score` keys through the `entrants` list; see
+[RESULT_SCHEMA.md](RESULT_SCHEMA.md#entrant-identifier-conventions-across-commands).
 
 Rerunning the same request and output directory resumes completed canonical
 results. `--retry-failed` reruns state entries recorded as failed, rejected, or

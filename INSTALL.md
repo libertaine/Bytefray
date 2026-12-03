@@ -6,40 +6,42 @@ See [Python support and qualification policy](docs/CI.md); published release rec
 retain their historical support declarations.
 
 
-## Windows: Bytefray 6 Alpha (preview)
+## Windows: Bytefray 6 Alpha (current experimental preview)
 
 The 6 Alpha installer, `Bytefray-<version>-Windows-x64-Setup.exe` (see
 [README.md](README.md) and the release notes in `docs/releases/` for the
-current preview), is a separate product from Bytefray 5.1 Alpha and from the
-stable installer described in the next section. All three can be installed
-side by side:
+current preview filename and download link),
+is a separate product from Bytefray 5.1 Alpha and from the historical 5.0 stable
+installer described below. All three can be installed side by side:
 
 - It installs **for the current Windows account only**, without
   administrator rights, into `%LOCALAPPDATA%\Programs\Bytefray 6 Alpha`:
-  the four applications under `bin\` as below, plus
-  `bin\bytefray-spectator\`, the bundled Bytefray Spectator.
+  the four applications under `bin\` (`bytefray`, `bytefray-cli`,
+  `bytefray-agent-designer`, `bytefray-replay-viewer`), plus
+  `bin\bytefray-spectator\`, the bundled **Bytefray Spectator 0.1.0-alpha.3**.
 - Its data folder is `%LOCALAPPDATA%\Bytefray 6 Alpha` (agents, `runs\`,
   caches). It starts empty: nothing is copied or migrated from 5.0 or
   5.1 Alpha. To use an agent you wrote for 5.1 Alpha, copy its folder into
-  `agents\` yourself (Classic-era agents run under Active Sensing but never
-  sense). The installer records the folder in `bin\bytefray-install.json`,
-  and every installed application uses it even if `BYTEFRAY_ROOT` is set, for
-  example by the stable installer. Run the installer with
-  `/BYTEFRAYDATAROOT=<folder>` to choose another folder; an upgrade keeps the
-  folder chosen before. Setup refuses an installation or data folder that
-  overlaps one belonging to Bytefray 5.0 or 5.1 Alpha.
+  `agents\` yourself (Classic-era agents run under Active Sensing but will need
+  `SENSE` support to locate opponents). The installer records the folder in
+  `bin\bytefray-install.json`, and every installed application uses it even if
+  `BYTEFRAY_ROOT` is set, for example by the historical 5.0 installer. Run the
+  installer with `/BYTEFRAYDATAROOT=<folder>` to choose another folder; an
+  upgrade keeps the folder chosen before. Setup refuses an installation or data
+  folder that overlaps one belonging to Bytefray 5.0 or 5.1 Alpha.
 - It writes no environment variable and nothing for all users, and it never
   touches the 5.0 or 5.1 Alpha installations, their data or their shortcuts.
   Bytefray 5.1 Alpha stays the release that runs Classic.
 - Its Start Menu folder is **Bytefray 6 Alpha**. Uninstall it from
-  Settings → Apps; that removes the programs and shortcuts and keeps the data
+  Settings -> Apps; that removes the programs and shortcuts and keeps the data
   folder.
-- Agent Designer finds the bundled Spectator automatically.
+- Agent Designer finds the bundled Spectator 0.1.0-alpha.3 automatically.
   `BYTEFRAY_SPECTATOR=off` uses the Pygame viewer instead, and
   `BYTEFRAY_SPECTATOR=<executable or folder>` selects another Spectator build.
-- Like the stable installer, it is not code-signed (see below).
+- Like the 5.0 installer, it is not code-signed (verify SHA-256 against
+  `SHA256SUMS` before choosing **More info -> Run anyway**).
 
-## Windows installer
+## Historical Stable Windows Installer (Bytefray 5.0.0 — Classic)
 
 Download the Windows installer, `Bytefray-Setup-<version>.exe`, from the
 [current release](https://github.com/libertaine/Bytefray/releases) (see the
@@ -138,35 +140,60 @@ python -m pip install -e ".[replay,designer,dev]"
 bytefray design
 ```
 
-## Optional: Bytefray Spectator viewer (development branch)
+## Bytefray Spectator for Python Wheel Users (Windows & Linux)
 
-Agent Designer can open supported Active Sensing (Alpha) matches
-(`bytefray-rules-6-alpha1`, two entrants, with a sensing trace) in the separate
-[Bytefray Spectator](https://github.com/libertaine/Bytefray-Spectator)
-application. Every other match keeps the Pygame replay viewer. Designer looks
-for Spectator in this order:
+The Windows 6 Alpha installer bundles the qualified **Bytefray Spectator**
+companion automatically. If you installed Bytefray from a Python wheel or source
+checkout (on Windows or Linux), Spectator is a separate standalone executable —
+no Godot installation is required.
 
-1. `BYTEFRAY_SPECTATOR`, which can name any of:
-   * an exported Spectator executable;
+### Download and verify
+
+Download the matching standalone executable from
+[Bytefray Spectator Releases](https://github.com/libertaine/Bytefray-Spectator/releases)
+(see [README.md](README.md) and the release notes in `docs/releases/` for the
+exact qualified Spectator version and SHA-256 checksums) and verify it against
+`SHA256SUMS`:
+
+| Platform | File | Notes |
+| --- | --- | --- |
+| Windows 11 x64 | `bytefray-spectator.exe` | Single file; no Python or Godot required |
+| Linux x86_64 (evaluation) | `bytefray-spectator.x86_64` | Single file; glibc 2.28+ and OpenGL 3.3 driver; run `chmod +x` first |
+
+### Connect Spectator to Bytefray
+
+Agent Designer and `bytefray` locate Spectator in this order:
+
+1. `BYTEFRAY_SPECTATOR`, pointing to:
+   * an exported Spectator executable (`bytefray-spectator.exe` or `bytefray-spectator.x86_64`);
    * the folder containing one;
-   * a Spectator Godot project folder. This also needs `BYTEFRAY_GODOT` or
-     `GODOT` set to the Godot 4.7.2 executable.
+   * a Spectator Godot project folder (requires `BYTEFRAY_GODOT` or `GODOT` set to Godot 4.7.2).
 
-   Set it to `off` to always use the Pygame viewer.
-2. A portable Spectator build unpacked into `<data root>/spectator/`.
+   Set `BYTEFRAY_SPECTATOR=off` to always use the Pygame viewer instead.
+2. A portable Spectator build placed in `<data root>/spectator/`.
 3. `bytefray-spectator` on `PATH`.
 
 ```powershell
+# Windows PowerShell
 $env:BYTEFRAY_SPECTATOR = "C:\Tools\Bytefray Spectator\bytefray-spectator.exe"
 ```
 
 ```bash
+# Linux
+chmod +x "$HOME/Applications/bytefray-spectator/bytefray-spectator.x86_64"
 export BYTEFRAY_SPECTATOR="$HOME/Applications/bytefray-spectator/bytefray-spectator.x86_64"
 ```
 
 Verified presentations are cached under `<data root>/cache/spectator/`, and
-deleting that folder is always safe. To export a match by hand, run
-`bytefray spectator export --source <match dir> --out <dir>`. See
+deleting that folder is always safe. To export and open a completed match from
+the command line:
+
+```bash
+bytefray spectator export --source <match dir> --out <presentation dir>
+bytefray-spectator -- --fixture=<presentation dir> --perspective=broadcast
+```
+
+See [docs/QUICK_START.md](docs/QUICK_START.md) and
 [docs/specs/spectator_export.md](docs/specs/spectator_export.md).
 
 ## macOS

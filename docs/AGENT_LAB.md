@@ -23,11 +23,7 @@ replay.jsonl  -- match state: arena bytes, ownership, score, events
 trace.jsonl   -- Agent API decisions: Observation in, AgentAction out (or a failure)
 ```
 
-They answer different questions. "Did I win, and when did I lose
-territory?" is a replay question — use `bytefray replay`. "Why did my
-agent write to that address on tick 37?" or "why was my action rejected?"
-is a trace question — use `bytefray agents inspect`. Neither replaces the
-other, and reading a trace never re-runs your agent's code.
+They answer different questions. "Did I win, when was a core breached or repaired, and how did score evolve?" is a replay question — use `bytefray replay --renderer headless` (or Pygame / Bytefray Spectator). "Why did my agent `SENSE` or `WRITE` that address on tick 37?" or "why was my action rejected?" is a trace question — use `bytefray agents inspect`. Note that `SENSE` queries and delayed receipts are recorded in `trace.jsonl`, not in `replay.jsonl`. Neither artifact replaces the other, and reading a trace never re-runs your agent's code.
 
 ## The commands
 
@@ -524,66 +520,52 @@ helped, use `agents evaluate`.
 
 ```bash
 bytefray agents evaluate my_agent \
-    --opponents opponent_a,opponent_b \
+    --opponents v6_practice_hunter,v6_lattice_architect \
     --seeds 1,2,3,4,5 \
     --ticks 200
 ```
+
+Under Active Sensing (`bytefray-rules-6-alpha1`), `agents evaluate` supports the three standard tournament arena sizes: **`256`**, **`512` (default)**, and **`1024`** cells via `--arena` (or `--arena-size`). Unsupported arena sizes fail closed so division comparisons remain well-defined. Flag aliases `--arena`/`--arena-size`, `--quota`/`--instr-per-tick`, and `--kill-w`/`--kill-weight` match `bytefray run` and `bytefray tournament`.
 
 This prints the resolved match count before running anything:
 
 ```text
 candidate: my_agent
 baseline: none
-opponents: opponent_a, opponent_b
+opponents: v6_practice_hunter, v6_lattice_architect
 seeds: 1, 2, 3, 4, 5
 ticks: 200
+arena size: 512
 subjects: 1  opponents: 2  seeds: 5
 matches: 20
 Entrant orientation: both
-Arena alignment: fixed — translation robustness not evaluated
+Arena alignment: ruleset_v6_alpha1_seeded_placements -- translation robustness not evaluated
 ```
 
-Note **20** matches, not 10: since v0.9, every `(opponent, seed)` pair runs
-under **both entrant orientations** by default — see "Entrant orientation"
-below. Add `--dry-run` to see this and stop without running a single match.
-Compare against a previous version of your agent (kept under a different
-discovery id) with `--baseline`:
+Note **20** matches, not 10: every `(opponent, seed)` pair runs under **both entrant orientations** by default (`candidate_first` and `opponent_first` over identical seat-bound seeded coordinates) — see "Entrant orientation" below. Add `--dry-run` to inspect the matrix without running any match. Compare against a previous version of your agent with `--baseline`:
 
 ```bash
 bytefray agents evaluate my_agent_v2 \
     --baseline my_agent_v1 \
-    --opponents opponent_a,opponent_b \
+    --opponents v6_practice_hunter,v6_lattice_architect \
     --seeds 1,2,3,4,5
 ```
 
-Seeds can also be given as an inclusive range instead of a list:
-`--seed-range 1000:1010`. Every seed you specify is used exactly as
-given — an evaluation cell's match seed is never re-derived from a parent
-seed the way tournament match seeds are, so a cell is always directly
-reproducible (see "Inspecting a regression" below).
+Seeds can also be given as an inclusive range (`--seed-range 1:8`). Every seed is used verbatim so each evaluation cell can be reproduced directly with `bytefray agents test`.
 
 ### Reusable evaluation presets
 
-Evaluation presets are separate from an agent's parameter presets. Their
-optional `ruleset` field accepts only `bytefray-rules-6-alpha1`; a preset
-naming a retired Ruleset (including `bytefray-rules-4`) is rejected during
-preset loading as retired, even if the command supplies an override. Omitting
-the field (and `--ruleset`) evaluates under Active Sensing. Its other settings
-must still satisfy the methodology, including arena size 512.
-Multi-entrant group evaluation (`--group`) is retired; see
-[Group evaluation (retired)](#group-evaluation-retired).
+Evaluation presets are separate from an agent's parameter presets. Their optional `ruleset` field accepts only `bytefray-rules-6-alpha1`; a preset naming a retired Ruleset (including `bytefray-rules-4`) is rejected during preset loading as retired. Omitting `ruleset` evaluates under Active Sensing; `arena_size` (when specified) must be one of `256`, `512`, or `1024`. Multi-entrant group evaluation (`--group`) is retired; see [Group evaluation (retired)](#group-evaluation-retired).
 
-Since v1.6, a small YAML file can save an opponent/seed/ticks/orientation
-combination you run repeatedly, instead of retyping the same flags every
-time:
+A small YAML file can save an opponent/seed/ticks/orientation combination you run repeatedly:
 
 ```yaml
 # <BYTEFRAY_ROOT>/evaluation_presets/standard.yaml
 schema: bytefray.evaluation_preset
 schema_version: 1
-description: Standard interactive matrix against the shipped starters.
-opponents: [claimer, strider, hunter]
-seeds: [1, 2, 3]
+description: Standard Active Sensing evaluation against bundled competitive agents.
+opponents: [v6_practice_hunter, v6_lattice_architect, r0n_kudzu]
+seeds: [1, 2, 3, 4]
 ticks: 200
 orientation: both
 ```
@@ -621,47 +603,15 @@ for the full design record.
 
 ### Entrant orientation
 
-Python matches execute in fixed slot order — one entrant completes its
-whole action quota before the other begins, every tick — and every
-`agents evaluate` cell used to give the candidate that always-first-acting
-slot unconditionally, with no way to test the reverse. That's not just a
-theoretical asymmetry: the shipped `adaptive` starter agent's own source
-comments document and exploit it, deliberately avoiding contested cells
-because "that opponent's writes land *after* this agent's within every
-tick... so it continuously wins any cell both of them touch."
+Even under Active Sensing's chunked, rotating-start scheduler (`chunk_size = 2`, rotating first mover each tick), seat A still moves first on tick 1 and occupies seat 0 of the seeded placement. Running only `candidate_first` leaves seat-order asymmetry unmeasured.
 
-Since v0.9, `agents evaluate` runs **both entrant orientations** by
-default for every `(opponent, seed)` pair: `candidate_first` (today's
-historical behavior) and `opponent_first` (the identical, unmodified
-executor, called with the two roles swapped) — this is why the matrix
-above resolved to 20 matches, not 10. Each orientation is a fully
-independent cell with its own `schedule_id`, artifact directory, and
-result/replay pair — never averaged together — but every result is still
-reported from the *evaluation* role's perspective (subject vs. opponent),
-never from whichever physical slot happened to execute first.
+By default, `agents evaluate` runs **both entrant orientations** for every `(opponent, seed)` pair: `candidate_first` (candidate in seat A) and `opponent_first` (opponent in seat A, sharing the same seat-bound seeded coordinates). Each orientation is an independent cell with its own `schedule_id`, artifact directory, and replay/result pair — never averaged away — while always reporting outcomes from the evaluated subject's perspective.
 
-Pass `--single-orientation` to restore the exact legacy `candidate_first`
--only methodology and matrix size. Its output — CLI and Designer alike —
-is labeled explicitly:
-
-```text
-Entrant orientation: candidate-first only — does not generalize across entrant order
-Arena alignment: fixed — translation robustness not evaluated
-```
-
-Both modes also print the second line above unconditionally: every v0.9
-evaluation, regardless of entrant orientation coverage, places both
-entrants at the same fixed arena alignment. Running both orientations
-makes an evaluation **entrant-order-fair**, not translation-robust —
-arena address translation is separate research work
-(`runs/research_v0.9/` — not shipped in v0.9) and is not evaluated by this
-tool.
+Pass `--single-orientation` to run `candidate_first` only (half the matrix size). Output explicitly discloses that single-orientation evaluations do not generalize across entrant order.
 
 ### Reading the results
 
-Without `--baseline`, you get one aggregate per subject — pooled across
-both orientations — followed by the per-orientation breakdown whenever
-both ran:
+Without `--baseline`, you get one aggregate per subject — pooled across both orientations — followed by the per-orientation breakdown and a concise per-opponent `W-L-T` breakdown:
 
 ```text
 [candidate] my_agent
@@ -670,19 +620,20 @@ both ran:
   score_avg=42.1 score_differential_avg=6.3 ticks_avg=198
   territory_avg=54.20% territory_differential_avg=8.40%
   candidate_first: 8/10 (80%)   opponent_first: 6/10 (60%)
+  by opponent:
+    v6_practice_hunter: 8W-1L-1T (8/10 (80%), score_avg=48.5, diff=+11.2)
+    v6_lattice_architect: 6W-3L-1T (6/10 (60%), score_avg=35.7, diff=+1.4)
 ```
 
-Win rate is always shown with its raw counts (`7/10`), never a bare
-percentage — a small sample is still a small sample no matter how it's
-formatted. With `--baseline`, you additionally get a per-cell comparison:
+Win rate is always shown with its raw counts (`14/20`), never a bare percentage. With `--baseline`, you additionally get a per-cell comparison with directly executable rerun commands using the real candidate and baseline agent IDs (and `--arena <N>` whenever a non-default arena size such as `256` or `1024` was used):
 
 ```text
 comparison: 2 improved, 1 regressed, 6 unchanged, 1 inconclusive (of 20 matched cells)
 regressions:
-  opponent=opponent_b seed=4 orientation=opponent_first
+  opponent=v6_lattice_architect seed=4 orientation=opponent_first placement=seed_4
     candidate: loss  baseline: tie
-    rerun candidate: bytefray agents test opponent_b --opponent my_agent_v2 --seed 4 --ticks 200
-    rerun baseline:  bytefray agents test opponent_b --opponent my_agent_v1 --seed 4 --ticks 200
+    rerun candidate: bytefray agents test v6_lattice_architect --opponent my_agent_v2 --seed 4 --ticks 200
+    rerun baseline:  bytefray agents test v6_lattice_architect --opponent my_agent_v1 --seed 4 --ticks 200
 ```
 
 `improved`/`regressed`/`unchanged` come from one deterministic rule: the
@@ -782,13 +733,7 @@ analysis functions accept structurally cannot carry those fields. Two
 agents with an identical win rate can still show a materially different
 behavior profile, and the reverse.
 
-**A known, disclosed limitation of the shipped Python starter agents**:
-`kills_per_match`/`deaths_per_match` are always `0` for every evaluation
-`agents evaluate` can currently run — the Agent API exposes no attack
-action, and Python-kind Ruleset-v1 matches have no kill mechanic at all
-(confirmed both from source and by running every shipped starter). This
-is a structural fact about the current agent population, not a bug in the
-measurement.
+Under Active Sensing (`bytefray-rules-6-alpha1`), `kills_per_match` and `deaths_per_match` measure **core captures** caused and suffered (whereas historical Ruleset v1 artifacts had no core-capture kill mechanic and therefore recorded `0`).
 
 `bytefray agents evaluations show <id>` prints the same profile with a
 full by-opponent/by-orientation breakdown (pass `--no-behavior` to skip
@@ -840,17 +785,9 @@ failure is a valid evaluation outcome and is never retried implicitly.
 
 ### Limitations
 
-Evaluation is Python-agent-only in v0.6 — it reuses `agents test` as its
-per-cell executor, and `agents test` requires Python-kind agents. VM/blob
-agents can already be compared with `bytefray tournament`.
+Evaluation is Python-agent-only (Agent API v2 under Active Sensing) and supports the three standard division arena sizes (`256`, `512`, `1024`). Evaluations from different arena sizes produce distinct `evaluation_id` values and are classified as `changed_condition` (never falsely aligned) in `agents evaluations compare`.
 
-Both-orientations coverage (v0.9) makes an evaluation entrant-order-fair;
-it does not make it arena-alignment-robust. Every v0.9 evaluation still
-places every entrant at the same, single, fixed arena alignment —
-translation sensitivity (whether a candidate's apparent strength depends
-on *where* in the arena it starts) is not evaluated by this tool. Don't
-read a both-orientations result as "fully unbiased" or "fully robust" —
-it discloses exactly what it covers, no more.
+Both-orientations coverage makes an evaluation entrant-order-fair over each seed's seat-bound placement geometry; it does not evaluate arbitrary address translation beyond the selected seeds.
 
 ### In the Designer
 

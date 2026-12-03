@@ -126,6 +126,29 @@ termination reason, optional structured diagnostic, and execution metadata.
 Python metadata includes API version, agent version, derived seed, request slot,
 and source digest. VM metadata includes entry address and bytecode digest.
 
+## Entrant identifier conventions across commands
+
+The `winner` field and the keys of `score` always match the `agent_id` values
+recorded in `entrants[]`, but different frontends populate `agent_id`
+differently:
+
+- **`bytefray run` and `bytefray agents test`** assign physical match slot IDs
+  (`"A"`, `"B"`, `"C"`) to `entrants[i].agent_id` and store the agent discovery
+  ID in `entrants[i].name` (for example, `winner: "B"`,
+  `score: {"A": 49.0, "B": 71.0}`).
+- **`bytefray tournament`** assigns each entrant's discovery ID directly to
+  `entrants[i].agent_id` so tournament standings can aggregate across pairings
+  without a separate lookup table (for example,
+  `winner: "v6_practice_hunter"`,
+  `score: {"v6_practice_hunter": 69.0, "v6_window_scout": 48.0}`).
+
+Tooling that consumes `result.json` from both direct matches and tournaments
+should resolve `winner` and `score` keys via `entrants[]` (`agent_id` ->
+`name` / `metadata.slot`). This convention is preserved for backward
+compatibility with existing `battle2.result` v2 artifacts and consumers;
+unifying identifier semantics across commands is deferred to a future schema
+revision.
+
 ## Identity recipe
 
 `match_id` and `result_id` are both `stable_id(prefix, value)` --

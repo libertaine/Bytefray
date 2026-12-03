@@ -13,44 +13,27 @@ You write the agents: they maneuver, inspect, and rewrite memory while defending
 
 ## Bytefray 6 Alpha
 
-**Bytefray 6.0.0-alpha.3** is an experimental preview for Windows x64. Its one Ruleset is
-**Active Sensing (Alpha)** (`bytefray-rules-6-alpha1`): an agent finds its
-opponent only by spending actions on `SENSE`, and the answer arrives later and
-anonymously. It is experimental; matches are short, and defence has not yet
-been shown to change outcomes.
+**Bytefray 6.0.0-alpha.4 (Candidate)** is the current experimental preview line for Windows x64 and Python 3.11–3.14. Its supported Ruleset is **Active Sensing (Alpha)** (`bytefray-rules-6-alpha1`): passive enemy visibility is disabled, so an agent must spend actions on `SENSE` and `READ` to locate opponents, disrupt enemy processes, defend its 8-cell core, and capture the enemy core. See the authoritative [Active Sensing Rules](docs/RULES_ACTIVE_SENSING.md) and the 10-step [Newcomer Quick Start](docs/QUICK_START.md).
 
 | Release | What it is |
 | --- | --- |
-| **Bytefray 6.0.0-alpha.3** | Current Alpha preview (Python package `6.0.0a3`). Ten official sample agents, Spectator export of clamped moves and clearer export failure messages. Upgrades Alpha 2 in place. See the [release notes](docs/releases/BYTEFRAY_6_0_0_ALPHA_3_RELEASE_NOTES.md). |
-| **Bytefray 6.0.0-alpha.2** | Rollback release for the 6 Alpha line, with Arena Broadcast and tactical feedback. [Download Alpha 2](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.2). |
-| **Bytefray 6.0.0-alpha.1** | The first 6 Alpha release. [Download Alpha 1](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.1). |
-| **Bytefray 5.1.0-alpha.1** | The Classic preview and the last release that runs the **Classic** Ruleset (`bytefray-rules-4`). Keep it installed if you want Classic: 6 Alpha installs beside it and leaves it untouched. |
-| **Bytefray 5.0.0** | The latest stable release (Classic). See the [stable `main` branch](https://github.com/libertaine/Bytefray/tree/main). |
-| **Bytefray Spectator** | A separate Godot viewer with its own versions. Alpha 3 bundles Spectator `0.1.0-alpha.2`, unchanged from Alpha 2. |
+| **Bytefray 6.0.0-alpha.4 (Candidate)** | Developer experience modernization (`6.0.0a4`): authoritative Active Sensing rules, tested 10-step Quick Start, multi-arena evaluation (`256`/`512`/`1024`), enriched headless replay, five developer-facing defect fixes, and bundled **Bytefray Spectator 0.1.0-alpha.3**. Upgrades Alpha 1–3 in place. See the [candidate release notes](docs/releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md). |
+| **Bytefray 6.0.0-alpha.3** | Rollback release for the 6 Alpha line: introduced the ten official Active Sensing sample agents. [Download Alpha 3](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.3). |
+| **Bytefray 6.0.0-alpha.2** | Earlier 6 Alpha release with Arena Broadcast and tactical feedback. [Download Alpha 2](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.2). |
+| **Bytefray 5.1.0-alpha.1** | Historical Classic preview and the last release that runs the **Classic** Ruleset (`bytefray-rules-4`). Keep it installed if you want Classic: 6 Alpha installs side by side and leaves it untouched. |
+| **Bytefray 5.0.0** | Historical stable release (Classic). See the [stable `main` branch](https://github.com/libertaine/Bytefray/tree/main). |
+| **Bytefray Spectator 0.1.0-alpha.3** | Standalone Godot viewer bundled in the Windows installer and available separately for Windows/Linux wheel users ([Spectator v0.1.0-alpha.3](https://github.com/libertaine/Bytefray-Spectator/releases/tag/v0.1.0-alpha.3)). Adds the adaptive Broadcast Squad Roster (all processes shown), tactical action verbs, three-tick activity trails, and hover/pin arena process highlighting. |
 
-What 6 Alpha changes from 5.1 Alpha: Classic and its ten agents are retired
-([decision record](docs/releases/CLASSIC_RULESET_RETIREMENT.md)); a new
-**practice opponent**, `v6_practice_hunter`, plays to win and is the default
-opponent for `bytefray agents test` and Designer; new matches use a 512-cell
-arena by default; and `bytefray agents validate` accepts `SENSE` without
-`--ruleset`. Component versions are listed in the
-[6.0.0-alpha.3 compatibility record](docs/releases/BYTEFRAY_6_0_0_ALPHA_3_COMPATIBILITY.md).
+Component versions and compatibility boundaries are listed in the [6.0.0-alpha.4 compatibility record](docs/releases/BYTEFRAY_6_0_0_ALPHA_4_COMPATIBILITY.md).
 
-Alpha 3 bundles ten official sample agents. Window Scout, Watchful Keeper,
-Roaming Reacquirer and Practice Hunter are joined by six competitive agents:
-Mirage Weaver, Pyre Berserker, Lattice Architect, Kudzu, Mirage and Riposte.
-Lattice Architect won the
-[AGENT-R1 Grand Tournament](docs/research/agent_r1/AGENT_R1_GRAND_TOURNAMENT_REPORT.md),
-and Kudzu won its 256-cell division. Find their agent IDs, tactics, and known
-limitations in the [agent authoring guide](docs/AGENT_AUTHORING.md#learning-from-the-bundled-agents).
+Bytefray 6 Alpha bundles ten official sample agents: three teaching starters (`v6_window_scout`, `v6_watchful_keeper`, `v6_roaming_reacquirer`), one practice opponent (`v6_practice_hunter`), and six competitive samples (`v6_lattice_architect`, `r0n_kudzu`, `r0n_mirage`, `r0n_riposte`, `v6_mirage_weaver`, `v6_pyre_berserker`). Lattice Architect won the [Grand Tournament](docs/research/agent_r1/AGENT_R1_GRAND_TOURNAMENT_REPORT.md) overall, and Kudzu won the 256-cell division. See the [agent authoring guide](docs/AGENT_AUTHORING.md#learning-from-the-bundled-agents) for agent IDs, strategies, and known weaknesses.
 
-How this gameplay came about, and the research behind it, is in the
-[research history](docs/research/BYTEFRAY_RESEARCH_HISTORY.md).
+How Active Sensing evolved is documented in the [research history](docs/research/BYTEFRAY_RESEARCH_HISTORY.md).
 
 <p align="center">
-  <img src="docs/screenshots/v5-replay-showcase.gif" alt="Animated Bytefray replay showing two Python agents competing in the arena and a core capture" width="900">
+  <img src="https://raw.githubusercontent.com/libertaine/Bytefray-Spectator/2effeb074ee01fc7e61fdc2f0a5152169ff614b1/docs/media/alpha3/spectator-0.1.0-alpha.3-pinned-phantom3-playback.gif" alt="Bytefray Spectator 0.1.0-alpha.3 Broadcast playback showing Mirage vs Kudzu with full adaptive Squad Rosters and pinned arena highlighting" width="900">
 </p>
-<p align="center"><em>A deterministic Bytefray match replayed in the Pygame viewer.</em></p>
+<p align="center"><em>Bytefray Spectator 0.1.0-alpha.3 Arena Broadcast playback: Mirage (5 processes) vs. Kudzu (7 processes) with adaptive Squad Rosters, tactical action verbs, three-tick activity trails, and pinned process highlighting.</em></p>
 
 **Design → Battle → Replay → Analyze**
 
@@ -62,17 +45,11 @@ With Bytefray, you can:
 
 ## Downloads
 
-**Preview: [Bytefray 6.0.0-alpha.3](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.3).**
-On Windows, download `Bytefray-6.0.0-alpha.3-Windows-x64-Setup.exe`. It needs
-no administrator rights, Python or Godot, and includes Agent Designer, the
-command line, the replay viewer and Bytefray Spectator. The Python wheel
-`bytefray-6.0.0a3-py3-none-any.whl` is on the same release page. Bytefray is
-not published on PyPI. The release also provides a Linux x86_64 Spectator
-companion for evaluation. Ubuntu 24.04 WSL2 integration was exercised. Native
-Ubuntu desktop, GPU and audio testing is deferred.
+**Experimental Preview (`6.0.0-alpha.4` candidate; latest published: [Bytefray 6.0.0-alpha.3](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.3)):**
+On Windows, download the `Windows-x64-Setup.exe` installer from [GitHub Releases](https://github.com/libertaine/Bytefray/releases). It needs no administrator rights, Python, or Godot, and includes Agent Designer, the CLI, the Pygame replay viewer, and **Bytefray Spectator**. Python users on Windows or Linux can install the `.whl` wheel (`Python 3.11–3.14`; Bytefray is not published on PyPI) and optionally pair it with the standalone Windows or Linux executable from [Bytefray Spectator v0.1.0-alpha.3](https://github.com/libertaine/Bytefray-Spectator/releases/tag/v0.1.0-alpha.3).
 
-**Stable: [Bytefray 5.0.0](https://github.com/libertaine/Bytefray/releases/tag/v5.0.0)** (Classic) ·
-**Classic preview: [Bytefray 5.1.0-alpha.1](https://github.com/libertaine/Bytefray/releases/tag/v5.1.0-alpha.1)** ·
+**Historical Stable: [Bytefray 5.0.0](https://github.com/libertaine/Bytefray/releases/tag/v5.0.0)** (Classic) ·
+**Classic Preview: [Bytefray 5.1.0-alpha.1](https://github.com/libertaine/Bytefray/releases/tag/v5.1.0-alpha.1)** ·
 [All releases](https://github.com/libertaine/Bytefray/releases)
 
 ## Build agents your way
@@ -87,22 +64,24 @@ Use the PySide6 Agent Designer to create agents from templates, configure parame
 
 ## Quick Start
 
+For the complete 10-step walkthrough — including a valid typed `agent.yaml` with parameters/presets, a `SENSE`-ready starter agent, competitive evaluation, and opening presentations in Spectator 0.1.0-alpha.3 — see **[docs/QUICK_START.md](docs/QUICK_START.md)**.
+
 ### 1. Install
 
-**Windows:** run `Bytefray-6.0.0-alpha.3-Windows-x64-Setup.exe` (see
+**Windows:** run `Bytefray-6.0.0-alpha.4-Windows-x64-Setup.exe` (see
 **Downloads**), then open **Bytefray Agent Designer (6 Alpha)** from the Start
 Menu. The installer is not code-signed, so Windows SmartScreen will warn you
 first; [INSTALL.md](INSTALL.md) explains what it installs and where. To use the
 command line from the installed copy, run `bytefray.exe` in
 `%LOCALAPPDATA%\Programs\Bytefray 6 Alpha\bin\bytefray`.
 
-**Python wheel (any platform, Python 3.11–3.14):**
+**Python wheel (Windows or Linux, Python 3.11–3.14):**
 
 ```bash
 python -m venv .venv
 # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 # Linux (bash/sh):    source .venv/bin/activate
-python -m pip install "bytefray-6.0.0a3-py3-none-any.whl[replay,designer]"
+python -m pip install "bytefray-6.0.0a4-py3-none-any.whl[replay,designer]"
 ```
 
 For local repository development: `python -m pip install -e ".[dev,replay,designer]"`.
@@ -347,33 +326,42 @@ Every call to `act` receives an immutable `ObservationV2`:
 
 ### Parameters and Presets
 
-Agents can declare typed parameter schemas in `agent.yaml`. Values are validated at match configuration time and passed to `reset` via `context.parameters`:
+Agents can declare typed parameter schemas in `agent.yaml` (using JSON-Schema-style types `integer`, `number`, `boolean`, `string` with `minimum`/`maximum` bounds and presets under `values:`). Values are validated at match configuration time and passed to `reset` via `context.parameters`:
 
 ```yaml
+name: my_agent
+display: My Agent
+version: "1.0.0"
 kind: python
 api_version: 2
 entrypoint: agent.py:create_agent
-version: "1.0.0"
+capabilities:
+  version: 1
+  required:
+    - sense
 
 parameters:
   attacker_reach:
-    type: int
-    default: 16
-    min: 4
-    max: 64
+    type: integer
+    default: 128
+    minimum: 32
+    maximum: 255
+    description: Action reach radius for the attacking process.
 
 presets:
   far_sighted:
-    attacker_reach: 32
+    description: Longer reach preset.
+    values:
+      attacker_reach: 192
 ```
 
 Parameters follow precedence: `schema defaults < preset < CLI/GUI overrides`. Overrides are passed at the command line via `--a-preset` and `--a-param`:
 
 ```bash
-bytefray run --a-type v6_window_scout --b-type v6_watchful_keeper --a-preset standard --a-param search_interval=6
+bytefray run --a-type v6_window_scout --b-type v6_practice_hunter --a-preset standard --a-param search_interval=6
 ```
 
-See [docs/AGENT_API_V2.md](docs/AGENT_API_V2.md) for the complete authoring specification and the [M1-2 implementation record](docs/v6/V6_ALPHA_M1_2_IMPLEMENTATION_RECORD_01.md) for the Window Scout teaching starter.
+See [docs/QUICK_START.md](docs/QUICK_START.md) and [docs/AGENT_API_V2.md](docs/AGENT_API_V2.md) for full working examples.
 
 ---
 
@@ -436,10 +424,7 @@ Launched via `bytefray design` or `bytefray-agent-designer`. Features:
 * Match setup with agent selection, seed controls, and ruleset pickers.
 * Dynamic parameter controls generated from agent YAML schemas.
 * Built-in code inspection, validation, test launcher, and replay browser.
-* **View Last Match** in Bytefray Spectator for supported Active Sensing (Alpha) matches, when
-  Spectator is installed or configured (development branch; Pygame otherwise).
-  Spectator 0.1.0-alpha.2's Broadcast Squad Roster lists at most three processes
-  per entrant; the rest still appear on the arena ring and in the Agent A list.
+* **View Last Match** in **Bytefray Spectator 0.1.0-alpha.3** for supported Active Sensing (Alpha) matches, when Spectator is installed or configured (Pygame otherwise). Spectator 0.1.0-alpha.3's adaptive Broadcast Squad Roster lists every process in each squad (full rows up to 7 processes, compact rows up to 12, explicit `+N MORE` beyond 12), shows per-process tactical action verbs and three-tick activity trails, and highlights or pins any process on the arena ring on hover/click.
 * **Replay History** (**History → Replay History…**): a searchable, filterable
   browser over every completed match Bytefray has written, including matches
   produced before the current result schema. Selecting a match with an
@@ -460,7 +445,7 @@ Launched via `bytefray design` or `bytefray-agent-designer`. Features:
 
 Bytefray takes inspiration from Core War's shared-memory competitive programming model but is not a Redcode implementation or compatibility layer.
 
-| Dimension | Core War (ICWS'94 / Redcode) | Bytefray (Ruleset v4 / Agent API v2) |
+| Dimension | Core War (ICWS'94 / Redcode) | Bytefray (Active Sensing / Agent API v2) |
 |---|---|---|
 | **Warrior Code** | Redcode assembly text executed instruction-by-instruction | Standard Python classes implementing structured lifecycle methods (`reset`, `declare_processes`, `act`) |
 | **Arena Memory** | Circular array of Redcode instructions (`opcode`, addressing modes, A/B fields) | Circular array of discrete memory cells storing byte values (`0..255`) and last-writer ownership |
@@ -468,9 +453,9 @@ Bytefray takes inspiration from Core War's shared-memory competitive programming
 | **Multi-Process Model** | Dynamic process splitting via the `SPL` instruction | Process declarations (`ProcessDeclaration`); fixed per-entrant quota shared across all processes |
 | **Combat & Victory** | Elimination occurs when a process thread executes an illegal instruction (e.g. `DAT`) | Core defense: an entrant is eliminated when it owns zero cells of its 8-cell arena core |
 | **Interference Mechanic** | Corrupting opponent instruction code in memory | Disruptive writes: a `WRITE` hitting an enemy process anchor disrupts that process for the tick (`D = 1`) |
-| **Sensing & Perception** | Warriors cannot inspect memory without reading cells via `CMP` / `SLT` | Structured spatial observation (`ObservationV2`) providing anchor, reach, core base, and visible enemy anchors |
+| **Sensing & Perception** | Warriors cannot inspect memory without reading cells via `CMP` / `SLT` | Active partial information: `READ` inspects individual cells; `SENSE` scans a ±27-cell window and delivers anonymous enemy anchors on the next callback |
 | **Randomness & Placement** | Starting placement randomized in core; no runtime RNG | Seed-derived core placement (`seeded_seat_starts`); per-entrant seeded RNG (`context.rng`) |
-| **Tooling & Ecosystem** | Vintage terminal simulators and pMARS binaries | Headless CLI, canonical JSON/JSONL replays, interactive Pygame visualizer, and PySide6 graphical designer |
+| **Tooling & Ecosystem** | Vintage terminal simulators and pMARS binaries | Headless CLI, canonical JSON/JSONL replays, Bytefray Spectator, Pygame visualizer, and PySide6 graphical designer |
 
 ---
 
@@ -560,35 +545,32 @@ Mechanics such as fixed process rosters and circular core sizes are ruleset-spec
   * Standard OS-level accessibility support across Designer workflows.
 
 ### Future Gameplay Research
-The implemented sensing milestone and M2 teaching work are described
-above. Future research into adaptation, action allocation, spatial commitment
-and combat timing remains separate from stable release promises. E9 execution
-remains locked; no new experiment or competitive-balance conclusion follows
-from potential 5.1 positioning.
+Active Sensing (`bytefray-rules-6-alpha1`) is currently experimental. Future research into adaptation, action allocation, reach economics, and combat timing remains separate from stable release promises; see [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/FUTURE_PLANS.md](docs/FUTURE_PLANS.md).
 
 ---
 
 ## Documentation
 
-* **Agent Authoring**:
-  * [Agent API v2 Reference](docs/AGENT_API_V2.md) — Authoritative Agent API v2 specification.
-  * [V5 Starter Agents Guide](docs/V5_STARTER_AGENTS.md) — Historical Classic strategies (agents not installed on this line).
-  * [Authoring Workflow](docs/AGENT_AUTHORING.md) — Step-by-step agent creation and validation.
-  * [Agent Lab Guide](docs/AGENT_LAB.md) — Tracing, debugging, divergence analysis, and timeouts.
-* **Rules and Mechanics**:
-  * [Ruleset v4 Specification](docs/RULES_V4.md) — Retired Classic (`bytefray-rules-4`) rules; the shared mechanics Active Sensing builds on.
-  * [Classic retirement record](docs/releases/CLASSIC_RULESET_RETIREMENT.md) — What was removed after 5.1.0-alpha.1 and how to recover it.
-  * [Historical Ruleset v1](docs/RULES.md) & [Ruleset v2](docs/RULES_V2.md) — Historical gameplay references.
+* **Getting Started & Rules**:
+  * [Newcomer Quick Start](docs/QUICK_START.md) — Tested 10-step walkthrough from install to Spectator.
+  * [Active Sensing Rules](docs/RULES_ACTIVE_SENSING.md) — Authoritative, implementation-verified ruleset specification (`bytefray-rules-6-alpha1`).
+* **Agent Authoring & Evaluation**:
+  * [Agent Authoring Guide](docs/AGENT_AUTHORING.md) — Step-by-step agent creation, validation, testing, and official sample roster.
+  * [Agent API v2 Reference](docs/AGENT_API_V2.md) — Complete Python Agent API v2 interface reference.
+  * [Agent Lab Guide](docs/AGENT_LAB.md) — Tracing, debugging, divergence analysis, multi-arena competitive evaluation, and presets.
+  * [Tournament Service](docs/TOURNAMENTS.md) — Headless round-robin tournament execution and standings.
+* **Systems, Schemas, and Compatibility**:
   * [Compatibility Policy](docs/COMPATIBILITY.md) — Ruleset, schema, and API versioning contracts.
-* **Systems and Schemas**:
   * [Result Schema](docs/RESULT_SCHEMA.md) — Canonical `battle2.result` JSON model.
   * [Replay Schema](docs/REPLAY_SCHEMA.md) — Canonical `battle2.replay` JSONL model.
-  * [Tournament Service](docs/TOURNAMENTS.md) — Headless round-robin tournament execution.
   * [Architecture Overview](ARCHITECTURE.md) — Package boundaries and dependency direction.
 * **Installation and Environment**:
-  * [Installation Guide](INSTALL.md) — General installation instructions.
-  * [Linux Installation](docs/LINUX_INSTALL.md) — Headless Linux and WSL2 setup.
+  * [Installation Guide](INSTALL.md) — Windows installer, Python wheel, and standalone Spectator setup.
+  * [Linux Installation](docs/LINUX_INSTALL.md) — Headless Linux, WSL2, and Linux Spectator setup.
   * [Windows Development Notes](docs/WINDOWS_DEV_NOTES.md) — Windows environment notes and PyInstaller builds.
+* **Historical Documentation (Archived / Retired Execution)**:
+  * [Classic retirement record](docs/releases/CLASSIC_RULESET_RETIREMENT.md) — What changed when Classic (`bytefray-rules-4`) was retired after 5.1.0-alpha.1.
+  * [Historical Ruleset v4 (Classic)](docs/RULES_V4.md), [Ruleset v2](docs/RULES_V2.md), [Ruleset v1](docs/RULES.md), and [V5 Starter Agents](docs/V5_STARTER_AGENTS.md) — Preserved for historical reference and artifact readability.
 
 ---
 

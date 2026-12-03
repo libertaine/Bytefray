@@ -53,12 +53,10 @@ python -m pip install --upgrade pip
 python -m pip install ./bytefray-<version>-py3-none-any.whl
 ```
 
-The core install supports native matches and headless replay. Optional desktop
-dependencies are separate:
+To also install optional desktop tools (`pygame-ce` replay viewer and PySide6 Agent Designer) from the local wheel (see [README.md](../README.md#downloads) for the current `<version>` filename):
 
 ```bash
-python -m pip install 'bytefray[replay]'    # pygame-ce replay viewer
-python -m pip install 'bytefray[designer]'  # PySide6 Agent Designer
+python -m pip install "./bytefray-<version>-py3-none-any.whl[replay,designer]"
 ```
 
 PySide6 and pygame-ce are not required for the core CLI. Replay rendering
@@ -111,7 +109,31 @@ always beside the selected replay.
 
 ```bash
 bytefray --help
-bytefray run --ticks 500 --a-type v6_practice_hunter --b-type r0n_kudzu
-bytefray replay --replay ~/.local/share/bytefray/runs/_loose/replay.jsonl \
-  --renderer headless
+bytefray run --ticks 500 --a-type v6_practice_hunter --b-type r0n_kudzu \
+  --replay runs/demo/replay.jsonl --trace runs/demo/trace.jsonl
+bytefray replay --replay runs/demo/replay.jsonl --renderer headless
 ```
+
+## Bytefray Spectator on Linux (evaluation companion)
+
+Linux wheel installations do not bundle the Godot-based Spectator binary. To
+watch exported presentations on Linux x86_64:
+
+1. Download `bytefray-spectator.x86_64` from
+   [Bytefray Spectator Releases](https://github.com/libertaine/Bytefray-Spectator/releases)
+   (see [README.md](../README.md) and the current release notes in
+   `docs/releases/` for the exact qualified version and SHA-256 checksum).
+2. Verify the checksum against `SHA256SUMS`, mark it executable, and export a
+   match presentation:
+
+```bash
+sha256sum bytefray-spectator.x86_64
+chmod +x ./bytefray-spectator.x86_64
+export BYTEFRAY_SPECTATOR="$PWD/bytefray-spectator.x86_64"
+bytefray spectator export --source runs/demo --out runs/demo-presentation
+./bytefray-spectator.x86_64 -- --fixture=runs/demo-presentation --perspective=broadcast
+```
+
+Requires glibc 2.28+ and an OpenGL 3.3 driver. Note that the Linux Spectator
+companion is evaluated under Ubuntu 24.04 WSL2 (headless and software rendering);
+native Ubuntu desktop GPU and audio qualification remains deferred.
