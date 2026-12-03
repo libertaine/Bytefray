@@ -50,7 +50,17 @@ Bytefray currently maintains two clearly separated release lines:
 
 ### Option A: Windows 11 x64 All-in-One Installer
 
-Download [`Bytefray-6.0.0-alpha.4-Windows-x64-Setup.exe`](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.4/Bytefray-6.0.0-alpha.4-Windows-x64-Setup.exe) from the [6.0.0-alpha.4 release](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.4). It requires no administrator rights, Python, or Godot, and bundles the CLI, PySide6 Agent Designer, Pygame Replay Viewer, and **Bytefray Spectator 0.1.0-alpha.3**. *(The installer is not code-signed; check it against [`SHA256SUMS`](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.4/SHA256SUMS) before proceeding past SmartScreen. It does not change `PATH`; the Quick Start shows the one-line PowerShell setup.)*
+Download [`Bytefray-6.0.0-alpha.4-Windows-x64-Setup.exe`](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.4/Bytefray-6.0.0-alpha.4-Windows-x64-Setup.exe) from the [6.0.0-alpha.4 release](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.4). It requires no administrator rights, Python, or Godot, and bundles the CLI, PySide6 Agent Designer, Pygame Replay Viewer, and **Bytefray Spectator 0.1.0-alpha.3**. *(The installer is not code-signed; check it against [`SHA256SUMS`](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.4/SHA256SUMS) before proceeding past SmartScreen.)*
+
+The installer does not change `PATH`, so a new PowerShell window reports `The term 'bytefray' is not recognized` until you add the command's folder. For the default installation folder, run this in **each new PowerShell window** before using `bytefray` (it affects only that session):
+
+```powershell
+$env:Path = "$env:LOCALAPPDATA\Programs\Bytefray 6 Alpha\bin\bytefray;$env:Path"
+
+bytefray --version
+```
+
+The output starts with `Bytefray 6.0.0-alpha.4 (package 6.0.0a4)`. If you chose another installation folder in Setup, use its `bin\bytefray` subfolder instead. Or skip the `PATH` change and run the executable by its full path: `& "$env:LOCALAPPDATA\Programs\Bytefray 6 Alpha\bin\bytefray\bytefray.exe" --version`. See [INSTALL.md](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.4/INSTALL.md#use-the-bytefray-command-in-powershell) for details.
 
 ### Option B: Python Wheel (Windows or Linux, Python 3.11–3.14)
 
@@ -63,6 +73,8 @@ python -m venv .venv
 python -m pip install ./bytefray-6.0.0a4-py3-none-any.whl
 bytefray agents
 ```
+
+Activating the virtual environment is what puts `bytefray` on `PATH`, and only for that terminal session: activate it again in each new terminal.
 
 *(Install optional desktop extras with `"[replay,designer]"` and download standalone **Bytefray Spectator 0.1.0-alpha.3** — [`bytefray-spectator.exe`](https://github.com/libertaine/Bytefray-Spectator/releases/download/v0.1.0-alpha.3/bytefray-spectator.exe) (Windows) or [`bytefray-spectator.x86_64`](https://github.com/libertaine/Bytefray-Spectator/releases/download/v0.1.0-alpha.3/bytefray-spectator.x86_64) (Linux), with [`SHA256SUMS`](https://github.com/libertaine/Bytefray-Spectator/releases/download/v0.1.0-alpha.3/SHA256SUMS), from [Bytefray-Spectator v0.1.0-alpha.3](https://github.com/libertaine/Bytefray-Spectator/releases/tag/v0.1.0-alpha.3).)*
 

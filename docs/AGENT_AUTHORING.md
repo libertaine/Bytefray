@@ -8,6 +8,8 @@ product Ruleset, which is also what an omitted `--ruleset` means.
 - Want a fast 10-step walkthrough with a `SENSE`-ready starter and valid typed YAML? Start with **[QUICK_START.md](QUICK_START.md)**.
 - Need the complete gameplay specification (core capture, reach contract, scheduling, `SENSE`, disruption, scoring)? Read **[RULES_ACTIVE_SENSING.md](RULES_ACTIVE_SENSING.md)**.
 
+> **Before running `bytefray` commands:** the commands in this guide need `bytefray` on `PATH`. With the Windows installer, run the session `PATH` line in [INSTALL.md](../INSTALL.md#use-the-bytefray-command-in-powershell) in each new PowerShell window. With the Python wheel, activate its virtual environment.
+
 ## Supported and retired agent forms
 
 | Form | Status |

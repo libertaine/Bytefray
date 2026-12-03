@@ -5,7 +5,7 @@ Generated from [BYTEFRAY_6_0_0_ALPHA_4_COMPATIBILITY.json](BYTEFRAY_6_0_0_ALPHA_
 <!-- BEGIN GENERATED: tools/release_compatibility.py -->
 | Component | Declaration |
 | --- | --- |
-| Status | **candidate** — Release-readiness candidate for experimental GitHub prerelease 6.0.0-alpha.4 (AUTHOR-R1 developer experience modernization) integrating published Bytefray Spectator 0.1.0-alpha.3. No gameplay ruleset, Agent API, or artifact schema changed. Windows installer build and installed Windows Sandbox qualification are pending release packaging; Alpha 3 provides rollback. |
+| Status | **released** — Experimental GitHub prerelease (Windows build 6.0.0.1040): developer-experience modernization with the published Bytefray Spectator 0.1.0-alpha.3 bundled. No gameplay Ruleset, Agent API, or artifact schema changed. The release assets record Windows Sandbox and Ubuntu 24.04 WSL2 qualification and the owner's hands-on acceptance. Native Ubuntu desktop/GPU/audio/timing qualification remains owner-deferred. Active Sensing is the sole supported Ruleset; Alpha 3 provides rollback. |
 | Application | Bytefray 6.0.0-alpha.4 (Python package `6.0.0a4`, tag `v6.0.0-alpha.4`); previous release 6.0.0-alpha.3; Python 3.11, 3.12, 3.13, 3.14 |
 | Default Ruleset | Active Sensing (Alpha) (`bytefray-rules-6-alpha1`) |
 | Offered Rulesets | Active Sensing (Alpha) (`bytefray-rules-6-alpha1`) — experimental, the only Ruleset; used when no Ruleset is chosen |
@@ -35,7 +35,7 @@ Generated from [BYTEFRAY_6_0_0_ALPHA_4_COMPATIBILITY.json](BYTEFRAY_6_0_0_ALPHA_
 
 | Platform | Bytefray | Spectator |
 | --- | --- | --- |
-| Windows 11 AMD64 | Primary Windows 11 AMD64 target. Candidate build 6.0.0.1040; installer packaging and installed Windows Sandbox qualification (including upgrades from Alpha 1, Alpha 2, and Alpha 3) are scheduled for release execution. | Published Spectator 0.1.0-alpha.3 (90592c0, tag v0.1.0-alpha.3) pinned for bundling. Installed Windows integration qualification runs during release packaging. |
+| Windows 11 AMD64 | Primary Windows 11 AMD64 target. Windows build 6.0.0.1040 upgrades Alpha 1 (6.0.0.1010), Alpha 2 (6.0.0.1020) and Alpha 3 (6.0.0.1030) in place under the same AppId and data folder; installed Windows Sandbox qualification covered these upgrades. The installer does not change PATH: the bytefray command needs a per-session PATH line or its full path (INSTALL.md). | Published Spectator 0.1.0-alpha.3 (90592c0, tag v0.1.0-alpha.3) bundled. Owner hands-on acceptance in this distribution passed: adaptive Squad Roster, hover and pinned highlighting, perspective switching and File > Open. |
 | Linux x86_64 | Headless-first wheel. Wheel, CLI, and evaluation contracts verified on hosted Linux CI and clean wheel installs. | Published Linux x86_64 evaluation companion (0.1.0-alpha.3, d929f99). Native Ubuntu desktop, GPU, audio and timing qualification remains deferred. |
 | macOS | Not qualified. | Not built or qualified. |
 | Windows ARM64 | Not supported (AMD64 packaging only). | Not built. |

@@ -45,8 +45,8 @@ With Bytefray, you can:
 
 ## Downloads
 
-**Experimental Preview (`6.0.0-alpha.4` candidate; latest published: [Bytefray 6.0.0-alpha.3](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.3)):**
-On Windows, download the `Windows-x64-Setup.exe` installer from [GitHub Releases](https://github.com/libertaine/Bytefray/releases). It needs no administrator rights, Python, or Godot, and includes Agent Designer, the CLI, the Pygame replay viewer, and **Bytefray Spectator**. Python users on Windows or Linux can install the `.whl` wheel (`Python 3.11–3.14`; Bytefray is not published on PyPI) and optionally pair it with the standalone Windows or Linux executable from [Bytefray Spectator v0.1.0-alpha.3](https://github.com/libertaine/Bytefray-Spectator/releases/tag/v0.1.0-alpha.3).
+**Experimental Preview: [Bytefray 6.0.0-alpha.4](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.4)** (rollback: [6.0.0-alpha.3](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.3)):
+On Windows, download the `Windows-x64-Setup.exe` installer from the [6.0.0-alpha.4 release](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.4). It needs no administrator rights, Python, or Godot, and includes Agent Designer, the CLI, the Pygame replay viewer, and **Bytefray Spectator**. Python users on Windows or Linux can install the `.whl` wheel (`Python 3.11–3.14`; Bytefray is not published on PyPI) and optionally pair it with the standalone Windows or Linux executable from [Bytefray Spectator v0.1.0-alpha.3](https://github.com/libertaine/Bytefray-Spectator/releases/tag/v0.1.0-alpha.3).
 
 **Historical Stable: [Bytefray 5.0.0](https://github.com/libertaine/Bytefray/releases/tag/v5.0.0)** (Classic) ·
 **Classic Preview: [Bytefray 5.1.0-alpha.1](https://github.com/libertaine/Bytefray/releases/tag/v5.1.0-alpha.1)** ·
@@ -71,9 +71,20 @@ For the complete 10-step walkthrough — including a valid typed `agent.yaml` wi
 **Windows:** run `Bytefray-6.0.0-alpha.4-Windows-x64-Setup.exe` (see
 **Downloads**), then open **Bytefray Agent Designer (6 Alpha)** from the Start
 Menu. The installer is not code-signed, so Windows SmartScreen will warn you
-first; [INSTALL.md](INSTALL.md) explains what it installs and where. To use the
-command line from the installed copy, run `bytefray.exe` in
-`%LOCALAPPDATA%\Programs\Bytefray 6 Alpha\bin\bytefray`.
+first; [INSTALL.md](INSTALL.md) explains what it installs and where. The
+installer does not change `PATH`. To use the `bytefray` command from the
+installed copy, run this in each new PowerShell window (it lasts only for that
+session):
+
+```powershell
+$env:Path = "$env:LOCALAPPDATA\Programs\Bytefray 6 Alpha\bin\bytefray;$env:Path"
+
+bytefray --version
+```
+
+For a custom installation folder, running the executable by its full path, or
+checking which `bytefray` runs, see
+[INSTALL.md](INSTALL.md#use-the-bytefray-command-in-powershell).
 
 **Python wheel (Windows or Linux, Python 3.11–3.14):**
 
@@ -83,6 +94,9 @@ python -m venv .venv
 # Linux (bash/sh):    source .venv/bin/activate
 python -m pip install "bytefray-6.0.0a4-py3-none-any.whl[replay,designer]"
 ```
+
+The activated virtual environment provides the `bytefray` command; activate it
+again in each new terminal.
 
 For local repository development: `python -m pip install -e ".[dev,replay,designer]"`.
 Linux runs headless without GUI libraries ([docs/LINUX_INSTALL.md](docs/LINUX_INSTALL.md));

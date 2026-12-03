@@ -2,17 +2,17 @@
 
 This changelog records notable user- and developer-visible changes to Bytefray.
 
-## [6.0.0-alpha.4] - Candidate
+## [6.0.0-alpha.4] - 2026-12-03
 
 Alpha 4 modernizes the developer experience and documentation around Active
 Sensing (`bytefray-rules-6-alpha1`), Agent API v2, and the ten official sample
 agents, fixes five developer-facing CLI/evaluation/starter defects, enables
 multi-arena evaluation at 256, 512, and 1,024 cells, enriches headless replay
 output, and pins published **Bytefray Spectator 0.1.0-alpha.3**. No gameplay
-Ruleset, Agent API, scoring rule, or artifact schema changed. The candidate
-Windows build is 6.0.0.1040 and upgrades Alpha 1–3 in place; Alpha 3 is the
+Ruleset, Agent API, scoring rule, or artifact schema changed. The Windows
+build is 6.0.0.1040 and upgrades Alpha 1–3 in place; Alpha 3 is the
 rollback release. See the
-[candidate release notes](docs/releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md)
+[release notes](docs/releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md)
 and the
 [compatibility record](docs/releases/BYTEFRAY_6_0_0_ALPHA_4_COMPATIBILITY.md).
 
