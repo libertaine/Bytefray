@@ -1,15 +1,15 @@
 {
   "schema": "bytefray.spectator_companion",
   "schema_version": 1,
-  "note": "The exact Bytefray Spectator build this Bytefray release was qualified with. Spectator is a separate application with its own version series; tools/build_win.ps1 -SpectatorExe refuses any Windows executable whose SHA-256 differs, and stages this record beside it as SPECTATOR_BUILD.json.",
+  "note": "The exact Bytefray Spectator 0.1.0-alpha.3 build this Bytefray release was qualified with. Spectator is a separate application with its own version series; tools/build_win.ps1 -SpectatorExe refuses any Windows executable whose SHA-256 differs, and stages this record beside it as SPECTATOR_BUILD.json.",
   "name": "Bytefray Spectator",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-alpha.3",
   "source": {
     "repository": "libertaine/Bytefray-Spectator",
-    "branch": "main",
-    "commit": "9ac26a018b8a5a66087d58f139f4b54b7eb70678",
-    "tree": "ffe914d6a123cce3aee8188a6397ffe7dbef6161",
-    "provenance_note": "Public merge commit of PR #3 (REL-R1-C playback-speed isolation and REL-R1-C2 Agent A startup isolation) on top of VIS-R2 Arena Broadcast (PR #2) and R1-A Tactical Feedback (PR #1)."
+    "branch": "release/0.1.0-alpha.3",
+    "commit": "90592c04d988bb081dd840094991c814fc585734",
+    "tree": "6d304de81a4512758657440b6e8b882349d4b07c",
+    "provenance_note": "Release-candidate commit on the merge of PR #5 (SPEC-R1 adaptive Squad Roster with arena process highlighting, merge 41dfb5fa116fc28025c2e3502014c7c00afc05f1). The binary build source adds version metadata and release documentation. The annotated tag v0.1.0-alpha.3 points to the release merge 602c04decbae678a7c993dfffd96d276e8a3ef8a, whose changes from the build source are limited to the changelog date and compatibility status."
   },
   "build": {
     "engine": "Godot 4.7.2.stable.official.ed1daf0bf, official Windows and Linux x86_64 release export templates",
@@ -22,15 +22,15 @@
   },
   "windows": {
     "file": "bytefray-spectator.exe",
-    "size": 137973128,
-    "sha256": "943f8ed71e23623db92dcf43469751e05e6515796fd2a80daea603c69e1928d6"
+    "size": 137987352,
+    "sha256": "73e06bd667dd9999bbe51e4f0339edde50f636c895762d875fc0b4b2ba737911"
   },
   "linux": {
     "file": "bytefray-spectator.x86_64",
-    "size": 102224056,
-    "sha256": "f42d5dd76eb4ea390ed75c2908fbc6bd41534767a85696e9a95aa6445f45418e",
+    "size": 102238280,
+    "sha256": "d929f99a9f00f1b51d3e5af8374bdbcbe2419bc012da8b46a634ad2687e9f46c",
     "preset": "Linux (packaging/export_presets.cfg, single executable with embedded .pck)",
-    "qualification_note": "Exported from exact Spectator merge 9ac26a018b8a5a66087d58f139f4b54b7eb70678. WSL2 headless and llvmpipe checks are supplementary; native Ubuntu desktop and GPU qualification is carried forward to REL-R2."
+    "qualification_note": "Exported from exact Spectator commit 90592c04d988bb081dd840094991c814fc585734. WSL2 headless and llvmpipe checks are supplementary; native Ubuntu desktop and GPU qualification is deferred."
   },
   "license": {
     "file": "LICENSE",

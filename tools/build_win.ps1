@@ -482,8 +482,8 @@ foreach ($Artifact in $Artifacts) {
 # recursively, so nothing else in the installation folder can be lost. The
 # documents are the sources installer.iss copies into docs\
 # (engine/tests/test_windows_installer_side_by_side.py keeps the two in step).
-$InstalledDocuments = @("README.md", "LICENSE", "CHANGELOG.md", "docs\releases\BYTEFRAY_6_0_0_ALPHA_3_RELEASE_NOTES.md",
-  "docs\releases\BYTEFRAY_6_0_0_ALPHA_3_COMPATIBILITY.md", "docs\releases\BYTEFRAY_6_0_0_ALPHA_3_COMPATIBILITY.json")
+$InstalledDocuments = @("README.md", "LICENSE", "CHANGELOG.md", "docs\releases\BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md",
+  "docs\releases\BYTEFRAY_6_0_0_ALPHA_4_COMPATIBILITY.md", "docs\releases\BYTEFRAY_6_0_0_ALPHA_4_COMPATIBILITY.json")
 $FileList = Join-Path $DistDir "bytefray-files.txt"
 function Format-ListedFile([string]$Source, [string]$Installed) {
   "{0}  {1}" -f (Get-FileHash -LiteralPath $Source -Algorithm SHA256).Hash.ToLowerInvariant(), $Installed

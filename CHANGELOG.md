@@ -2,6 +2,72 @@
 
 This changelog records notable user- and developer-visible changes to Bytefray.
 
+## [6.0.0-alpha.4] - Candidate
+
+Alpha 4 modernizes the developer experience and documentation around Active
+Sensing (`bytefray-rules-6-alpha1`), Agent API v2, and the ten official sample
+agents, fixes five developer-facing CLI/evaluation/starter defects, enables
+multi-arena evaluation at 256, 512, and 1,024 cells, enriches headless replay
+output, and pins published **Bytefray Spectator 0.1.0-alpha.3**. No gameplay
+Ruleset, Agent API, scoring rule, or artifact schema changed. The candidate
+Windows build is 6.0.0.1040 and upgrades Alpha 1–3 in place; Alpha 3 is the
+rollback release. See the
+[candidate release notes](docs/releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md)
+and the
+[compatibility record](docs/releases/BYTEFRAY_6_0_0_ALPHA_4_COMPATIBILITY.md).
+
+### Added — Documentation, Quick Start, Multi-Arena Evaluation, and Spectator 0.1.0-alpha.3
+
+- Added authoritative [Active Sensing rules](docs/RULES_ACTIVE_SENSING.md)
+  verified against engine implementation and tests, including diagrams, worked
+  examples, and explicit documentation of the current reach contract.
+- Added tested 10-step [Newcomer Quick Start](docs/QUICK_START.md) with a valid
+  typed YAML parameter/preset manifest and a `SENSE`-ready starter example.
+- Modernized user documentation (`README.md`, `INSTALL.md`,
+  `docs/AGENT_AUTHORING.md`, `docs/AGENT_API_V2.md`, `docs/AGENT_LAB.md`,
+  `docs/TOURNAMENTS.md`, `docs/LINUX_INSTALL.md`, `docs/ROADMAP.md`,
+  `docs/FUTURE_PLANS.md`) around Active Sensing and Agent API v2 while clearly
+  separating historical Classic / Agent API v1 records.
+- Integrated published Bytefray Spectator `0.1.0-alpha.3` (`90592c0`), resolving
+  the 3-process Broadcast Squad Roster limit and adding adaptive process rows,
+  tactical action verbs, three-tick activity trails, and hover/pin arena
+  highlighting. Documented standalone Windows and Linux Spectator downloads for
+  Python wheel users.
+- Enabled `bytefray agents evaluate` at 256, 512 (default), and 1,024 cells
+  under Active Sensing while preserving deterministic replay, orientation
+  pairing, revision archiving, deep `--verify`, and cross-arena isolation in
+  `evaluations compare`.
+- Added concise per-opponent `W-L-T` breakdowns to `bytefray agents evaluate`
+  and `bytefray agents evaluations show` without changing JSON schemas or
+  statistical calculations.
+- Enriched `bytefray replay --renderer headless` with header entrants/ruleset,
+  per-tick core health and write counts, `CORE_BREACH` / `CORE_RECOVER` lines,
+  `FORFEIT` lines, and match termination reason using existing schema-4 replay
+  data.
+
+### Fixed — Developer-Facing Defects and CLI Usability
+
+- Fixed `v6_window_scout`'s fallback action to check reach before reading
+  `own_core_base` and fall back to `self_anchor` when out of reach, eliminating
+  162 `REJECTED_OUT_OF_REACH` failures in the seed-17 demo match against
+  Practice Hunter while preserving its teaching behavior and automatically
+  refreshing untouched Alpha 1–3 installations.
+- Fixed `bytefray agents evaluate` regression/inconclusive rerun commands to
+  print real candidate and baseline agent IDs (plus `--arena <N>` for
+  non-default arenas) instead of literal `<candidate>` and `<baseline>`
+  placeholders, and exposed `--arena` / `--arena-size` on `bytefray agents test`.
+- Fixed `effective_condition_lines` (`evaluations show` and Designer history)
+  to derive default arena size from the evaluation's Ruleset contract (512 cells
+  for Active Sensing, 4096 for legacy v1/v2) instead of misclassifying 512
+  cells as `(non-default)`.
+- Improved CLI discoverability: structured `bytefray agents --help`, removed
+  retired `blob=none` from `bytefray agents`, condensed `agents evaluate --help`
+  while preserving explicit historical research ruleset support, updated stale
+  `bytefray run --help` text, and added backward-compatible flag aliases
+  (`--arena`/`--arena-size`, `--quota`/`--instr-per-tick`,
+  `--kill-w`/`--kill-weight`) across `run`, `tournament`, `agents test`, and
+  `agents evaluate`.
+
 ## [6.0.0-alpha.3] - 2026-11-30
 
 Alpha 3 expands the playable agent ecosystem from four bundled agents to ten.

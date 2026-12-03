@@ -44,10 +44,10 @@
 
 #define AppName "Bytefray 6 Alpha"
 #define ProductName "Bytefray"
-#define AppVersion "6.0.0-alpha.3"
-#define ReleaseTag "6.0.0-alpha.3"
-#define PackageVersion "6.0.0a3"
-#define FileVersion "6.0.0.1030"
+#define AppVersion "6.0.0-alpha.4"
+#define ReleaseTag "6.0.0-alpha.4"
+#define PackageVersion "6.0.0a4"
+#define FileVersion "6.0.0.1040"
 #define AppGuid "4F88A2CA-AAEA-438C-84CD-D9572327D48F"
 #define AppPublisher "Bytefray Project"
 #define DataFolderName "Bytefray 6 Alpha"
@@ -119,9 +119,9 @@ Source: "{#DistRoot}\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversio
 Source: "..\README.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\CHANGELOG.md"; DestDir: "{app}\docs"; Flags: ignoreversion
-Source: "..\docs\releases\BYTEFRAY_6_0_0_ALPHA_3_RELEASE_NOTES.md"; DestDir: "{app}\docs"; Flags: ignoreversion
-Source: "..\docs\releases\BYTEFRAY_6_0_0_ALPHA_3_COMPATIBILITY.md"; DestDir: "{app}\docs"; Flags: ignoreversion
-Source: "..\docs\releases\BYTEFRAY_6_0_0_ALPHA_3_COMPATIBILITY.json"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\releases\BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\releases\BYTEFRAY_6_0_0_ALPHA_4_COMPATIBILITY.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\docs\releases\BYTEFRAY_6_0_0_ALPHA_4_COMPATIBILITY.json"; DestDir: "{app}\docs"; Flags: ignoreversion
 ; bin\bytefray-files.txt lists every file above with its SHA-256 (tools\build_win.ps1
 ; writes it). After an upgrade has installed them, RemoveObsoleteFiles in [Code]
 ; deletes the files the previous build's list names that this build no longer
