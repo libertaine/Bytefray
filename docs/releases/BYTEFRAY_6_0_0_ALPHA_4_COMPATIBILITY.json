@@ -2,7 +2,7 @@
   "schema": "bytefray.release_compatibility",
   "schema_version": 1,
   "status": "candidate",
-  "status_note": "Release-readiness candidate for experimental GitHub prerelease 6.0.0-alpha.4 (AUTHOR-R1 developer experience modernization) integrating published Bytefray Spectator 0.1.0-alpha.3. No gameplay ruleset, Agent API, or artifact schema changed. Windows installer build and installed Windows Sandbox qualification are pending release packaging; Alpha 3 provides rollback.",
+  "status_note": "Release candidate for Bytefray 6.0.0-alpha.4 (Windows build 6.0.0.1040): developer-experience modernization with published Bytefray Spectator 0.1.0-alpha.3 bundled. No gameplay Ruleset, Agent API, or artifact schema changed. Native Ubuntu desktop/GPU/audio/timing qualification remains owner-deferred. Alpha 3 is the rollback release.",
   "policy": "docs/COMPONENT_VERSIONING.md",
   "application": {
     "name": "Bytefray",
@@ -105,8 +105,8 @@
   "platforms": [
     {
       "platform": "Windows 11 AMD64",
-      "bytefray": "Primary Windows 11 AMD64 target. Candidate build 6.0.0.1040; installer packaging and installed Windows Sandbox qualification (including upgrades from Alpha 1, Alpha 2, and Alpha 3) are scheduled for release execution.",
-      "spectator": "Published Spectator 0.1.0-alpha.3 (90592c0, tag v0.1.0-alpha.3) pinned for bundling. Installed Windows integration qualification runs during release packaging."
+      "bytefray": "Primary Windows 11 AMD64 target. Windows build 6.0.0.1040 upgrades Alpha 1 (6.0.0.1010), Alpha 2 (6.0.0.1020) and Alpha 3 (6.0.0.1030) in place under the same AppId and data folder.",
+      "spectator": "Published Spectator 0.1.0-alpha.3 (90592c0, tag v0.1.0-alpha.3) bundled. Application-level human acceptance in this distribution is pending."
     },
     {
       "platform": "Linux x86_64",

@@ -1,9 +1,13 @@
-# Bytefray 6.0.0-alpha.4 (Candidate)
+# Bytefray 6.0.0-alpha.4
 
-Bytefray 6.0.0-alpha.4 is a candidate experimental GitHub prerelease focused on
+Bytefray 6.0.0-alpha.4 is an experimental GitHub prerelease focused on
 **developer experience modernization** and **Bytefray Spectator 0.1.0-alpha.3**
 integration. Bytefray 6.0.0-alpha.3 is the rollback release, and 5.0.0 remains
 the historical stable release.
+
+Download the Windows x64 installer for the complete Windows application,
+including Spectator. Python users can install the wheel and download
+Spectator separately for Windows or Linux.
 
 No gameplay Ruleset, Agent API, scoring rule, or artifact schema changed in this
 release. Active Sensing (`bytefray-rules-6-alpha1`) remains the sole executable
@@ -182,9 +186,40 @@ SPECTATOR="$HOME/Downloads/bytefray-spectator.x86_64"
 Component versions are listed in the
 [6.0.0-alpha.4 compatibility record](BYTEFRAY_6_0_0_ALPHA_4_COMPATIBILITY.md).
 
+## Qualification and limitations
+
+- The build provenance on the release page records the installed Windows
+  Sandbox results, the Ubuntu 24.04 WSL2 evaluation and the exact build hashes.
+- Native Ubuntu desktop, GPU, audio and timing qualification remains deferred
+  by the owner. WSL2 and hosted Linux checks are not native Ubuntu desktop
+  qualification.
+- Agents are trusted Python code with your user's permissions. Only
+  `agents validate` and `agents test` apply a per-call timeout, and that is
+  hang containment, not a sandbox. Do not run agents you have not reviewed.
+- Rerun commands reproduce evaluation cells at the default kill weight, and
+  Designer's Test in Agent Lab replays at 512 cells (see above).
+- A MOVE's trace record and Broadcast frame keep the requested operand, while
+  the engine moves by the clamped displacement. For a request beyond ±64,
+  Spectator export confirms only the direction.
+- Five Spectator export failure codes still show Designer's generic Spectator
+  Unavailable message rather than a stage-specific one.
+- A reported Spectator label issue (MAINT-X3) is open; it did not reproduce.
+- Active Sensing (Alpha) remains experimental.
+
 ## Roll back to Alpha 3
 
 Keep a backup of your Bytefray 6 Alpha data folder. Uninstall Bytefray 6 Alpha
 from Windows Settings, then install the published Alpha 3 installer. Inno Setup
 refuses a direct downgrade over Alpha 4. Uninstall retains the data folder by
 design; use a pre-upgrade backup if you need the earlier starter state.
+
+## Release assets
+
+- [Windows x64 installer](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.4/Bytefray-6.0.0-alpha.4-Windows-x64-Setup.exe)
+- [Python wheel](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.4/bytefray-6.0.0a4-py3-none-any.whl)
+- [Python source distribution](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.4/bytefray-6.0.0a4.tar.gz)
+- [Linux x86_64 Spectator 0.1.0-alpha.3](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.4/bytefray-spectator.x86_64)
+- [Build provenance and qualification](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.4/Bytefray-6.0.0-alpha.4-Build-Provenance.md)
+- [SHA256SUMS](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.4/SHA256SUMS)
+- [Bytefray Spectator 0.1.0-alpha.3 release](https://github.com/libertaine/Bytefray-Spectator/releases/tag/v0.1.0-alpha.3)
+- [Alpha 3 rollback release](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.3)
