@@ -76,10 +76,10 @@ def test_published_6_0_alpha3_record_page_still_matches_its_own_record() -> None
 
 
 def test_release_record_retires_classic_and_names_the_bundled_spectator_build(record: dict) -> None:
-    """The alpha.4 candidate record describes the current runtime and the
+    """The alpha.4 release record describes the current runtime and the
     published Spectator 0.1.0-alpha.3 companion."""
 
-    assert record["status"] == "candidate"
+    assert record["status"] == "released"
     assert record["application"]["version"] == "6.0.0-alpha.4"
     assert record["application"]["python_package_version"] == "6.0.0a4"
     assert record["application"]["previous_release"] == "6.0.0-alpha.3"

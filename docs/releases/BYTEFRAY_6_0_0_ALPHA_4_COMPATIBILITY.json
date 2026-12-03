@@ -1,8 +1,8 @@
 {
   "schema": "bytefray.release_compatibility",
   "schema_version": 1,
-  "status": "candidate",
-  "status_note": "Release candidate for Bytefray 6.0.0-alpha.4 (Windows build 6.0.0.1040): developer-experience modernization with published Bytefray Spectator 0.1.0-alpha.3 bundled. No gameplay Ruleset, Agent API, or artifact schema changed. Native Ubuntu desktop/GPU/audio/timing qualification remains owner-deferred. Alpha 3 is the rollback release.",
+  "status": "released",
+  "status_note": "Experimental GitHub prerelease (Windows build 6.0.0.1040): developer-experience modernization with the published Bytefray Spectator 0.1.0-alpha.3 bundled. No gameplay Ruleset, Agent API, or artifact schema changed. The release assets record Windows Sandbox and Ubuntu 24.04 WSL2 qualification and the owner's hands-on acceptance. Native Ubuntu desktop/GPU/audio/timing qualification remains owner-deferred. Active Sensing is the sole supported Ruleset; Alpha 3 provides rollback.",
   "policy": "docs/COMPONENT_VERSIONING.md",
   "application": {
     "name": "Bytefray",
@@ -105,8 +105,8 @@
   "platforms": [
     {
       "platform": "Windows 11 AMD64",
-      "bytefray": "Primary Windows 11 AMD64 target. Windows build 6.0.0.1040 upgrades Alpha 1 (6.0.0.1010), Alpha 2 (6.0.0.1020) and Alpha 3 (6.0.0.1030) in place under the same AppId and data folder.",
-      "spectator": "Published Spectator 0.1.0-alpha.3 (90592c0, tag v0.1.0-alpha.3) bundled. Application-level human acceptance in this distribution is pending."
+      "bytefray": "Primary Windows 11 AMD64 target. Windows build 6.0.0.1040 upgrades Alpha 1 (6.0.0.1010), Alpha 2 (6.0.0.1020) and Alpha 3 (6.0.0.1030) in place under the same AppId and data folder; installed Windows Sandbox qualification covered these upgrades. The installer does not change PATH: the bytefray command needs a per-session PATH line or its full path (INSTALL.md).",
+      "spectator": "Published Spectator 0.1.0-alpha.3 (90592c0, tag v0.1.0-alpha.3) bundled. Owner hands-on acceptance in this distribution passed: adaptive Squad Roster, hover and pinned highlighting, perspective switching and File > Open."
     },
     {
       "platform": "Linux x86_64",

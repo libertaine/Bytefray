@@ -41,6 +41,41 @@ installer described below. All three can be installed side by side:
 - Like the 5.0 installer, it is not code-signed (verify SHA-256 against
   `SHA256SUMS` before choosing **More info -> Run anyway**).
 
+### Use the `bytefray` command in PowerShell
+
+The installer does not change `PATH`, so a new PowerShell window reports
+`The term 'bytefray' is not recognized` until you add the command's folder.
+For the default installation folder, run this before your first `bytefray`
+command:
+
+```powershell
+$env:Path = "$env:LOCALAPPDATA\Programs\Bytefray 6 Alpha\bin\bytefray;$env:Path"
+
+bytefray --version
+```
+
+The output starts with `Bytefray 6.0.0-alpha.4 (package 6.0.0a4)`.
+
+- The change lasts only for the current PowerShell session. Every new
+  PowerShell window needs the `$env:Path` line again. Nothing is saved to your
+  user or system environment.
+- If you chose another installation folder in Setup, use
+  `<your installation folder>\bin\bytefray` in place of
+  `$env:LOCALAPPDATA\Programs\Bytefray 6 Alpha\bin\bytefray`.
+- Without changing `PATH`, you can run the executable by its full path:
+
+  ```powershell
+  & "$env:LOCALAPPDATA\Programs\Bytefray 6 Alpha\bin\bytefray\bytefray.exe" --version
+  ```
+
+- If the version is not 6.0.0-alpha.4, another `bytefray` comes first, such as
+  an activated virtual environment. `(Get-Command bytefray).Source` shows which
+  one runs.
+- Python wheel users don't need this line. Activating the virtual environment
+  (`.\.venv\Scripts\Activate.ps1`, or `source .venv/bin/activate` on Linux)
+  puts its `bytefray` on `PATH` for that session; activate it again in each new
+  session ([Python wheel on Windows](#python-wheel-on-windows)).
+
 ## Historical Stable Windows Installer (Bytefray 5.0.0 — Classic)
 
 Download the Windows installer, `Bytefray-Setup-<version>.exe`, from the

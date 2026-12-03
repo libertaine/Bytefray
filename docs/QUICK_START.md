@@ -19,12 +19,15 @@ Download the latest **6.0.0-alpha.4** prerelease assets from [Bytefray Releases]
 
 ## Step 2 & 3: Install in an Isolated Python Environment
 
-If you installed the Windows `.exe` installer, `bytefray.exe` is in `%LOCALAPPDATA%\Programs\Bytefray 6 Alpha\bin\bytefray\`. The installer does not change `PATH`, so add that folder for the current PowerShell session before using the commands below (installed builds always keep their data in `%LOCALAPPDATA%\Bytefray 6 Alpha` and ignore `BYTEFRAY_ROOT`):
+If you installed the Windows `.exe` installer, `bytefray.exe` is in `%LOCALAPPDATA%\Programs\Bytefray 6 Alpha\bin\bytefray\`. The installer does not change `PATH`, so a new PowerShell window reports `The term 'bytefray' is not recognized` until you add that folder. Run this before the first `bytefray` command (installed builds always keep their data in `%LOCALAPPDATA%\Bytefray 6 Alpha` and ignore `BYTEFRAY_ROOT`):
 
 ```powershell
 $env:Path = "$env:LOCALAPPDATA\Programs\Bytefray 6 Alpha\bin\bytefray;$env:Path"
+
 bytefray --version
 ```
+
+The output starts with `Bytefray 6.0.0-alpha.4 (package 6.0.0a4)`. The `$env:Path` line affects only the current PowerShell session, so **run it again in every new PowerShell window** before Steps 4–10. If you chose another installation folder in Setup, use its `bin\bytefray` subfolder instead. You can also skip the `PATH` change and run `& "$env:LOCALAPPDATA\Programs\Bytefray 6 Alpha\bin\bytefray\bytefray.exe"` in place of `bytefray`. See [INSTALL.md](../INSTALL.md#use-the-bytefray-command-in-powershell) for details.
 
 For the Python wheel (recommended for Python agent development), create an isolated virtual environment and set a clean data directory (`BYTEFRAY_ROOT`) if you want your workspace kept separate from your system profile:
 
@@ -49,6 +52,8 @@ export BYTEFRAY_ROOT="$PWD/bytefray-data"
 bytefray --version
 bytefray agents
 ```
+
+Activating the virtual environment is what makes `bytefray` available, and it lasts only for that terminal session. In a new terminal, activate it again (and set `BYTEFRAY_ROOT` again if you use one) before continuing.
 
 *(Add `[replay]` for the Pygame viewer or `[designer]` for the PySide6 Agent Designer, e.g. `pip install "./bytefray-6.0.0a4-py3-none-any.whl[replay,designer]"`.)*
 

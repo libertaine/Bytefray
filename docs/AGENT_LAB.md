@@ -27,6 +27,8 @@ They answer different questions. "Did I win, when was a core breached or repaire
 
 ## The commands
 
+> **Before running `bytefray` commands:** with the Windows installer, run the session `PATH` line in [INSTALL.md](../INSTALL.md#use-the-bytefray-command-in-powershell) in each new PowerShell window. With the Python wheel, activate its virtual environment.
+
 | Command | Question it answers | Runs agent code? |
 |---|---|---|
 | `agents validate` | Can the agent satisfy one Agent API lifecycle call? | Yes (one `reset`/`act`) |

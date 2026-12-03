@@ -134,11 +134,37 @@ license-grant expiration date of **January 13, 2027 at 17:00 UTC**.
 **Windows SmartScreen.** The installer is not code-signed. Verify the SHA-256
 against published `SHA256SUMS` before choosing **More info -> Run anyway**.
 
+**Using the `bytefray` command.** The installer does not change `PATH`, so a
+new PowerShell window reports `The term 'bytefray' is not recognized`. For the
+default installation folder, run this before the first `bytefray` command:
+
+```powershell
+$env:Path = "$env:LOCALAPPDATA\Programs\Bytefray 6 Alpha\bin\bytefray;$env:Path"
+
+bytefray --version
+```
+
+The output starts with `Bytefray 6.0.0-alpha.4 (package 6.0.0a4)`. The
+change lasts only for the current PowerShell session, so run the line again in
+every new PowerShell window. If you chose another installation folder in Setup, use its
+`bin\bytefray` subfolder instead. You can also run the executable by its full
+path without changing `PATH`:
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\Bytefray 6 Alpha\bin\bytefray\bytefray.exe" --version
+```
+
+[INSTALL.md](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.4/INSTALL.md#use-the-bytefray-command-in-powershell)
+has the details.
+
 ### Python wheel users (Windows or Linux) + standalone Spectator 0.1.0-alpha.3
 
 The Python wheel (`bytefray-6.0.0a4-py3-none-any.whl`) installs the engine, CLI,
 and optional Pygame/Designer extras (`[replay]`, `[designer]`) without bundling
-the Godot-based Spectator binary. To watch exported presentations in Spectator:
+the Godot-based Spectator binary. Install it into a virtual environment;
+activating that environment (`.\.venv\Scripts\Activate.ps1` on Windows,
+`source .venv/bin/activate` on Linux) is what puts `bytefray` on `PATH`, for
+the current session only. To watch exported presentations in Spectator:
 
 1. Download the standalone executable from
    [Bytefray Spectator v0.1.0-alpha.3](https://github.com/libertaine/Bytefray-Spectator/releases/tag/v0.1.0-alpha.3):
@@ -189,15 +215,24 @@ Component versions are listed in the
 ## Qualification and limitations
 
 - The build provenance on the release page records the installed Windows
-  Sandbox results, the Ubuntu 24.04 WSL2 evaluation and the exact build hashes.
+  Sandbox results, the owner's hands-on acceptance, the Ubuntu 24.04 WSL2
+  evaluation and the exact build hashes. The Windows Sandbox qualification
+  passed 322/322 on its fifth run; the four earlier runs failed only on
+  diagnosed test-harness errors, which the owner accepted.
 - Native Ubuntu desktop, GPU, audio and timing qualification remains deferred
   by the owner. WSL2 and hosted Linux checks are not native Ubuntu desktop
   qualification.
 - Agents are trusted Python code with your user's permissions. Only
   `agents validate` and `agents test` apply a per-call timeout, and that is
   hang containment, not a sandbox. Do not run agents you have not reviewed.
-- Rerun commands reproduce evaluation cells at the default kill weight, and
-  Designer's Test in Agent Lab replays at 512 cells (see above).
+- Rerun commands reproduce evaluation cells at the default kill weight (see
+  above).
+- **Designer arena size (confirmed).** Agent Designer's **Test in Agent Lab**
+  action reproduces a 256-cell or 1,024-cell evaluation case at the default
+  512 cells. The rerun command that `bytefray agents evaluate` and
+  `bytefray agents evaluations show` print keeps the original `--arena`
+  value. **Workaround:** run that printed command from the command line. A fix
+  is on the maintenance backlog.
 - A MOVE's trace record and Broadcast frame keep the requested operand, while
   the engine moves by the clamped displacement. For a request beyond ±64,
   Spectator export confirms only the direction.
