@@ -49,6 +49,10 @@ abbreviated.
 - Run the suite with `python -m pytest` — no extra flags required.
   `pytest.ini` already sets `-m "not gui"`, repo-local cache/temp dirs, and
   `testpaths` (`_legacy/tests`, `engine/tests`, `client/tests`).
+- Use a disposable `--basetemp` when the default `.pytest-tmp` contains
+  retained evidence. The root hook refuses overlaps with the paths in
+  `tools/qualification/pytest_basetemp.json`. See
+  [the safe temp workflow](docs/WINDOWS_DEV_NOTES.md#retained-research-evidence-and-pytest-temporary-directories).
 - Frozen V6/E9 science is qualified separately from the product. The root
   `conftest.py` deselects exactly the inventory listed in
   `tools/qualification/frozen_science_e9.json` (all E9 test modules and
@@ -115,7 +119,7 @@ abbreviated.
   qualification run the full 3.11–3.14 matrix. Quality/package checks include
   Ruff, engine/client/helper mypy, wheel and sdist inspection. Windows 3.13
   preserves containment, junction and EXE/notices checks. Linux X11 smoke
-  runs on 3.13 with qualified PySide6 6.11.2; issue #7 remains unresolved.
+  runs on 3.13 with qualified PySide6 6.11.2 and covers the W7 Replay History correction.
   Automated checks do not replace manual native desktop/installer qualification.
 
 ## Compatibility requirements

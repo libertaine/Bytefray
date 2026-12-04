@@ -2,6 +2,13 @@
 
 This changelog records notable user- and developer-visible changes to Bytefray.
 
+## [Unreleased]
+
+### Fixed
+
+- Refuse pytest temporary directories that overlap retained E8/E9 evidence,
+  including paths reached through junctions or symlinks.
+
 ## [6.0.0-alpha.4] - 2026-12-03
 
 Alpha 4 modernizes the developer experience and documentation around Active

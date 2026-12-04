@@ -1,4 +1,4 @@
-"""Repository-wide pytest hooks: the product / frozen-science test boundary.
+"""Repository-wide pytest hooks: test selection and retained evidence protection.
 
 Product qualification (``python -m pytest``, ci.yml) verifies the current
 implementation against its current contracts. A small, explicitly listed
@@ -15,12 +15,55 @@ passed, and ``--include-frozen-science`` restores them.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pytest
 
-_POLICY = Path(__file__).resolve().parent / "tools" / "qualification" / "frozen_science_e9.json"
+_REPO_ROOT = Path(__file__).resolve().parent
+_QUALIFICATION = _REPO_ROOT / "tools" / "qualification"
+_POLICY = _QUALIFICATION / "frozen_science_e9.json"
+_BASETEMP_POLICY = _QUALIFICATION / "pytest_basetemp.json"
 _TRANSFERRED = pytest.StashKey[int]()
+
+
+def _path_spellings(path: str | Path) -> set[Path]:
+    """Compare the cleanup path and its target, including NTFS junctions."""
+    absolute = os.path.abspath(path)
+    return {
+        Path(os.path.normcase(absolute)),
+        Path(os.path.normcase(os.path.realpath(absolute))),
+        Path(os.path.normcase(os.path.realpath(path))),
+    }
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_configure(config: pytest.Config) -> None:
+    # pytest empties an explicit basetemp lazily, on the first tmp_path request.
+    basetemp = config.option.basetemp
+    if not basetemp:
+        return
+
+    patterns = json.loads(_BASETEMP_POLICY.read_text(encoding="utf-8"))["protected_evidence_globs"]
+    targets = _path_spellings(basetemp)
+    conflicts = [
+        evidence
+        for pattern in patterns
+        for evidence in sorted(_REPO_ROOT.glob(pattern))
+        if any(
+            target == path or target in path.parents or path in target.parents
+            for path in _path_spellings(evidence)
+            for target in targets
+        )
+    ]
+    if conflicts:
+        listed = "\n".join(f"  {path}" for path in conflicts)
+        raise pytest.UsageError(
+            f"refusing --basetemp={basetemp}: pytest deletes an existing basetemp "
+            f"before use, which would destroy this retained evidence:\n{listed}\n"
+            "Pass --basetemp naming a disposable directory outside these "
+            "locations. See docs/WINDOWS_DEV_NOTES.md."
+        )
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
