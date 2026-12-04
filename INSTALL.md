@@ -78,9 +78,8 @@ The output starts with `Bytefray 6.0.0-alpha.4 (package 6.0.0a4)`.
 
 ## Historical Stable Windows Installer (Bytefray 5.0.0 — Classic)
 
-Download the Windows installer from the [Bytefray 5.0.0 release](https://github.com/libertaine/Bytefray/releases/tag/v5.0.0).
-It
-installs four onedir applications beneath `C:\Program Files\Bytefray\bin`:
+Follow the **Historical Stable** entry in the [release downloads](README.md#downloads)
+to find the Windows installer for Bytefray 5.0.0. It installs four onedir applications beneath `C:\Program Files\Bytefray\bin`:
 `bytefray`, `bytefray-cli`, `bytefray-agent-designer`, and
 `bytefray-replay-viewer`. The v0.1 `match-runner` command was removed in
 v0.3; use `bytefray-replay-viewer` (or

@@ -98,7 +98,7 @@ def _parse_env_json(varname: str) -> dict[str, Any]:
 def _parse_param_assignment(raw: str) -> tuple[str, str]:
     try:
         return parameter_assignment(raw)
-    except argparse.ArgumentTypeError as exc:
+    except ValueError as exc:
         raise SystemExit(
             f"Invalid --*-param value {raw!r}: expected KEY=VALUE, e.g. "
             "'sweep_span_cores=2'."

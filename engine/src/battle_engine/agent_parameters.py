@@ -32,7 +32,6 @@ which is what Bytefray agents actually need.
 
 from __future__ import annotations
 
-import argparse
 import math
 import re
 from collections.abc import Callable, Mapping
@@ -663,7 +662,7 @@ def parameter_assignment(raw: str) -> tuple[str, str]:
     """Split CLI KEY=VALUE text and leave coercion to the manifest schema."""
     key, separator, value = raw.partition("=")
     if not separator or not key.strip():
-        raise argparse.ArgumentTypeError(f"Invalid parameter {raw!r}: expected KEY=VALUE.")
+        raise ValueError(f"Invalid parameter {raw!r}: expected KEY=VALUE.")
     return key.strip(), value
 
 
