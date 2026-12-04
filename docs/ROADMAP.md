@@ -28,7 +28,8 @@ work and the Microsoft runtime renewal procedure.
 - **Linux x86-64** has headless wheel checks, hosted Designer X11 smoke under
   Xvfb, and WSL2 Spectator coverage including software rendering. Native
   Ubuntu desktop, GPU, audio, timing and hands-on acceptance remain
-  deferred. [Linux installation](LINUX_INSTALL.md) · [Native Ubuntu qualification](https://github.com/libertaine/Bytefray/issues/17)
+  deferred. macOS and Windows ARM64 remain unqualified.
+  [Linux installation](LINUX_INSTALL.md) · [Native Ubuntu qualification](https://github.com/libertaine/Bytefray/issues/17)
 - **Spectator** presents completed two-entrant matches. Designer uses Pygame
   replay for other supported replay cases. Native timing remains deferred.
   The stale-process-label report MAINT-X3 remains open and unreproduced.

@@ -69,17 +69,17 @@ inventory used for the Windows installer.
 [Alpha 4 release notes](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md) ·
 [Runtime pin](../tools/msvc_runtime.json)
 
-1. The owner opens Visual Studio Community 2026 on the licensed machine,
-   chooses **File > Account Settings**, and signs in or re-enters credentials
-   if prompted. Use the IDE license refresh control if offered. If the
-   installed build needs servicing, the owner can update the stable
-   Community instance through **Visual Studio Installer > Update**. These
-   steps refresh the IDE license or move to a serviced build. Verify the
-   resulting records below. If the recorded expiry does not advance or
-   redistribution coverage is unclear, the owner should obtain confirmation
-   from Microsoft before treating the grant as renewed.
-   [Microsoft license refresh](https://learn.microsoft.com/en-us/visualstudio/ide/how-to-unlock-visual-studio?view=visualstudio) ·
+1. The owner updates the licensed Stable-channel Community 2026 instance
+   through **Visual Studio Installer > Update** before the cutoff. The
+   existing release decision requires keeping that instance installed and
+   updated. If Visual Studio prompts for account verification, use
+   **File > Account Settings** to sign in or refresh the IDE license.
+   Verify the resulting installation and terms in the next steps. If the
+   expiry does not advance or redistribution coverage is unclear, the owner
+   should obtain confirmation from Microsoft before treating the grant as
+   renewed.
    [Update Visual Studio](https://learn.microsoft.com/en-us/visualstudio/install/update-visual-studio?view=vs-2026) ·
+   [Microsoft license refresh](https://learn.microsoft.com/en-us/visualstudio/ide/how-to-unlock-visual-studio?view=visualstudio) ·
    [Visual Studio support](https://visualstudio.microsoft.com/vs/support/)
 2. Identify the complete, launchable Community 2026 installation with
    `vswhere`. Read its `expirationDate` from the corresponding
@@ -91,16 +91,19 @@ inventory used for the Windows installer.
 3. The owner confirms that the applicable Community terms and REDIST list
    cover the pinned unmodified runtime. Record licensee and license basis,
    EULA ID (currently `VS2026_Comm_ENU.1033`) and terms snapshot, REDIST entry,
-   runtime version (currently `14.51.36247.0`) and source,
-   payload and DLL hashes, signatures and end-user installer terms. If
-   anything changes, reconcile the pin, notices and installer terms and
-   requalify the exact Windows installer before publication.
+   runtime version (currently `14.51.36247.0`), catalog and package identity,
+   payload and DLL hashes, signatures and the installer terms ID. Keep the
+   owner's attestation of any terms acceptance with the private evidence.
+   If terms, inputs or notices change, reconcile the pin,
+   `MSVC_RUNTIME_PROVENANCE.json`, notices and installer terms and requalify
+   the exact Windows installer before publication.
    [Community 2026 terms](https://visualstudio.microsoft.com/license-terms/vs2026-ga-community/) ·
    [Microsoft redistribution list](https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution)
 4. Keep Windows installer publication on hold from the recorded deadline
-   until the renewed grant and release evidence are verified. The owner
-   authorizes any release and decides whether already published installers
-   need action under the applicable terms.
+   until the renewed grant and release evidence are verified. Carry the
+   verified UTC expiry into the release check and build provenance. The
+   owner authorizes any release and decides whether already published
+   installers need action under the applicable terms.
 
 ## Status Classification
 
