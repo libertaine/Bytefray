@@ -1,41 +1,106 @@
 # Bytefray Future Plans
 
-This document catalogues deferred engineering items, candidate tooling
-extensions, and open gameplay research questions beyond the current **Bytefray
-6.0 Alpha** (`bytefray-rules-6-alpha1`, Active Sensing) developer experience
-release (`6.0.0-alpha.4`). See [ROADMAP.md](ROADMAP.md) for active release
-status and historical milestone records.
+Bytefray Alpha 3 established the ten-agent Active Sensing roster and the
+Grand Tournament baseline. The current [Alpha 4 preview](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md)
+improves the authoring workflow and bundles Spectator 0.1.0-alpha.3.
+The [Roadmap](ROADMAP.md) records delivered milestones and qualification.
 
-Ideas are preserved here, organized by area, so they are not lost — while being
-labeled honestly by maturity so none of them is mistaken for an active commitment.
+## Human experience and community
 
-## Currently Deferred Product & Platform Items (Post-6.0.0-alpha.4)
+- **First match and first agent.** Observe newcomers install Bytefray, create
+  and validate an agent, test it against Practice Hunter and watch the replay.
+  Record where they need help and whether they understand how to improve their
+  agent. Build on the [Quick Start](QUICK_START.md) and the completed authoring
+  cycle.
+- **Viewing and entertainment.** Use the retained tournament presentations and
+  14-replay viewing guide to ask viewers what they can follow, what makes a
+  match entertaining, and where labels or perspective changes lose them.
+  Reserve Spectator’s Choice for people. The automated tournament ranking
+  remains available for selecting examples.
+  [Grand Tournament](research/agent_r1/AGENT_R1_GRAND_TOURNAMENT_REPORT.md) ·
+  [Viewing guide](research/agent_r1/AGENT_R1_VIEWING_GUIDE.md)
+- **Community engagement.** Start with shareable replay examples, an
+  approachable practice challenge and a feedback route. Use early participant
+  feedback to decide whether to pursue authored-agent exchanges or community
+  competition. Third-party Python agents run with the invoking user's
+  permissions, so any competition needs a submission and execution policy.
+  [Agent authoring](AGENT_AUTHORING.md)
+- **Competition and tactical storytelling.** Explore competition formats
+  when there are participants to test them. Prioritize viewer work based on
+  real matches, including short finishes, long draws and perspective changes.
+  The adaptive roster shipped in Spectator Alpha 3. Additional viewer tuning
+  and research remain candidates.
 
-- **`result.json` entrant-ID normalization across commands — Status: Deliberately Deferred.**
-  `bytefray run` and `bytefray agents test` record physical slot IDs (`"A"`, `"B"`)
-  in `winner`/`score`, whereas `bytefray tournament` records agent discovery IDs.
-  Both conventions are documented in [RESULT_SCHEMA.md](RESULT_SCHEMA.md) and
-  preserved to avoid breaking existing parsers; unifying them requires a future
-  schema revision.
-- **Reach economics / reach cap evaluation — Status: Research Question (Deferred).**
-  Under `bytefray-rules-6-alpha1`, declared `reach` is uncapped up to
-  `arena_size - 1` with no action or score cost (documented explicitly in
-  [RULES_ACTIVE_SENSING.md](RULES_ACTIVE_SENSING.md#5-reach-contract)). Any
-  change to reach bounds or cost would alter gameplay balance and requires a new
-  Ruleset ID and controlled qualification.
-- **Native Ubuntu desktop, GPU, and audio Spectator qualification — Status: Deferred.**
-  Linux Spectator `0.1.0-alpha.3` is currently checked under Ubuntu 24.04 WSL2
-  (headless and software rendering); native Ubuntu desktop/GPU/audio acceptance
-  remains open.
-- **Designer per-code Spectator Unavailable messages — Status: Candidate.**
-  Five Spectator export status codes (`source_unavailable`, `unsupported_ruleset`,
-  `unsupported_roster`, `output_unsafe`, `presentation_invalid`) still display
-  Designer's generic message rather than stage-specific copy.
-- **Microsoft Visual C++ runtime redistribution grant renewal — Status: Operational Deadline (January 13, 2027 at 17:00 UTC).**
-  The Visual Studio Community 2026 18.11.1 redistribution grant expires on
-  January 13, 2027 at 17:00 UTC; any Windows installer built or published after
-  that date requires renewing the Visual Studio license and re-verifying runtime
-  terms.
+## Deferred product and platform items
+
+- **Native Ubuntu qualification.** Check the shipped wheel and Linux
+  Spectator on a native desktop with GPU and audio. Record startup, warm
+  reload and teardown timing, and hands-on acceptance. WSL2 software rendering
+  and hosted Xvfb cover their own environments.
+  [Qualification checklist](https://github.com/libertaine/Bytefray/issues/17)
+- **Replay and presentation.** Spectator handles completed two-entrant
+  matches. Other supported replays use the Pygame path. Per-code Designer
+  export messages remain a candidate. MAINT-X3 needs a reproducible case.
+  For a MOVE request beyond ±64, the verifier checks direction and the
+  engine uses the clamped displacement.
+  [Alpha 3 limitations](releases/BYTEFRAY_6_0_0_ALPHA_3_RELEASE_NOTES.md) ·
+  [Agent maintenance backlog](research/agent_r1/AGENT_R1_MAINTENANCE_BACKLOG.md)
+- **Designer evaluation replay.** In published Alpha 4, **Test in Agent Lab**
+  uses a 512-cell arena even when the evaluation used 256 or 1,024 cells.
+  Use the printed CLI rerun command to retain the arena size.
+  [Alpha 4 limitations](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md#qualification-and-limitations)
+- **Entrant IDs in results.** `bytefray run` and `bytefray agents test`
+  record physical slot IDs in `winner` and `score`. Tournament results
+  use discovery IDs. A future schema revision would be needed to unify them.
+  [Result schema](RESULT_SCHEMA.md)
+- **Ruleset and agent research.** E8 is complete and retained. E9 execution
+  is locked and Requirement C remains unestablished. Reach economics,
+  large-arena behavior and matchup-specific tactical questions remain
+  research candidates. Use the accepted tournament baseline when evaluating
+  future proposals. [Active Sensing reach contract](RULES_ACTIVE_SENSING.md#5-reach-contract) ·
+  [Agent maintenance backlog](research/agent_r1/AGENT_R1_MAINTENANCE_BACKLOG.md)
+
+## Microsoft runtime redistribution renewal
+
+The recorded release gate for the Visual Studio Community 2026 18.11.1 grant
+expires **January 13, 2027, at 17:00 UTC**. It is based on the installed
+Community instance's recorded `expirationDate` and the terms and runtime
+inventory used for the Windows installer.
+[Alpha 4 release notes](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md) ·
+[Runtime pin](../tools/msvc_runtime.json)
+
+1. The owner opens Visual Studio Community 2026 on the licensed machine,
+   chooses **File > Account Settings**, and signs in or re-enters credentials
+   if prompted. Use the IDE license refresh control if offered. If the
+   installed build needs servicing, the owner can update the stable
+   Community instance through **Visual Studio Installer > Update**. These
+   steps refresh the IDE license or move to a serviced build. Verify the
+   resulting records below. If the recorded expiry does not advance or
+   redistribution coverage is unclear, the owner should obtain confirmation
+   from Microsoft before treating the grant as renewed.
+   [Microsoft license refresh](https://learn.microsoft.com/en-us/visualstudio/ide/how-to-unlock-visual-studio?view=visualstudio) ·
+   [Update Visual Studio](https://learn.microsoft.com/en-us/visualstudio/install/update-visual-studio?view=vs-2026) ·
+   [Visual Studio support](https://visualstudio.microsoft.com/vs/support/)
+2. Identify the complete, launchable Community 2026 installation with
+   `vswhere`. Read its `expirationDate` from the corresponding
+   `%ProgramData%\Microsoft\VisualStudio\Packages\_Instances\<instanceId>\state.json`.
+   Preserve the prior receipt and write a new private `phase-a-grant.json`
+   entry with the UTC verification time, instance ID, edition and product
+   and installation versions, state file SHA-256, verified UTC expiration
+   and validity result. Keep account details and raw local state private.
+3. The owner confirms that the applicable Community terms and REDIST list
+   cover the pinned unmodified runtime. Record licensee and license basis,
+   EULA ID (currently `VS2026_Comm_ENU.1033`) and terms snapshot, REDIST entry,
+   runtime version (currently `14.51.36247.0`) and source,
+   payload and DLL hashes, signatures and end-user installer terms. If
+   anything changes, reconcile the pin, notices and installer terms and
+   requalify the exact Windows installer before publication.
+   [Community 2026 terms](https://visualstudio.microsoft.com/license-terms/vs2026-ga-community/) ·
+   [Microsoft redistribution list](https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution)
+4. Keep Windows installer publication on hold from the recorded deadline
+   until the renewed grant and release evidence are verified. The owner
+   authorizes any release and decides whether already published installers
+   need action under the applicable terms.
 
 ## Status Classification
 
