@@ -20,6 +20,7 @@ from battle_engine.agent_package import (
     import_package,
     inspect_package,
 )
+from battle_engine.evaluation_cli import recorded_rerun_arguments
 from battle_engine.launchers import (
     build_agents_command,
     build_designer_match_arguments,
@@ -1152,8 +1153,9 @@ class AgentDesigner(QMainWindow):
         seed: int,
         ticks: int | None = None,
         orientation: str = ORIENTATION_CANDIDATE_FIRST,
+        recorded_cell: tuple[Path, str] | None = None,
     ) -> None:
-        """Rerun one evaluation cell's recorded seed/ticks/orientation through
+        """Rerun one evaluation cell through
         ``agents test`` and inspect it.
 
         Reuses the Development tab's own ``agents test``/Trace Inspector
@@ -1162,9 +1164,7 @@ class AgentDesigner(QMainWindow):
         (docs/specs/agent_evaluation.md Sec 8/Sec 10), so this handler
         launches exactly that, then opens the same ``TraceInspectorDialog``
         Inspect Trace already uses, rather than inventing a second
-        inspection path. Historical source is not silently restored here:
-        ``agents test`` resolves the currently installed agent ids, while
-        revision restore remains an explicit separate workflow.
+        inspection path. Recorded cells use their archived source and settings.
         """
         if self._proc is not None and self._proc.state() != QProcess.NotRunning:
             return
@@ -1193,6 +1193,8 @@ class AgentDesigner(QMainWindow):
             "--ticks",
             str(effective_ticks),
         ]
+        if recorded_cell is not None:
+            arguments = recorded_rerun_arguments(*recorded_cell)
         try:
             command = build_agents_command("test", arguments)
         except FileNotFoundError as exc:
@@ -1232,7 +1234,8 @@ class AgentDesigner(QMainWindow):
             dialog.exec()
         else:
             QMessageBox.warning(
-                self, "Agent Lab Test", "The rerun did not produce a trace to inspect."
+                self, "Agent Lab Test",
+                self._test_stderr.strip() or "The rerun did not produce a trace to inspect.",
             )
 
     def _open_result_replay(

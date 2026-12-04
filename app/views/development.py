@@ -710,6 +710,8 @@ class AgentDevelopmentPanel(QWidget):
                 lines.append(f"API: {presentation.api_version}")
             if presentation.dry_run_action:
                 lines.append(f"Dry-run action: {presentation.dry_run_action}")
+            if presentation.parameters:
+                lines.append(f"Effective parameters: {presentation.parameters}")
             self.statusLabel.setStyleSheet(_NEUTRAL_STYLE)
             self.statusLabel.setText("\n".join(lines))
         else:

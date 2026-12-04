@@ -332,10 +332,7 @@ def test_history_dialog_cell_selection_enables_drilldown_and_emits_signals(
         dialog.cellsList.setCurrentRow(0)
         assert dialog.testAgentLabButton.isEnabled()
         assert dialog.openReplayButton.isEnabled()
-        assert "currently installed agents" in dialog.testAgentLabButton.toolTip()
-        assert "Historical agent source is not restored" in (
-            dialog.testAgentLabButton.toolTip()
-        )
+        assert "archived agent revisions" in dialog.testAgentLabButton.toolTip()
 
         lab_calls = []
         replay_calls = []
@@ -886,10 +883,7 @@ def test_evaluation_comparison_dialog_changed_condition_requires_explicit_side(t
         assert dialog.sideCombo.currentText() == "Choose side…"
         assert not dialog.testAgentLabButton.isEnabled()
         assert not dialog.openReplayButton.isEnabled()
-        assert "currently installed agents" in dialog.testAgentLabButton.toolTip()
-        assert "Historical agent source is not restored" in (
-            dialog.testAgentLabButton.toolTip()
-        )
+        assert "archived agent revisions" in dialog.testAgentLabButton.toolTip()
         assert "effective conditions, rules, methodology, or opponent revision differ" in (
             dialog.detailText.toPlainText()
         )
@@ -1042,7 +1036,8 @@ def test_history_dialog_compare_forwards_comparison_drilldown_signals(monkeypatc
 
         def _emit_real_dialog_signals(comparison_dialog):
             comparison_dialog.testInAgentLabRequested.emit(
-                "candidate", "opponent", 1, 12, "candidate_first"
+                "candidate", "opponent", 1, 12, "candidate_first",
+                (left_path.resolve(), "recorded-cell"),
             )
             comparison_dialog.openReplayRequested.emit(emitted_replay)
             return 0

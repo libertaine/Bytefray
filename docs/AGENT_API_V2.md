@@ -130,7 +130,7 @@ Handed to `reset` once.
 | `arena_size` | Number of cells. Every address you compute must be taken modulo this. |
 | `tick_limit` | The tick the match stops at if nobody has been eliminated. |
 | `rng` | A `random.Random` seeded deterministically for you. |
-| `parameters` | Your resolved parameters — see [§M](#m-parameters-and-presets). Empty unless you declared some. |
+| `parameters` | Effective manifest defaults, preset values and overrides — see [§M](#m-parameters-and-presets). An agent with no configuration receives an empty mapping. |
 | `detection_radius` | `32` under Active Sensing (`bytefray-rules-6-alpha1`). Inert for perception because passive visibility is off (`visible_enemy_anchor_addresses == ()`), while still requiring arenas larger than `64` cells (`2 * 32`). Additive: not an API version change. |
 | `sensing_window` | `27` under Active Sensing (`bytefray-rules-6-alpha1`): the half-width of the 55-cell window (`±27`) scanned by `SENSE` ([§F](#f-actions)). `None` under historical passive rulesets where `SENSE` is unavailable. Additive: not an API version change. |
 
@@ -227,10 +227,11 @@ This is what you are **not** told, and no amount of cleverness will get it:
 - Any last-known position of an enemy you can no longer see.
 - Who attacked you, or whether your own write disrupted anything.
 
-Detection is **entrant-shared but current-only**: you see what any of your
-processes can see *right now*, and the moment it leaves reach it is gone
-from the observation. If you want a memory, you build one yourself — see
-[§I](#i-search-and-target-memory).
+Active Sensing delivers each `SENSE` or `READ` receipt to the process that
+requested it on that process’s next eligible callback. A sample describes the
+arena when the action ran. Another process may act before the receipt arrives.
+Record contacts explicitly in shared agent state if you want other processes
+to use them. See [§G](#g-process-local-reach-and-shared-agent-memory).
 
 ---
 
@@ -244,7 +245,7 @@ from the observation. If you want a memory, you build one yourself — see
 | `READ` | **Absolute** address | Applies only if the normalized address is within circular `self_reach`. Otherwise rejected (`previous_action_applied=False`). |
 | `WRITE` | **Absolute** address, plus an integer `value` (`0..255`) | Applies only within circular `self_reach`. Writes `value & 0xFF`, claims cell ownership, and disrupts enemy anchors on that cell. |
 | `MOVE` | **Signed delta** from `self_anchor` | Moves only the acting process. Clamped to `[-64, 64]` and wrapped modulo `arena_size`. |
-| `SENSE` | **Absolute** address (no `value`) | Applies only within circular `self_reach` (requires manifest capability `sense`). Samples distinct live enemy anchor addresses within `±sensing_window` (`±27`) and delivers them on this process's next callback in `previous_sense_anchors`. |
+| `SENSE` | **Absolute** address (no `value`) | Applies only within circular `self_reach`. Samples distinct live enemy anchor addresses within `±sensing_window` (`±27`) and delivers them on this process's next callback in `previous_sense_anchors`. |
 
 `READ`, `WRITE`, and `SENSE` take absolute addresses; `MOVE` takes a signed relative delta. Mixing these up is a common first bug. Compute an absolute target, then either target it directly or compute the shortest circular delta from `self_anchor` to move toward it.
 
@@ -254,7 +255,7 @@ A `value` on a non-`WRITE` action is invalid, as are v1-only action kinds.
 
 ### `SENSE` details and capability declaration
 
-`ActionKindV2.SENSE` is the primary way an agent locates opponents under Active Sensing (`bytefray-rules-6-alpha1`). Declare the `sense` capability in `agent.yaml`:
+`ActionKindV2.SENSE` is the primary way an agent locates opponents under Active Sensing (`bytefray-rules-6-alpha1`). Agents that rely on sensing should declare `sense` as a required compatibility capability in `agent.yaml`:
 
 ```yaml
 capabilities:
@@ -263,7 +264,7 @@ capabilities:
     - sense
 ```
 
-Under a historical passive ruleset whose `context.sensing_window` is `None`, returning `SENSE` is an invalid action and forfeits the entrant; declaring `capabilities` causes incompatible rulesets to fail preflight cleanly before execution. `agents validate` accepts `SENSE` by default.
+The declaration lets compatibility preflight reject a ruleset without support for `SENSE`. Active Sensing makes the action available regardless of the declaration. `agents validate` uses Active Sensing by default. Historical passive rulesets left `context.sensing_window` unset.
 
 `SENSE` costs one action slot, checks circular reach identically to `READ`, samples all live enemy anchors (including disrupted enemies) within circular distance `<= 27` (inclusive) of `operand % arena_size`, and delivers the ascending tuple of unique anonymous addresses on that process's **next eligible callback** in `observation.previous_sense_anchors`. Friendly processes never appear, co-located enemies collapse to one address, and the sensed opponent receives no notification. See [RULES_ACTIVE_SENSING.md](RULES_ACTIVE_SENSING.md#8-actions) for the complete specification.
 
@@ -294,11 +295,16 @@ In both cases, **knowing an address does not mean the acting process can reach i
 Legality is strictly local to the process being asked — its own `self_anchor` and its own `self_reach`. A common source of wasted actions in a multi-process agent is storing a contact discovered by a wide-reach scout into shared `self` state and letting a short-reach guardian try to `WRITE` it directly, burning quota on `REJECTED_OUT_OF_REACH` refusals.
 
 Always run `_within_reach(observation, target)` for whichever process is currently acting before issuing `READ`, `WRITE`, or `SENSE`.
-checks whether *it* can act on it.
 
 ---
 
 ## H. Objective geometry — the most important section
+
+The named `v4_*` and `v5_*` agents in sections H–K are historical Classic
+examples. See the [bundled agents](AGENT_AUTHORING.md#learning-from-the-bundled-agents)
+for current implementations. Active Sensing processes spawn on their own core
+base, so an opening scan can find a core if it samples those anchors before they
+move. A later contact is an anchor sample and may be a decoy.
 
 > **Seeing one enemy anchor is not the same as capturing the enemy
 > objective.**
@@ -695,7 +701,12 @@ object, which the Agent Designer already exports) is also honoured and sits
 at the same override layer; an explicit `--a-param` flag beats it.
 
 `bytefray run` prints the values it resolved for each entrant before the
-match starts.
+match starts. `bytefray agents validate` shows the values passed to `reset()`.
+Use `--preset NAME` and repeat `--param KEY=VALUE` to check another
+configuration. A partial preset leaves other defaults in effect. Plain
+`agents test`, competitive evaluation and Designer Development actions use
+manifest defaults. For a real match with a specific configuration, use the
+`run` flags above.
 
 ### What ends up in the artifacts
 

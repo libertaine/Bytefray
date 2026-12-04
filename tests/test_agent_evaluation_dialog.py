@@ -604,17 +604,20 @@ def test_results_dialog_comparison_mode_selection_and_signals(tmp_path):
         assert dialog.btnTestAgentLab.isEnabled()
         assert "candidate" in dialog.detailText.toPlainText()
 
-        captured_lab: list[tuple[str, str, int, int, str]] = []
+        captured_lab: list[tuple[str, str, int, int, str, tuple[Path, str]]] = []
         captured_replay = []
         dialog.testInAgentLabRequested.connect(
-            lambda s, o, seed, ticks, orientation: captured_lab.append(
-                (s, o, seed, ticks, orientation)
+            lambda s, o, seed, ticks, orientation, recorded_cell: captured_lab.append(
+                (s, o, seed, ticks, orientation, recorded_cell)
             )
         )
         dialog.openReplayRequested.connect(lambda p: captured_replay.append(p))
 
         dialog._on_test_agent_lab()
-        assert captured_lab == [("candidate", "opponent", 1, 15, "candidate_first")]
+        assert captured_lab == [(
+            "candidate", "opponent", 1, 15, "candidate_first",
+            (state_path, presentation.comparison[0].candidate_schedule_id),
+        )]
 
         dialog._on_open_replay()
         assert captured_replay
@@ -1128,7 +1131,7 @@ def test_designer_present_evaluation_result_opens_results_dialog(monkeypatch, tm
 
 
 @pytest.mark.gui
-def test_designer_evaluation_test_in_agent_lab_reproduces_ticks_and_orientation(
+def test_designer_evaluation_test_in_agent_lab_uses_recorded_cell(
     monkeypatch, tmp_path
 ):
     _make_app()
@@ -1152,7 +1155,8 @@ def test_designer_evaluation_test_in_agent_lab_reproduces_ticks_and_orientation(
         monkeypatch.setattr(designer, "_start_process", _fake_start_process)
 
         designer._on_evaluation_test_in_agent_lab(
-            "candidate", "opponent", 7, 40, "opponent_first"
+            "candidate", "opponent", 7, 40, "opponent_first",
+            (tmp_path / "evaluation.json", "saved-cell"),
         )
 
         assert captured["label"] == "AgentLabTest"
@@ -1161,13 +1165,10 @@ def test_designer_evaluation_test_in_agent_lab_reproduces_ticks_and_orientation(
         command = captured["command"]
         test_index = command.index("test")
         assert command[test_index + 1 :] == [
-            "opponent",
-            "--opponent",
-            "candidate",
-            "--seed",
-            "7",
-            "--ticks",
-            "40",
+            "--evaluation",
+            (tmp_path / "evaluation.json").as_posix(),
+            "--cell",
+            "saved-cell",
         ]
         assert designer._test_agent_id == "opponent"
     finally:

@@ -36,12 +36,15 @@ header's ``agents`` map names the synthetic entrant ``A=validate``. See
 from __future__ import annotations
 
 import argparse
+import json
 import random
 import sys
 import time
-from dataclasses import dataclass, replace
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any, cast
+from types import MappingProxyType
+from typing import cast
 
 from battle_engine.agent_api import (
     ActionKindV2,
@@ -55,6 +58,11 @@ from battle_engine.agent_api import (
     load_python_agent,
 )
 from battle_engine.agent_capabilities import preflight_agent_capabilities
+from battle_engine.agent_parameters import (
+    ParameterValue,
+    parameter_assignment,
+    resolve_entrant_parameters,
+)
 from battle_engine.agent_trace import (
     ABSENT,
     TRACE_SCHEMA_VERSION_V2,
@@ -66,7 +74,7 @@ from battle_engine.agent_trace import (
     TraceWriter,
 )
 from battle_engine.agent_worker import AgentWorkerHandle, WorkerCallStatus
-from battle_engine.agents import resolve_agent
+from battle_engine.agents import AgentSpec, resolve_agent
 from battle_engine.config import PRODUCT_ARENA_SIZE, Config
 from battle_engine.paths import get_data_root
 from battle_engine.process_runtime import ProcessMatchController
@@ -114,6 +122,7 @@ class ValidationResult:
     agent_id: str
     api_version: int
     dry_run_action: AgentAction
+    parameters: Mapping[str, ParameterValue] = field(default_factory=dict)
 
 
 class AgentValidationFailedError(RuntimeError):
@@ -125,7 +134,10 @@ class AgentValidationFailedError(RuntimeError):
 
 
 def build_validation_context(
-    api_version: int = 2, *, ruleset_policy: RulesetPolicy | None = None
+    api_version: int = 2,
+    *,
+    ruleset_policy: RulesetPolicy | None = None,
+    parameters: Mapping[str, ParameterValue] | None = None,
 ) -> MatchContextV2:
     """Build the one deterministic ``MatchContext`` used for a dry-run reset.
 
@@ -145,6 +157,7 @@ def build_validation_context(
         arena_size=VALIDATION_ARENA_SIZE,
         tick_limit=1,
         rng=random.Random(seed),
+        parameters=MappingProxyType(dict(parameters or {})),
         # Omitted policy preserves the established ruleset-free dry run.
         detection_radius=ruleset_policy.detection_radius if ruleset_policy else None,
         sensing_window=ruleset_policy.sensing_window if ruleset_policy else None,
@@ -225,6 +238,8 @@ def _validate_agent(
     timeout: float | None = None,
     trace_path: Path | None = None,
     ruleset_id: str | None = None,
+    preset: str | None = None,
+    parameter_overrides: Mapping[str, ParameterValue] | None = None,
 ) -> ValidationResult:
     root = (data_root or get_data_root()).expanduser().resolve()
     # None means "unsupervised" (this function's own default, matching
@@ -312,20 +327,40 @@ def _validate_agent(
         ) from exc
     # An omitted Ruleset means the product default (Active Sensing) for the dry
     # run as well as for preflight, so SENSE validates without --ruleset.
-    validation_policy = policy
+    try:
+        parameters = resolve_entrant_parameters(
+            api_version=spec.api_version,
+            schema=spec.parameter_schema,
+            legacy_defaults=spec.defaults,
+            preset=preset,
+            overrides=parameter_overrides,
+            path=spec.dir,
+        )
+    except AgentValidationError as exc:
+        raise AgentValidationFailedError(
+            RuntimeDiagnostic(
+                code="agent_parameters_invalid",
+                stage="configuration",
+                message=_safe_message(exc),
+                agent_id=agent_id,
+            )
+        ) from exc
 
     trace_writer = _open_validation_trace_writer(
         trace_path, api_version=spec.api_version, timeout=timeout
     )
     try:
         if timeout is None:
-            return _validate_agent_unsupervised(
-                agent_id, spec, trace_writer=trace_writer, ruleset_policy=validation_policy
+            result = _validate_agent_unsupervised(
+                agent_id, spec, trace_writer=trace_writer, ruleset_policy=policy,
+                parameters=parameters,
             )
-        return _validate_agent_supervised(
-            agent_id, spec, timeout=timeout, trace_writer=trace_writer,
-            ruleset_policy=validation_policy,
-        )
+        else:
+            result = _validate_agent_supervised(
+                agent_id, spec, timeout=timeout, trace_writer=trace_writer,
+                ruleset_policy=policy, parameters=parameters,
+            )
+        return replace(result, parameters=MappingProxyType(parameters))
     finally:
         if trace_writer is not None:
             trace_writer.close()
@@ -398,8 +433,9 @@ def _trace_declarations(
 
 
 def _validate_agent_unsupervised(
-    agent_id: str, spec: Any, *, trace_writer: TraceWriter | None,
+    agent_id: str, spec: AgentSpec, *, trace_writer: TraceWriter | None,
     ruleset_policy: RulesetPolicy | None = None,
+    parameters: Mapping[str, ParameterValue],
 ) -> ValidationResult:
     """Stages 3-5 in-process; explicit policy supplies capability-aware context."""
 
@@ -428,7 +464,9 @@ def _validate_agent_unsupervised(
         )
 
     # Stage 4: deterministic reset.
-    context = build_validation_context(api_version, ruleset_policy=ruleset_policy)
+    context = build_validation_context(
+        api_version, ruleset_policy=ruleset_policy, parameters=parameters
+    )
     instance = cast(AgentV2, loaded.instance)
     reset_start = time.perf_counter()
     try:
@@ -557,8 +595,9 @@ def _observation_tick(observation: ObservationV2) -> int:
 
 
 def _validate_agent_supervised(
-    agent_id: str, spec: Any, *, timeout: float, trace_writer: TraceWriter | None,
+    agent_id: str, spec: AgentSpec, *, timeout: float, trace_writer: TraceWriter | None,
     ruleset_policy: RulesetPolicy | None = None,
+    parameters: Mapping[str, ParameterValue],
 ) -> ValidationResult:
     """Stages 3-5 via one whole-dry-run-lifetime worker subprocess, with a timeout.
 
@@ -598,6 +637,7 @@ def _validate_agent_supervised(
             timeout=timeout,
             detection_radius=ruleset_policy.detection_radius if ruleset_policy else None,
             sensing_window=sensing_window,
+            parameters=parameters,
         )
         if reset_result.status is not WorkerCallStatus.OK:
             diagnostic = diagnostic_for_worker_result(
@@ -742,12 +782,14 @@ def validate_agent(
     timeout: float | None = None,
     trace_path: Path | None = None,
     ruleset_id: str | None = None,
+    preset: str | None = None,
+    parameter_overrides: Mapping[str, ParameterValue] | None = None,
 ) -> ValidationResult:
     """Validate one Python agent's Agent API v2 contract with one dry-run tick.
 
     ``timeout=None`` (the default) is unsupervised, in-process, and
-    untimed -- byte-for-byte the v0.4.0 behavior every existing caller and
-    test already depends on. Passing a ``timeout`` runs the same dry run
+    untimed. Effective parameters use defaults, then the optional preset,
+    then explicit overrides. Passing a ``timeout`` runs the same dry run
     through one whole-call-lifetime worker subprocess instead
     (``docs/specs/agent_lab.md`` §6), so a hung ``reset()``/``act()`` is
     reported and recovered rather than hanging this call forever;
@@ -769,7 +811,7 @@ def validate_agent(
     try:
         return _validate_agent(
             agent_id, data_root=data_root, timeout=timeout, trace_path=trace_path,
-            ruleset_id=ruleset_id,
+            ruleset_id=ruleset_id, preset=preset, parameter_overrides=parameter_overrides,
         )
     except AgentValidationFailedError:
         raise
@@ -797,6 +839,11 @@ def _parser() -> argparse.ArgumentParser:
         ),
     )
     parser.add_argument("agent_id", help="agent's discovery id to validate")
+    parser.add_argument("--preset", metavar="NAME", help="apply a named manifest parameter preset")
+    parser.add_argument(
+        "--param", action="append", type=parameter_assignment, metavar="KEY=VALUE", default=[],
+        help="override one agent parameter (repeatable; overrides the preset)",
+    )
     parser.add_argument(
         "--ruleset", type=ruleset_argument(PRODUCT_RULESET_IDS),
         choices=sorted(PRODUCT_RULESET_IDS),
@@ -847,7 +894,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         result = validate_agent(
             agent_id, timeout=effective_timeout, trace_path=args.trace_path,
-            ruleset_id=args.ruleset,
+            ruleset_id=args.ruleset, preset=args.preset, parameter_overrides=dict(args.param),
         )
     except AgentValidationFailedError as exc:
         diagnostic = exc.diagnostic
@@ -864,6 +911,8 @@ def main(argv: list[str] | None = None) -> int:
     print("status: valid")
     print(f"api_version: {result.api_version}")
     print(f"dry_run_action: {_format_dry_run_action(result.dry_run_action)}")
+    if result.parameters:
+        print(f"parameters: {json.dumps(dict(result.parameters), sort_keys=True)}")
     if args.trace_path is not None:
         print(f"trace: {args.trace_path}")
     return 0
