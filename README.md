@@ -88,6 +88,9 @@ checking which `bytefray` runs, see
 
 **Python wheel (Windows or Linux, Python 3.11–3.14):**
 
+Check the [release list](https://github.com/libertaine/Bytefray/releases) for the
+current Alpha preview before choosing a wheel.
+
 ```bash
 python -m venv .venv
 # Windows PowerShell: .\.venv\Scripts\Activate.ps1
@@ -95,8 +98,17 @@ python -m venv .venv
 python -m pip install "bytefray-6.0.0a4-py3-none-any.whl[replay,designer]"
 ```
 
-The activated virtual environment provides the `bytefray` command; activate it
-again in each new terminal.
+The activated virtual environment provides the `bytefray` command. Activate it
+again in each new terminal and set `BYTEFRAY_ROOT` before the first catalog or
+match command if you want a separate data directory for this walkthrough.
+
+```powershell
+$env:BYTEFRAY_ROOT = Join-Path $PWD "bytefray-data"
+```
+
+```bash
+export BYTEFRAY_ROOT="$PWD/bytefray-data"
+```
 
 For local repository development: `python -m pip install -e ".[dev,replay,designer]"`.
 Linux runs headless without GUI libraries ([docs/LINUX_INSTALL.md](docs/LINUX_INSTALL.md));

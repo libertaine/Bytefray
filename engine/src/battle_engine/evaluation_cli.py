@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shlex
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -96,6 +97,14 @@ _EVALUATE_RULESET_CHOICES = [
     BYTEFRAY_RULESET_V6_RESEARCH_SENSING_ACTIVE_W27_ID,
     BYTEFRAY_RULESET_V6_RESEARCH_DISRUPTION_SLOT1_SENSING_ACTIVE_W27_ID,
 ]
+
+
+def recorded_rerun_arguments(evaluation_path: Path, schedule_id: str) -> list[str]:
+    return ["--evaluation", evaluation_path.as_posix(), "--cell", schedule_id]
+
+
+def recorded_rerun_command(evaluation_path: Path, schedule_id: str) -> str:
+    return shlex.join(["bytefray", "agents", "test", *recorded_rerun_arguments(evaluation_path, schedule_id)])
 
 
 def rerun_command(
@@ -629,6 +638,7 @@ def _print_comparison_entry(
     candidate_id: str = "<candidate>",
     baseline_id: str | None = "<baseline>",
     arena_size: int | None = None,
+    evaluation_path: Path | None = None,
 ) -> None:
     placement_suffix = f" placement={entry.placement_id}" if entry.placement_id != "fixed" else ""
     print(
@@ -640,15 +650,19 @@ def _print_comparison_entry(
         print(f"    reason: {entry.reason}")
     if entry.candidate_score is not None and entry.baseline_score is not None:
         print(f"    score: candidate={entry.candidate_score:g} baseline={entry.baseline_score:g}")
-    print(
-        "    rerun candidate: "
-        f"{rerun_command(candidate_id, entry.opponent_id, entry.seed, ticks, entry.orientation, arena_size=arena_size)}"
+    candidate_command = (
+        recorded_rerun_command(evaluation_path, entry.candidate_schedule_id)
+        if evaluation_path is not None and entry.candidate_schedule_id and entry.candidate_outcome
+        else rerun_command(candidate_id, entry.opponent_id, entry.seed, ticks, entry.orientation, arena_size=arena_size)
     )
+    print(f"    rerun candidate: {candidate_command}")
     if entry.baseline_outcome is not None and baseline_id is not None:
-        print(
-            "    rerun baseline:  "
-            f"{rerun_command(baseline_id, entry.opponent_id, entry.seed, ticks, entry.orientation, arena_size=arena_size)}"
+        baseline_command = (
+            recorded_rerun_command(evaluation_path, entry.baseline_schedule_id)
+            if evaluation_path is not None and entry.baseline_schedule_id
+            else rerun_command(baseline_id, entry.opponent_id, entry.seed, ticks, entry.orientation, arena_size=arena_size)
         )
+        print(f"    rerun baseline:  {baseline_command}")
 
 
 def _print_evidence(analysis: Any) -> None:
@@ -964,6 +978,7 @@ def _print_result(
                     candidate_id=request.candidate_id,
                     baseline_id=request.baseline_id,
                     arena_size=request.resolved_arena_size,
+                    evaluation_path=result.state_path,
                 )
         if inconclusive:
             print("inconclusive:")
@@ -974,6 +989,7 @@ def _print_result(
                     candidate_id=request.candidate_id,
                     baseline_id=request.baseline_id,
                     arena_size=request.resolved_arena_size,
+                    evaluation_path=result.state_path,
                 )
     failed = result.failed_cells
     corrupted = result.corrupted_cells

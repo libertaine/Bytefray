@@ -693,7 +693,7 @@ class EvaluationResultsDialog(QDialog):
     """
 
     # subject_id, opponent_id, seed, ticks, orientation
-    testInAgentLabRequested = Signal(str, str, int, int, str)
+    testInAgentLabRequested = Signal(str, str, int, int, str, object)
     openReplayRequested = Signal(object)
 
     def __init__(self, presentation: EvaluationPresentation, parent: QWidget | None = None) -> None:
@@ -913,6 +913,7 @@ class EvaluationResultsDialog(QDialog):
             cell.seed,
             self._presentation.ticks,
             cell.orientation,
+            (self._presentation.state_path, cell.schedule_id),
         )
 
     def _on_open_replay(self) -> None:

@@ -7,7 +7,11 @@ from pathlib import Path
 from typing import Any
 
 from battle_engine.agent_api import AgentValidationError
-from battle_engine.agent_parameters import EMPTY_PARAMETER_SCHEMA, resolve_parameters
+from battle_engine.agent_parameters import (
+    EMPTY_PARAMETER_SCHEMA,
+    parameter_assignment,
+    resolve_parameters,
+)
 from battle_engine.agents import agent_runtime_label, discover_agents, resolve_agent
 from battle_engine.config import PRODUCT_ARENA_SIZE
 from battle_engine.core import Config, Weights
@@ -92,22 +96,13 @@ def _parse_env_json(varname: str) -> dict[str, Any]:
 
 
 def _parse_param_assignment(raw: str) -> tuple[str, str]:
-    """Split one ``--a-param KEY=VALUE`` flag into its two halves.
-
-    The value is left as text on purpose. Every type decision belongs to the
-    agent's declared schema, applied once by
-    ``agent_parameters.resolve_parameters`` -- the CLI must not guess that
-    ``8`` means an integer and ``0.25`` a float, because only the manifest
-    knows which the parameter actually is.
-    """
-
-    key, separator, value = raw.partition("=")
-    if not separator or not key.strip():
+    try:
+        return parameter_assignment(raw)
+    except argparse.ArgumentTypeError as exc:
         raise SystemExit(
             f"Invalid --*-param value {raw!r}: expected KEY=VALUE, e.g. "
-            f"'sweep_span_cores=2'."
-        )
-    return key.strip(), value
+            "'sweep_span_cores=2'."
+        ) from exc
 
 
 def _parameter_overrides(letter: str, args: argparse.Namespace) -> dict[str, Any]:

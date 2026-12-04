@@ -31,10 +31,11 @@ import json
 import re
 import sys
 import uuid
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 from battle_engine.agent_api import AgentValidationError
 from battle_engine.agent_capabilities import preflight_agent_capabilities
@@ -75,6 +76,8 @@ from battle_engine.starters import PRACTICE_OPPONENT_NAME, starter_agent_resourc
 #: and Spectator presentations name it by its own id, not as "reference".
 REFERENCE_OPPONENT_STARTER = PRACTICE_OPPONENT_NAME
 REFERENCE_OPPONENT_NAME = PRACTICE_OPPONENT_NAME
+RecordedEntrant = tuple[AgentSpec, Mapping[str, Any]]
+
 DEFAULT_TICKS = 200
 TESTED_AGENT_SLOT = "A"
 OPPONENT_SLOT = "B"
@@ -316,6 +319,7 @@ def test_agent(
     territory_weight: float | None = None,
     scheduler_chunk_size: int | None = None,
     scheduler_rotate_start: bool | None = None,
+    recorded_entrants: tuple[RecordedEntrant, RecordedEntrant] | None = None,
 ) -> DevelopmentTestOutcome | InitializationFailureOutcome:
     """Run one short, real development match for ``agent_id``."""
     try:
@@ -340,6 +344,7 @@ def test_agent(
             territory_weight=territory_weight,
             scheduler_chunk_size=scheduler_chunk_size,
             scheduler_rotate_start=scheduler_rotate_start,
+            recorded_entrants=recorded_entrants,
         )
     except AgentTestError:
         raise
@@ -387,6 +392,7 @@ def _test_agent(
     territory_weight: float | None = None,
     scheduler_chunk_size: int | None = None,
     scheduler_rotate_start: bool | None = None,
+    recorded_entrants: tuple[RecordedEntrant, RecordedEntrant] | None = None,
 ) -> DevelopmentTestOutcome | InitializationFailureOutcome:
     root = (data_root or get_data_root()).expanduser().resolve()
     resources = resource_root or get_resource_root()
@@ -394,26 +400,26 @@ def _test_agent(
     effective_ticks = DEFAULT_TICKS if ticks is None else ticks
     effective_timeout = timeout
 
-    tested_spec = _resolve_python_entrant(agent_id, data_root=root, role="test agent")
-
-    if opponent is None:
-        try:
-            opponent_spec = _reference_opponent_spec(resources)
-        except FileNotFoundError as exc:
-            raise _tool_error(
-                stage="internal",
-                code="agent_test_internal_error",
-                message=(
-                    "Internal reference opponent resource is missing or "
-                    f"broken: {exc}"
-                ),
-            ) from exc
-        opponent_name = REFERENCE_OPPONENT_NAME
+    if recorded_entrants is not None:
+        (tested_spec, tested_parameters), (opponent_spec, opponent_parameters) = recorded_entrants
+        opponent_name = opponent_spec.name
     else:
-        opponent_spec = _resolve_python_entrant(
-            opponent, data_root=root, role="opponent"
-        )
-        opponent_name = opponent
+        tested_spec = _resolve_python_entrant(agent_id, data_root=root, role="test agent")
+        if opponent is None:
+            try:
+                opponent_spec = _reference_opponent_spec(resources)
+            except FileNotFoundError as exc:
+                raise _tool_error(
+                    stage="internal",
+                    code="agent_test_internal_error",
+                    message=f"Internal reference opponent resource is missing or broken: {exc}",
+                ) from exc
+            opponent_name = REFERENCE_OPPONENT_NAME
+        else:
+            opponent_spec = _resolve_python_entrant(opponent, data_root=root, role="opponent")
+            opponent_name = opponent
+        tested_parameters = _resolve_default_parameters(tested_spec, role="test agent")
+        opponent_parameters = _resolve_default_parameters(opponent_spec, role="opponent")
 
     _preflight_capabilities((tested_spec, opponent_spec), ruleset_id)
 
@@ -465,14 +471,14 @@ def _test_agent(
                 agent_id,
                 effective_agent_start,
                 tested_spec,
-                _resolve_default_parameters(tested_spec, role="test agent"),
+                tested_parameters,
             ),
             MatchEntrant.python(
                 OPPONENT_SLOT,
                 opponent_name,
                 effective_opponent_start,
                 opponent_spec,
-                _resolve_default_parameters(opponent_spec, role="opponent"),
+                opponent_parameters,
             ),
         ),
         max_ticks=effective_ticks,
@@ -993,7 +999,7 @@ def _parser() -> argparse.ArgumentParser:
             "failure (exit 2)."
         ),
     )
-    parser.add_argument("agent_id", help="agent's discovery id to test")
+    parser.add_argument("agent_id", nargs="?", help="agent's discovery id to test")
     parser.add_argument(
         "--opponent",
         default=None,
@@ -1043,11 +1049,35 @@ def _parser() -> argparse.ArgumentParser:
             "v2 Python agents. Recorded in the match's result/replay artifacts."
         ),
     )
+    parser.add_argument("--evaluation", type=Path, help="evaluation.json for a recorded cell")
+    parser.add_argument("--cell", help="schedule ID of the completed recorded cell to reproduce")
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = _parser().parse_args(argv)
+    parser = _parser()
+    args = parser.parse_args(argv)
+    if args.evaluation is not None or args.cell is not None:
+        if args.evaluation is None or args.cell is None:
+            parser.error("--evaluation and --cell must be used together")
+        if any(value is not None for value in (
+            args.agent_id, args.opponent, args.seed, args.ticks, args.arena, args.ruleset,
+        )):
+            parser.error("--evaluation/--cell use the recorded entrant and match settings")
+        from battle_engine.evaluation_reproduction import reproduce_cell
+
+        try:
+            recorded_outcome = reproduce_cell(
+                args.evaluation, args.cell, timeout=args.timeout or DEFAULT_AGENT_TIMEOUT,
+                trace=args.trace,
+            )
+        except AgentTestError as exc:
+            _print_tool_error(args.cell, exc)
+            return 2
+        _print_completed_match(recorded_outcome)
+        return 0
+    if args.agent_id is None:
+        parser.error("an agent id or --evaluation/--cell is required")
     # The CLI (and anything shelling out to it, e.g. the Designer) is
     # supervised by default -- an interactive/end-user entry point should
     # not hang forever even when the caller never thought to pass
@@ -1097,12 +1127,15 @@ def main(argv: list[str] | None = None) -> int:
         _print_tool_error(args.agent_id, exc)
         return 2
 
+    _print_test_outcome(outcome)
+    return 0
+
+
+def _print_test_outcome(outcome: DevelopmentTestOutcome | InitializationFailureOutcome) -> None:
     if isinstance(outcome, InitializationFailureOutcome):
         _print_initialization_failure(outcome)
-        return 0
-
-    _print_completed_match(outcome)
-    return 0
+    else:
+        _print_completed_match(outcome)
 
 
 if __name__ == "__main__":

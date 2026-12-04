@@ -52,6 +52,7 @@ class ValidationPresentation:
     detail: str | None = None
     is_tool_failure: bool = False
     raw_output: str = ""
+    parameters: str | None = None
 
 
 def _parse_lines(text: str) -> dict[str, str]:
@@ -111,6 +112,7 @@ def build_validation_presentation(
             valid=True,
             api_version=api_version,
             dry_run_action=fields["dry_run_action"],
+            parameters=fields.get("parameters"),
         )
 
     if exit_code == 2:

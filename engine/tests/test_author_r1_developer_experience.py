@@ -25,7 +25,7 @@ from battle_engine.command import main as cli_main
 from battle_engine.data.starter_agents.v6_window_scout.agent import (
     create_agent as create_window_scout,
 )
-from battle_engine.evaluation_cli import rerun_command
+from battle_engine.evaluation_cli import recorded_rerun_command, rerun_command
 from battle_engine.evaluation_contracts import (
     ACTIVE_SENSING_EVALUATION_ARENA_SIZES,
     EvaluationConfigurationError,
@@ -586,3 +586,37 @@ def test_research_ruleset_quota_error_keeps_its_historical_wording() -> None:
     assert info.value.diagnostic.message == (
         "Bytefray Ruleset v4 fixes the entrant action quota at Q=8; received 4."
     )
+
+
+@pytest.mark.parametrize("arena_size", [256, 512, 1024])
+def test_recorded_rerun_preserves_match_and_revisions(tmp_path, monkeypatch, capsys, arena_size):
+    _setup_starters(tmp_path, monkeypatch)
+    output = tmp_path / "recorded evaluation"
+    assert cli_main([
+        "agents", "evaluate", "v6_window_scout", "--opponents", "v6_watchful_keeper",
+        "--seeds", "17", "--ticks", "12", "--arena", str(arena_size),
+        "--kill-weight", "7.5", "--output", str(output),
+    ]) == 0
+    capsys.readouterr()
+    state = output / "evaluation.json"
+    cells = json.loads(state.read_text(encoding="utf-8"))["cells"]
+    assert {cell["orientation"] for cell in cells} == {"candidate_first", "opponent_first"}
+
+    live = tmp_path / "agents" / "v6_window_scout" / "agent.py"
+    drifted_code = "raise RuntimeError('the live revision must not run')\n"
+    live.write_text(drifted_code, encoding="utf-8")
+    for cell in cells:
+        original = json.loads((output / cell["artifact_dir"] / "result.json").read_text(encoding="utf-8"))
+        command = shlex.split(recorded_rerun_command(state, cell["schedule_id"]))
+        assert cli_main(command[1:]) == 0
+        lines = capsys.readouterr().out.splitlines()
+        result = Path(next(line.removeprefix("result: ") for line in lines if line.startswith("result: ")))
+        trace = result.with_name("trace.jsonl")
+        assert trace.is_file()
+        reproduced = json.loads(result.read_text(encoding="utf-8"))
+        assert reproduced["match_id"] == original["match_id"]
+        assert reproduced["replay"]["sha256"] == original["replay"]["sha256"]
+        assert reproduced["reproducibility"] == original["reproducibility"]
+        assert reproduced["reproducibility"]["weights"]["kill"] == 7.5
+        assert reproduced["entrants"] == original["entrants"]
+    assert live.read_text(encoding="utf-8") == drifted_code
