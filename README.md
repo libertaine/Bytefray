@@ -71,10 +71,24 @@ python -m venv .venv
 # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 # Linux (bash/sh):    source .venv/bin/activate
 python -m pip install ./bytefray-6.0.0a4-py3-none-any.whl
+```
+
+An activated environment puts `bytefray` on `PATH` for that terminal.
+Set a separate data root before your first catalog command to keep the sample
+agents and runs from this walkthrough together.
+
+```powershell
+$env:BYTEFRAY_ROOT = Join-Path $PWD "bytefray-data"
 bytefray agents
 ```
 
-Activating the virtual environment is what puts `bytefray` on `PATH`, and only for that terminal session: activate it again in each new terminal.
+```bash
+export BYTEFRAY_ROOT="$PWD/bytefray-data"
+bytefray agents
+```
+
+Repeat activation and the data-root setting in each new terminal. Check the
+[release list](https://github.com/libertaine/Bytefray/releases) for the newest Alpha preview.
 
 *(Install optional desktop extras with `"[replay,designer]"` and download standalone **Bytefray Spectator 0.1.0-alpha.3** — [`bytefray-spectator.exe`](https://github.com/libertaine/Bytefray-Spectator/releases/download/v0.1.0-alpha.3/bytefray-spectator.exe) (Windows) or [`bytefray-spectator.x86_64`](https://github.com/libertaine/Bytefray-Spectator/releases/download/v0.1.0-alpha.3/bytefray-spectator.x86_64) (Linux), with [`SHA256SUMS`](https://github.com/libertaine/Bytefray-Spectator/releases/download/v0.1.0-alpha.3/SHA256SUMS), from [Bytefray-Spectator v0.1.0-alpha.3](https://github.com/libertaine/Bytefray-Spectator/releases/tag/v0.1.0-alpha.3).)*
 
