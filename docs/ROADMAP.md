@@ -1,109 +1,69 @@
 # Bytefray Roadmap
 
-This document records Bytefray's execution sequence, active engineering focus,
-and milestone status. It establishes what has already shipped, what is currently
-under active development in the V6 program, what is immediately upcoming, and
-what remains longer-term research.
+Bytefray 6 Alpha develops the programmable-agent arena around
+[Active Sensing](RULES_ACTIVE_SENSING.md) (`bytefray-rules-6-alpha1`), the sole
+supported alpha development ruleset. [Bytefray 5.0.0](https://github.com/libertaine/Bytefray/releases/tag/v5.0.0)
+remains the stable Classic release. Development and preview releases use
+`development/post-5.1-alpha`. The [Quick Start](QUICK_START.md) covers the
+current authoring workflow. [Future Plans](FUTURE_PLANS.md) records deferred
+work and the Microsoft runtime renewal procedure.
 
-See [README.md](../README.md) for the user-facing product overview,
-[CHANGELOG.md](../CHANGELOG.md) for release-by-release change notes,
-[ARCHITECTURE.md](../ARCHITECTURE.md) for the structural component map,
-and [FUTURE_PLANS.md](FUTURE_PLANS.md) for catalogued future ideas and research questions.
+## Delivered milestones
 
-## Execution Status Overview
+| Milestone | Outcome |
+| --- | --- |
+| Classic retirement and Alpha 1 | Published the standalone Active Sensing preview after the last Classic preview, 5.1.0-alpha.1. Historical Classic artifacts remain readable. [Classic retirement](releases/CLASSIC_RULESET_RETIREMENT.md) · [Alpha 1 notes](releases/BYTEFRAY_6_0_0_ALPHA_1_RELEASE_NOTES.md) |
+| Alpha 2 | Integrated Arena Broadcast, tactical feedback and bundled Spectator 0.1.0-alpha.2. [Alpha 2 notes](releases/BYTEFRAY_6_0_0_ALPHA_2_RELEASE_NOTES.md) |
+| Grand Tournament and Alpha 3 | Completed the [Grand Tournament](research/agent_r1/AGENT_R1_GRAND_TOURNAMENT_REPORT.md) and published ten official Active Sensing sample agents: three teaching starters, Practice Hunter and six competitive agents. Designer's **View Last Match** launches the bundled Spectator 0.1.0-alpha.2 for eligible matches. Alpha 3 is the rollback release for Alpha 4. [Alpha 3 notes](releases/BYTEFRAY_6_0_0_ALPHA_3_RELEASE_NOTES.md) |
+| Spectator Alpha 3 and Bytefray Alpha 4 | Published [Spectator 0.1.0-alpha.3](https://github.com/libertaine/Bytefray-Spectator/releases/tag/v0.1.0-alpha.3) separately and bundled it in the current [Bytefray preview](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.4). The adaptive Broadcast roster shows full rows up to seven processes, compact rows up to twelve, and a count beyond that. It supports hover and pinned process highlighting. Alpha 4 also closed the AUTHOR-R0–R3 cycle and shipped the authoring improvements, multi-arena evaluation and richer headless replay output. [Alpha 4 notes](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md) |
+| Maintenance | Integrated the W7 Replay History fix and closed its X11 qualification issue. Closed the superseded historical PRs. Integrated and verified pytest evidence protection on development through [PR #32](https://github.com/libertaine/Bytefray/pull/32), resolved [Issue #4](https://github.com/libertaine/Bytefray/issues/4), and closed the superseded [PR #5](https://github.com/libertaine/Bytefray/pull/5) without merging. Alpha 3 shipped the export corrections tracked as MAINT-X1 and MAINT-X2. Restored the complete MIT license text on development. [W7 integration](https://github.com/libertaine/Bytefray/pull/14) · [X11 qualification](https://github.com/libertaine/Bytefray/issues/7) · [MIT restoration](https://github.com/libertaine/Bytefray/pull/28) |
 
-| Boundary | Version / Identity | Status | Description |
-|---|---|---|---|
-| **Current Experimental Preview** | `6.0.0-alpha.4` (`6.0.0a4`) | **Published** (2026-12-03, tag `v6.0.0-alpha.4`; GitHub prerelease) | Developer experience modernization: authoritative [Active Sensing Rules](RULES_ACTIVE_SENSING.md), tested [Quick Start](QUICK_START.md), five developer-facing defect fixes, multi-arena Active Sensing evaluation (`256`/`512`/`1024`), enriched headless replay, modernized public documentation, and bundled **Bytefray Spectator `0.1.0-alpha.3`**. Upgrades Alpha 1–3 in place. |
-| **Completed Cycle** | Developer-experience cycle AUTHOR-R0 – AUTHOR-R3 and the `6.0.0-alpha.4` release | **Complete** | Research and implementation (AUTHOR-R0/R1), independent review (AUTHOR-R2), remediation and release-candidate qualification (AUTHOR-R3), owner hands-on acceptance and publication with the Windows CLI `PATH` documentation correction. |
-| **Maintenance Backlog** | Agent Designer **Test in Agent Lab** arena size | **Confirmed, open** | Test in Agent Lab reproduces a 256- or 1,024-cell evaluation case at 512 cells; the printed CLI rerun command keeps `--arena` and is the documented workaround ([6.0.0-alpha.4 release notes](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md#qualification-and-limitations)). MAINT-X3 (Spectator labels) remains open and unreproduced. |
-| **Published 6 Alpha Previews** | `6.0.0-alpha.1` – `6.0.0-alpha.3` | **Published** (`v6.0.0-alpha.3` is the rollback release for Alpha 4) | Active Sensing preview series introducing ten official sample agents (`6.0.0-alpha.3`), Arena Broadcast & tactical feedback (`6.0.0-alpha.2`), and Active Sensing standalone debut (`6.0.0-alpha.1`). |
-| **Companion Viewer** | Bytefray Spectator `0.1.0-alpha.3` | **Published** (`v0.1.0-alpha.3`, pinned for 6.0.0-alpha.4) | Standalone Godot viewer adding the adaptive Broadcast Squad Roster (full rows up to 7 processes, compact up to 12, `+N MORE` beyond), tactical action verbs, three-tick activity trails, and hover/pin arena process highlighting. |
-| **Active Product Ruleset** | Active Sensing (Alpha) (`bytefray-rules-6-alpha1`) | **Only Executable Product Ruleset** | Partial-information spatial multi-process ruleset with paid `SENSE`, delayed anonymous observations, `Q=8`, `K=2` chunked rotating scheduling, and 8-cell core capture. See [RULES_ACTIVE_SENSING.md](RULES_ACTIVE_SENSING.md). |
-| **Historical Classic Preview** | `5.1.0-alpha.1` (`5.1.0a1`) | **Published (Historical)** | Last release executing the retired Classic ruleset (`bytefray-rules-4`); installs side by side with 6 Alpha. |
-| **Historical Stable Release** | `5.0.0` | **Published (Stable, Classic)** | Stable product release atop Classic (`bytefray-rules-4`) and Agent API v2 on the `main` branch. |
+## Platform qualification and accepted limitations
 
-> **Historical Program Archive Below:** The sections below preserve the detailed engineering history of the V6 architecture modernization, repository diet, controlled gameplay studies (E2–E8), and M1/M2 milestones for provenance and auditability. For current user documentation, start with [README.md](../README.md), [QUICK_START.md](QUICK_START.md), and [RULES_ACTIVE_SENSING.md](RULES_ACTIVE_SENSING.md).
+- **Published Alpha 4 Designer replay.** **Test in Agent Lab** uses a 512-cell
+  arena for recorded evaluations that used 256 or 1,024 cells. The printed
+  CLI rerun command retains the original arena size.
+  [Alpha 4 limitations](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md#qualification-and-limitations)
+- **Windows x86-64** is the primary desktop target. Alpha 4 has Windows Sandbox
+  installer evidence and owner hands-on acceptance. The release notes record
+  the four diagnosed harness failures that preceded the accepted 322/322 run
+  and explain session-local CLI setup for installer users.
+  [Alpha 4 qualification](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md#qualification-and-limitations)
+- **Linux x86-64** has headless wheel checks, hosted Designer X11 smoke under
+  Xvfb, and WSL2 Spectator coverage including software rendering. Native
+  Ubuntu desktop, GPU, audio, timing and hands-on qualification remain
+  open. macOS and Windows ARM64 remain unqualified.
+  [Linux installation](LINUX_INSTALL.md) · [Native Ubuntu qualification](https://github.com/libertaine/Bytefray/issues/17)
+- **Spectator** presents completed two-entrant matches. Designer uses Pygame
+  replay for other supported replay cases. Native timing remains deferred.
+  The stale-process-label report MAINT-X3 remains open and unreproduced.
+  [Agent maintenance backlog](research/agent_r1/AGENT_R1_MAINTENANCE_BACKLOG.md)
+- **Research** remains bounded by the sealed records. E8 is complete, E9
+  execution remains locked, and Requirement C remains unestablished.
+  The Grand Tournament is the competitive reference. Its entertainment
+  scoring is automated, and Spectator’s Choice still awaits human viewing.
+  [Grand Tournament](research/agent_r1/AGENT_R1_GRAND_TOURNAMENT_REPORT.md) · [Frozen science qualification](releases/FROZEN_SCIENCE_QUALIFICATION.md)
 
-### Archived Detailed Research & Milestone Status (V6 / E2–E9 / M1–M2)
+## Development direction
 
-| Boundary | Version / Identity | Status | Description |
-|---|---|---|---|
-| **Current Stable Release** | `5.0.0` | **Released** (2026-09-15) | Shipped stable product line atop `bytefray-rules-4` and Agent API v2. |
-| **Active Development Line** | V6 program (`v6-research` lineage) | **In Progress** | Alpha 1 product expansion after accepted M1; research and release authority remain separate. "V6" names the program and branch, not an application version ([component versioning policy](COMPONENT_VERSIONING.md)). |
-| **Product Ruleset** | Active Sensing (Alpha) (`bytefray-rules-6-alpha1`) | **Only supported Ruleset** | Classic (`bytefray-rules-4`) was retired from execution after 5.1.0-alpha.1 ([retirement record](releases/CLASSIC_RULESET_RETIREMENT.md)); omitted-ruleset requests now mean Active Sensing. The first release after this break needs a version designation from the project lead ([§4.1](COMPONENT_VERSIONING.md)). |
-| **Current Development Milestone** | M2 — Alpha 1 Expansion | **In progress — M2-2 CLOSED; M2-3, M2-4 and M2-5 accepted; M2-6 deferred to 5.2** | Active by the [October 15 lead decision](v6/V6_PROJECT_DIRECTION_DECISION_20261015.md) under accepted [Scope Revision 03](v6/V6_ALPHA_M2_SCOPE_CONTRACT_03.md). [M2-2 Watchful Keeper](v6/V6_ALPHA_M2_2_CLOSURE_01.md), [M2-3 Roaming Reacquirer](v6/V6_ALPHA_M2_3_CLOSURE_01.md) and [M2-4 Replay and Usability](v6/V6_ALPHA_M2_4_CLOSURE_01.md) are technically accepted with conditions. [M2-5 technical and platform qualification](v6/V6_ALPHA_M2_5_CLOSURE_01.md) is accepted — PASS WITH CONDITIONS — on Windows, Linux WSL2/WSLg X11 and an Ubuntu Wayland session through XWayland; native Ubuntu on Xorg is not qualified. M2-6 human comprehension evaluation is deferred to Bytefray 5.2. Not a release authorization. |
-| **Accepted Product Milestone** | M1 — Verified Sensing Exchange | **Technically accepted / CLOSED** | [Final acceptance](v6/V6_ALPHA_M1_FINAL_ACCEPTANCE_01.md) consolidates Windows AMD64 and Linux X11/Xvfb qualification. Broader Alpha 1 remains incomplete; Active Sensing (Alpha) (`bytefray-rules-6-alpha1`) remains experimental. |
-| **Completed Research** | E8 — Explicit Active Sensing | **Completed** | Sealed [result](research/v6/V6_E8_RESULTS.md): YES / `R8-PRESERVES`; candidate for further design, promotion false. Primary H8-ADAPT NEITHER; Requirement C NOT ESTABLISHED. |
-| **Deferred Research** | Original E9 and potential successor | **OPERATIONALLY BLOCKED / deferred** | Original scientific execution LOCKED; G consumed exactly once at T2; Requirement C NOT ESTABLISHED. Successor-feasibility recommendation accepted as CONDITIONAL DESIGN-ONLY GO; no further E9 successor design, implementation or study creation authorized. |
-| **Published Preview** | Bytefray `5.1.0-alpha.1` (package `5.1.0a1`) | **Published (tag `v5.1.0-alpha.1`); last release with Classic; recovery baseline** | Separate from ruleset identity, M2 acceptance and the Bytefray-Spectator companion project. The lead accepted the component identity reset and its [versioning policy](COMPONENT_VERSIONING.md) on 2026-10-18 and authorized Windows installer creation and qualification on 2026-10-20. The application version is now `5.1.0a1`, and the [compatibility record](releases/BYTEFRAY_5_1_0_ALPHA_1_COMPATIBILITY.md) is a **candidate**. The installer bundles Bytefray Spectator `0.1.0-alpha.1` and installs per user, beside Bytefray 5.0 ([release notes](releases/BYTEFRAY_5_1_0_ALPHA_1_RELEASE_NOTES.md), [qualification report](releases/5_1_ALPHA1_WINDOWS_INSTALLER_QUALIFICATION.md)). The feature freeze continues; pushing, tagging and publishing each need separate approval. |
-| **Completed Research** | E6 — Priced Sensing | **Completed** | The full frozen matrix (11,520 matches) ran and was analyzed under analysis freeze `v6-e6-freeze-v2-275057e27725` (structural matrix `v6-e6-matrix-v2-7de29a4a6954`, execution matrix `v6-e6-exec-v1-62b88ba3ddb4`). The frozen analysis ran with the seeds hidden; the seed list was then revealed, and every E6-D clause passed, D-6 included. Registered verdicts: E6-H1T supported (no fixed best response to every opponent under priced sensing, in 1000 of 1000 resamples); E6-H1C refuted (SPLIT is universal under the parent); E6-H2 supported (less information wins against at least one opponent); E6-H0 neither; E6-H3 refuted; PF-4 raised. **Registered interpretation: `R-CREATES`**, qualified by E6-H2: priced sensing creates an opponent-dependent choice of how to allocate actions, an information/action tradeoff rather than a discovery tax. **Registered disposition: REJECT as a gameplay candidate**, because KC-5 fires (a new seat artifact in the PACED–ADAPT pairing). The research lead reads E6 as strategically successful but product-unsuitable in its current form. The λ = 1 companion reproduces the strategic findings without the seat artifact. The sensing × disruption follow-up is **closed by post-hoc audit; no E7 experiment was run** ([audit](research/v6/V6_E6_POST_HOC_FACTORIAL_AUDIT.md)). Research-only. See [results](research/v6/V6_E6_PRICED_SENSING_RESULTS.md), [registration](research/v6/V6_E6_PRICED_SENSING_PREREGISTRATION.md) and [implementation plan](research/v6/V6_E6_PRICED_SENSING_IMPLEMENTATION_PLAN.md). |
-| **Completed Research** | E2 — Multi-Tick Capture Hold | **Completed** | The full frozen matrix (15,360 matches) ran and was analyzed under analysis freeze `v6-e2-freeze-v2-db6458596d82`. Result: K = 2 breaks the canonical forced line but mainly converts it into one-tick delay, scheduler-phase-locked recovery stalemates, zero-core wins and one new mirror seat inversion; it does not by itself create sufficient strategic opponent-dependence. Disposition: useful but insufficient, research-only. See [results](research/v6/V6_E2_CAPTURE_HOLD_RESULTS.md). |
-| **Completed Research** | E3 — Slot-Limited Disruption | **Completed** | The full frozen matrix (19,456 matches) ran and was analyzed under analysis freeze `v6-e3-freeze-v1-506811e78ad8`. Registered verdicts: D2, D3, D6 and D9 supported; D0, D4, D5 and D7 refuted; D1 and D8 neither (median two-sided parity dependence 0.714). **No pre-registered interpretation row applies.** Descriptively, slot-limited disruption removes whole-tick first-mover exclusivity and most seat determination but leaves a moderate, last-mover-leaning order dependence: a successful causal intervention, not a complete gameplay solution; research-only. See [results](research/v6/V6_E3_SLOT_LIMITED_DISRUPTION_RESULTS.md) and [experiment freeze](research/v6/V6_E3_EXPERIMENT_FREEZE.md). |
-| **Completed Research** | E4 — Mirrored Pass Order | **Completed** | The full frozen matrix (15,232 matches) ran. It was measured under analysis freeze `v6-e4-freeze-v1-101a941f5e30` and interpreted under `v6-e4-freeze-v3-80f21d822542`, whose two interpretation-only amendments were registered blind, before any treatment data existed. Registered verdicts: H1, H3 and H4 supported; H0, H5, H6 and H8 refuted; H2 and H7 neither (2 of 18 multi-pass matchups, one pairing in both orientations, follow the final chunk, one matchup above the frozen ≤ 1/10 refutation threshold); D9′ holds. **No pre-registered interpretation row applies.** Descriptively, mirrored pass order largely neutralized multi-pass response-order concentration while leaving opening-pass anchor/core-0 contests largely unchanged: a strong two-mechanism pattern, not a registered conclusion; research-only. See [results](research/v6/V6_E4_MIRRORED_PASS_ORDER_RESULTS.md), [experiment freeze](research/v6/V6_E4_EXPERIMENT_FREEZE.md), [analysis freeze v2](research/v6/V6_E4_ANALYSIS_FREEZE_V2.md), [analysis freeze v3](research/v6/V6_E4_ANALYSIS_FREEZE_V3.md). |
-| **Completed Research** | E5 — Anchor/Core-0 Separation | **Completed** | The full frozen matrix (7,168 matches) ran and was analyzed under analysis freeze `v6-e5-freeze-v1-5ba12be258c8`, and every hard-stop gate passed, including the E5-D decoupling gate and D9. Separation removed the dual-purpose spawn-anchor/core-0 write. The directed second-mover base privilege persisted in 13 of 17 sweep-backed units (E5-H2 supported; E5-H1 neither, 4/17), while all 15 anchor-only contests neutralized. **Registered interpretation: `R-H2-PRIME`.** Co-location is not necessary for the privilege in a supermajority of explicit core contests, with four named exceptions; combined with E4, this supports the second response in the opening exchange as the remaining mechanism. Separation also substantially reduced capture resolution: 190 of 320 F1 captures were lost and none gained, tick-limit endings rose from 1,024 to 1,214 (PF-2 and PF-3 raised), and only 64 of 1,344 outcomes changed. So `before_core` is not currently a candidate V6 gameplay rule; research-only. The anchor/core forensic line, and with it the E2–E5 forensic capture/order/placement line, is closed. See [results](research/v6/V6_E5_ANCHOR_CORE_SEPARATION_RESULTS.md) and [experiment freeze](research/v6/V6_E5_EXPERIMENT_FREEZE.md). |
+The product corrections in [PR #31](https://github.com/libertaine/Bytefray/pull/31)
+await integration. They cover effective parameter validation defaults and
+exact reproduction of recorded evaluation cells. The archived-source
+execution disclosure and pre-execution source identity verification also
+remain pending. [Future Plans](FUTURE_PLANS.md#deferred-product-and-platform-items)
 
-## Terminology
+Use the ten-agent roster to help participants build a first agent, follow a
+match and share feedback. Human authoring and viewing sessions can identify
+which explanations, controls and match formats make the game more enjoyable.
+Use that evidence to shape community participation, competition and tactical
+storytelling. The [Future Plans](FUTURE_PLANS.md) catalogue records
+opportunities and their dependencies.
 
-Status words below are used consistently throughout this document:
+## Archived V6 program and milestones
 
-- **Shipped / Completed** — implemented, qualified, and released in a tagged release or merged milestone.
-- **Active / In Progress** — currently underway on the active development line.
-- **Planned** — explicitly scoped for the immediate or next sequential phase.
-- **Candidate** — concrete, plausible design with demonstrable merit, but no assigned release; prioritised when usage or evidence justifies it.
-- **Exploratory** — a design direction being thought through; not yet validated against empirical evidence, and the shape described could change substantially.
-- **Research** — requires hypothesis-driven investigation (data, prototypes, or both) before anyone could responsibly commit to a design.
-- **Retired** — removed from active execution registration while preserving historical-artifact compatibility.
-
----
-
-## Current V6 Program — Alpha 1 Expansion
-
-**Status: Active development.** Bytefray 5.0.0 is the current stable release.
-Active development is on the `v6-research` branch lineage. M1 is accepted and
-CLOSED; M2 is the active milestone, with its M2-2 Watchful Keeper slice
-technically accepted and CLOSED, its M2-3 Roaming Reacquirer and M2-4
-Replay and Usability implementations accepted, and its M2-5 technical and
-platform qualification accepted with conditions. M2-6 human evaluation is
-deferred to Bytefray 5.2. Further E9 work is deferred, and
-each later M2
-slice requires its own approval. The V6
-program began with the theme:
-
-> **“Bytefray goes on a diet and a makeover.”**
-
-V6's initial repository, architecture and runtime modernization established the
-foundation for the later controlled gameplay studies and experimental Alpha 1
-sensing work. Its guiding operational rule remains:
-
-> **Delete before refactoring; refactor before redesigning; measure before
-> changing gameplay.**
-
-### V6 Objectives and Program Principles
-
-1. **Retire obsolete execution paths:** Migrate the runtime toward a streamlined
-   architecture with **one active agent contract (Agent API v2)** and **one
-   active baseline ruleset (`bytefray-rules-4`)**, retiring historical execution
-   runtimes (VM/bytecode execution, Agent API v1 execution) that are no longer
-   needed for ongoing agent development.
-2. **Preserve complete historical readability:** Every retired identity and
-   format (Ruleset 1, Ruleset 2, retired research alphas, Redcode results, VM
-   replays) remains 100% readable, indexable, and replayable in Replay History
-   and the Replay Viewer. Only creating *new* matches under retired identities is
-   removed.
-3. **Retire obsolete tooling and external dependencies:** Remove legacy build
-   scripts and historical execution runtimes (Redcode/pMARS) that add maintenance
-   burden without serving the core Bytefray Python agent platform.
-4. **Repository diet and context efficiency:** Archive closed research, delete
-   stale tests and abandoned CI triggers, and untangle oversized modules to
-   reduce repository weight and LLM/developer context overhead.
-5. **Protect stable gameplay controls with frozen characterizations:** Before
-   retiring any prerelease or research ruleset, prove that retained controls
-   faithfully reproduce historical behavior using frozen-golden characterization
-   tests rather than live multi-ruleset comparisons.
-6. **Bound gameplay development:** Alpha 1 expansion uses its adopted sensing
-   mechanics. Further speculative combat/simulation changes and E9 successor work
-   require separate scope decisions; M2 imports no new mechanic or research gate.
+The historical records below cover architecture, controlled research and the
+M1 and M2 technical milestones. Their published qualifications apply to the
+builds and environments named in those records.
 
 ### Completed V6 Milestones
 
@@ -260,60 +220,28 @@ overview and current milestone section below govern present priorities.
 
   The [post-E6 synthesis](research/v6/V6_E2_E6_CROSS_EXPERIMENT_SYNTHESIS.md) defines the design boundary for E8, including the distinction between priced-sensing research success and candidate success, the Branch A implications, and the constraints inherited from E6/E7.
 
-### Current Milestone and Research Disposition
+### Archived research disposition
 
-- **E8 is complete.** Its [sealed results](research/v6/V6_E8_RESULTS.md) support
-  `R8-PRESERVES` in the registered ecology. Repeated information value does not
-  establish beneficial within-match policy revision; primary H8-ADAPT is NEITHER,
-  Requirement C is NOT ESTABLISHED, and promotion remains false.
-- **E9 is operationally blocked and deferred.** The
-  [original disposition](research/v6/V6_E9_V2_FINDING_DISPOSITION_10.md) preserves
-  consumed G/T2, execution LOCKED and Requirement C NOT ESTABLISHED. The
-  [October 15 decision](v6/V6_PROJECT_DIRECTION_DECISION_20261015.md) accepts the
-  successor-feasibility assessment while authorizing no further successor design,
-  implementation or new study. No terminal disposition or replacement authority
-  is created. Alpha completion does not automatically resume E9.
-- **M1 is technically accepted and CLOSED.** The
-  [final acceptance](v6/V6_ALPHA_M1_FINAL_ACCEPTANCE_01.md) retains Windows/Linux
-  evidence and limitations; its historic pending statements are not open gates.
-- **M2 — Alpha 1 Expansion is the active milestone.** It targets Watchful
-  Keeper, Roaming Reacquirer, understandable defensive/reacquisition scenarios,
-  bounded Designer/replay usability and a real human-evaluation baseline. After
-  the [M2 review](v6/V6_ALPHA_M2_DESIGN_REVIEW_02.md), the lead accepted
-  [Scope Revision 03](v6/V6_ALPHA_M2_SCOPE_CONTRACT_03.md) and
-  [Checkpoint B](v6/V6_ALPHA_M2_CHECKPOINT_B_01.md) with conditions.
-  **M2-2 Watchful Keeper is technically accepted and CLOSED — PASS WITH
-  CONDITIONS** ([closure](v6/V6_ALPHA_M2_2_CLOSURE_01.md)), qualified on Windows
-  and on Linux WSL2/WSLg X11. Its carried conditions are an unresolved Linux
-  replay End-key observation, overlapping replay sample-marker labels for M2-4,
-  and platform/human-evaluation limits. **M2-3 Roaming Reacquirer is accepted —
-  PASS WITH CONDITIONS** ([closure](v6/V6_ALPHA_M2_3_CLOSURE_01.md)), with
-  both-seat native sequences on Windows and Linux WSL2/WSLg X11; its conditions
-  add the M2-4 A/B viewer dependency and unrequalified external-viewer
-  controls. **M2-4 Replay and Usability is accepted — PASS WITH CONDITIONS**
-  ([closure](v6/V6_ALPHA_M2_4_CLOSURE_01.md)): an `A | B | Omni` selector with
-  symmetric delivered views, a measured replay layout that corrects the
-  overlapping sample-marker labels, and one shared sensing guide with two
-  scenario cards. Its conditions are a replay load-time limitation and
-  unassessed accessibility, both carried to M2-5, plus the earlier native
-  obligations. **M2-5 technical and platform qualification is accepted — PASS
-  WITH CONDITIONS** ([closure](v6/V6_ALPHA_M2_5_CLOSURE_01.md),
-  [public summary](v6/V6_ALPHA_M2_5_PUBLIC_SUMMARY_01.md)) for the published
-  `bb6c4b8` source. It covers Windows and Linux WSL2/WSLg X11 and, through a
-  later native confirmation, an Ubuntu Wayland session using XWayland. Native
-  Ubuntu on Xorg is not qualified. Its conditions include Windows replay
-  loading of about 12.2 seconds, slow perspective switches, missing keyboard
-  alternatives, WSLg focus assistance, unresolved historical Linux crash
-  observations and no display-scale or accessibility certification. AC01–AC10
-  and AC12 are technically supported. AC11 needs human evaluation, and **M2-6
-  is deferred to Bytefray 5.2**; it has not run.
+- E8 supports `R8-PRESERVES` in the registered ecology. Its primary
+  H8-ADAPT result was neither support nor refutation. Promotion remains
+  false. [Sealed E8 results](research/v6/V6_E8_RESULTS.md)
+- The E9 disposition records consumed G/T2, locked execution and
+  Requirement C unestablished. The successor-feasibility assessment
+  leaves further successor design, implementation and study creation
+  deferred. [E9 disposition](research/v6/V6_E9_V2_FINDING_DISPOSITION_10.md) ·
+  [October 15 decision](v6/V6_PROJECT_DIRECTION_DECISION_20261015.md)
+### Historical M1/M2 disposition
 
-Stable V4 remains the default; Alpha 1 remains explicitly selected and
-experimental. Broader Alpha 1 is incomplete. Bytefray 5.1 is a potential
-application release without release authorization, under a continuing
-feature freeze; Bytefray-Spectator remains a
-separate companion project. Neither teaching demonstrations nor usability work
-reinterpret sealed scientific results or establish Requirement C.
+- M1 closed with technical acceptance for the documented Windows and Linux
+  configurations. [Final acceptance](v6/V6_ALPHA_M1_FINAL_ACCEPTANCE_01.md)
+- M2 delivered the Watchful Keeper and Roaming Reacquirer teaching slices,
+  replay usability work and technical qualification, each with the
+  conditions recorded at the time. M2-6 human comprehension evaluation
+  remains deferred. [M2 scope](v6/V6_ALPHA_M2_SCOPE_CONTRACT_03.md) ·
+  [Watchful Keeper](v6/V6_ALPHA_M2_2_CLOSURE_01.md) ·
+  [Roaming Reacquirer](v6/V6_ALPHA_M2_3_CLOSURE_01.md) ·
+  [Replay and usability](v6/V6_ALPHA_M2_4_CLOSURE_01.md) ·
+  [Technical and platform qualification](v6/V6_ALPHA_M2_5_CLOSURE_01.md)
 
 ### Other V6 Follow-Ups — No New Authorization
 
@@ -328,11 +256,10 @@ reinterpret sealed scientific results or establish Requirement C.
   Fight Night and Replay History are documented in "Runtime components"
   above.
 
-### Later Research Candidates (Post-Cleanup)
+### Historical research candidates
 
 Speculative gameplay ideas remain catalogued in [`docs/FUTURE_PLANS.md`](FUTURE_PLANS.md)
-and are deliberately **postponed** until cleanup and architecture stabilization
-are complete:
+and remain deferred. The historical list includes
 * Single-entrant multi-process coordination beyond fixed rosters.
 * Mid-match process replication and deployment economics.
 * Agent lifecycle mechanics (mutation, evolution, and resource costs).
