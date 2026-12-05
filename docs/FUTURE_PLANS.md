@@ -4,6 +4,11 @@ Bytefray Alpha 3 established the ten-agent Active Sensing roster and the
 Grand Tournament baseline. The current [Alpha 4 preview](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md)
 improves the authoring workflow and bundles Spectator 0.1.0-alpha.3.
 The [Roadmap](ROADMAP.md) records delivered milestones and qualification.
+Pytest evidence protection is integrated and verified on development.
+[PR #32](https://github.com/libertaine/Bytefray/pull/32) resolved
+[Issue #4](https://github.com/libertaine/Bytefray/issues/4) and superseded
+[PR #5](https://github.com/libertaine/Bytefray/pull/5), which was closed
+without merging.
 
 ## Human experience and community
 
@@ -33,22 +38,31 @@ The [Roadmap](ROADMAP.md) records delivered milestones and qualification.
 
 ## Deferred product and platform items
 
-- **Native Ubuntu qualification.** Check the shipped wheel and Linux
-  Spectator on a native desktop with GPU and audio. Record startup, warm
-  reload and teardown timing, and hands-on acceptance. WSL2 software rendering
-  and hosted Xvfb cover their own environments.
+- **Native Ubuntu qualification remains open.** Check the shipped wheel
+  and Linux Spectator on a native desktop with GPU and audio. Record startup,
+  warm reload and teardown timing, and hands-on acceptance. WSL2 software
+  rendering and hosted Xvfb cover their own environments.
   [Qualification checklist](https://github.com/libertaine/Bytefray/issues/17)
 - **Replay and presentation.** Spectator handles completed two-entrant
   matches. Other supported replays use the Pygame path. Per-code Designer
-  export messages remain a candidate. MAINT-X3 needs a reproducible case.
-  For a MOVE request beyond ±64, the verifier checks direction and the
-  engine uses the clamped displacement.
+  export messages remain a candidate. MAINT-X3 remains open and needs a
+  reproducible case. For a MOVE request beyond ±64, the verifier checks
+  direction and the engine uses the clamped displacement.
   [Alpha 3 limitations](releases/BYTEFRAY_6_0_0_ALPHA_3_RELEASE_NOTES.md) ·
   [Agent maintenance backlog](research/agent_r1/AGENT_R1_MAINTENANCE_BACKLOG.md)
 - **Designer evaluation replay.** In published Alpha 4, **Test in Agent Lab**
   uses a 512-cell arena even when the evaluation used 256 or 1,024 cells.
   Use the printed CLI rerun command to retain the arena size.
   [Alpha 4 limitations](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md#qualification-and-limitations)
+- **Pending PR #31 product corrections.** Parameter validation will apply
+  declared defaults, then the selected preset, then explicit overrides.
+  Designer and CLI reproduction will use the recorded evaluation cell and
+  verify the resulting replay fingerprint. The execution disclosure and
+  source identity checks remain pending. The disclosure needs to explain
+  that archived Python runs with the invoking user's permissions. The
+  identity checks need to bind the restored source to the recorded result
+  before either entrant runs.
+  [PR #31](https://github.com/libertaine/Bytefray/pull/31)
 - **Entrant IDs in results.** `bytefray run` and `bytefray agents test`
   record physical slot IDs in `winner` and `score`. Tournament results
   use discovery IDs. A future schema revision would be needed to unify them.
@@ -65,7 +79,7 @@ The [Roadmap](ROADMAP.md) records delivered milestones and qualification.
 The recorded release gate for the Visual Studio Community 2026 18.11.1 grant
 expires **January 13, 2027, at 17:00 UTC**. It is based on the installed
 Community instance's recorded `expirationDate` and the terms and runtime
-inventory used for the Windows installer.
+inventory used for the Windows installer. Renewal remains unverified.
 [Alpha 4 release notes](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md) ·
 [Runtime pin](../tools/msvc_runtime.json)
 

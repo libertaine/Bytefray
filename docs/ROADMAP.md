@@ -16,10 +16,14 @@ work and the Microsoft runtime renewal procedure.
 | Alpha 2 | Integrated Arena Broadcast, tactical feedback and bundled Spectator 0.1.0-alpha.2. [Alpha 2 notes](releases/BYTEFRAY_6_0_0_ALPHA_2_RELEASE_NOTES.md) |
 | Grand Tournament and Alpha 3 | Completed the [Grand Tournament](research/agent_r1/AGENT_R1_GRAND_TOURNAMENT_REPORT.md) and published ten official Active Sensing sample agents: three teaching starters, Practice Hunter and six competitive agents. Designer's **View Last Match** launches the bundled Spectator 0.1.0-alpha.2 for eligible matches. Alpha 3 is the rollback release for Alpha 4. [Alpha 3 notes](releases/BYTEFRAY_6_0_0_ALPHA_3_RELEASE_NOTES.md) |
 | Spectator Alpha 3 and Bytefray Alpha 4 | Published [Spectator 0.1.0-alpha.3](https://github.com/libertaine/Bytefray-Spectator/releases/tag/v0.1.0-alpha.3) separately and bundled it in the current [Bytefray preview](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.4). The adaptive Broadcast roster shows full rows up to seven processes, compact rows up to twelve, and a count beyond that. It supports hover and pinned process highlighting. Alpha 4 also closed the AUTHOR-R0–R3 cycle and shipped the authoring improvements, multi-arena evaluation and richer headless replay output. [Alpha 4 notes](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md) |
-| Maintenance | Integrated the W7 Replay History fix and closed its X11 qualification issue. Closed the superseded historical PRs, kept the native Ubuntu qualification open and reopened the evidence-protection issue while its fix awaits integration. Alpha 3 shipped the export corrections tracked as MAINT-X1 and MAINT-X2. Restored the complete MIT license text on development. [W7 integration](https://github.com/libertaine/Bytefray/pull/14) · [X11 qualification](https://github.com/libertaine/Bytefray/issues/7) · [Evidence protection](https://github.com/libertaine/Bytefray/issues/4) · [MIT restoration](https://github.com/libertaine/Bytefray/pull/28) |
+| Maintenance | Integrated the W7 Replay History fix and closed its X11 qualification issue. Closed the superseded historical PRs. Integrated and verified pytest evidence protection on development through [PR #32](https://github.com/libertaine/Bytefray/pull/32), resolved [Issue #4](https://github.com/libertaine/Bytefray/issues/4), and closed the superseded [PR #5](https://github.com/libertaine/Bytefray/pull/5) without merging. Alpha 3 shipped the export corrections tracked as MAINT-X1 and MAINT-X2. Restored the complete MIT license text on development. [W7 integration](https://github.com/libertaine/Bytefray/pull/14) · [X11 qualification](https://github.com/libertaine/Bytefray/issues/7) · [MIT restoration](https://github.com/libertaine/Bytefray/pull/28) |
 
 ## Platform qualification and accepted limitations
 
+- **Published Alpha 4 Designer replay.** **Test in Agent Lab** uses a 512-cell
+  arena for recorded evaluations that used 256 or 1,024 cells. The printed
+  CLI rerun command retains the original arena size.
+  [Alpha 4 limitations](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md#qualification-and-limitations)
 - **Windows x86-64** is the primary desktop target. Alpha 4 has Windows Sandbox
   installer evidence and owner hands-on acceptance. The release notes record
   the four diagnosed harness failures that preceded the accepted 322/322 run
@@ -27,8 +31,8 @@ work and the Microsoft runtime renewal procedure.
   [Alpha 4 qualification](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md#qualification-and-limitations)
 - **Linux x86-64** has headless wheel checks, hosted Designer X11 smoke under
   Xvfb, and WSL2 Spectator coverage including software rendering. Native
-  Ubuntu desktop, GPU, audio, timing and hands-on acceptance remain
-  deferred. macOS and Windows ARM64 remain unqualified.
+  Ubuntu desktop, GPU, audio, timing and hands-on qualification remain
+  open. macOS and Windows ARM64 remain unqualified.
   [Linux installation](LINUX_INSTALL.md) · [Native Ubuntu qualification](https://github.com/libertaine/Bytefray/issues/17)
 - **Spectator** presents completed two-entrant matches. Designer uses Pygame
   replay for other supported replay cases. Native timing remains deferred.
@@ -41,6 +45,12 @@ work and the Microsoft runtime renewal procedure.
   [Grand Tournament](research/agent_r1/AGENT_R1_GRAND_TOURNAMENT_REPORT.md) · [Frozen science qualification](releases/FROZEN_SCIENCE_QUALIFICATION.md)
 
 ## Development direction
+
+The product corrections in [PR #31](https://github.com/libertaine/Bytefray/pull/31)
+await integration. They cover effective parameter validation defaults and
+exact reproduction of recorded evaluation cells. The archived-source
+execution disclosure and pre-execution source identity verification also
+remain pending. [Future Plans](FUTURE_PLANS.md#deferred-product-and-platform-items)
 
 Use the ten-agent roster to help participants build a first agent, follow a
 match and share feedback. Human authoring and viewing sessions can identify
