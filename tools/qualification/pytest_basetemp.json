@@ -1,0 +1,9 @@
+{
+  "protected_evidence_globs": [
+    ".pytest-tmp/e9*",
+    ".pytest_e9_*",
+    "runs/e9_capability",
+    "runs/research_v6_e8",
+    "runs/research_v6_e9_*"
+  ]
+}

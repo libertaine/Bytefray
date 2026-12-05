@@ -66,3 +66,17 @@ Pygame canvas adapter were removed during the v1.4 dead-code audit. The
 maintained interactive viewer is `bytefray replay --renderer pygame` or
 `bytefray-replay-viewer.exe`. The top-level `_legacy/` tree is different: it
 remains an explicitly retained, characterized historical migration fixture.
+
+## Retained research evidence and pytest temporary directories
+
+Pytest empties an existing `--basetemp` when a test first uses it. The root
+`conftest.py` refuses a base directory that equals, contains, or sits inside
+an existing retained evidence location listed in
+[the basetemp policy](../tools/qualification/pytest_basetemp.json).
+The check compares the supplied path and its resolved target, including NTFS
+junctions and directory symlinks.
+
+If the default `.pytest-tmp` contains retained evidence, pass a fresh,
+disposable path with `python -m pytest --basetemp=.pytest-tmp/maintenance-scratch`
+or use a disposable path outside the checkout. Pytest can erase that path on
+a later run, so keep retained output elsewhere.
