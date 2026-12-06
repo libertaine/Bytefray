@@ -201,7 +201,8 @@ jobs:
       - name: Windows NTFS junction containment
         run: >-
           python -m pytest engine/tests/test_agent_revisions.py
-          engine/tests/test_agent_evaluation_revision_capture.py -ra --junitxml=windows-junction.xml
+          engine/tests/test_agent_evaluation_revision_capture.py
+          engine/tests/test_pytest_basetemp_guard.py -ra --junitxml=windows-junction.xml
       - name: Build EXEs and verify third-party notices with canonical release script
         if: matrix.python == '3.13'
         shell: pwsh
