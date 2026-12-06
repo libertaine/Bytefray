@@ -5,7 +5,7 @@ Generated from [BYTEFRAY_6_0_0_ALPHA_5_COMPATIBILITY.json](BYTEFRAY_6_0_0_ALPHA_
 <!-- BEGIN GENERATED: tools/release_compatibility.py -->
 | Component | Declaration |
 | --- | --- |
-| Status | **candidate** — Maintenance and reliability candidate (Windows build 6.0.0.1050) with Bytefray Spectator 0.1.0-alpha.3. Active Sensing and Agent API v2 retain their existing identities. Alpha 4 provides rollback. The release handoff records exact-candidate qualification and owner acceptance. |
+| Status | **released** — Experimental GitHub prerelease (Windows build 6.0.0.1050) — maintenance and reliability release with published Bytefray Spectator 0.1.0-alpha.3 bundled. Active Sensing and Agent API v2 retain their existing identities. Automated Windows, WSL2 and hosted CI qualification passed, and the owner accepted all 13 Windows lifecycle and hands-on criteria. Native Ubuntu desktop/GPU/audio/timing qualification remains deferred. Alpha 4 provides rollback. |
 | Application | Bytefray 6.0.0-alpha.5 (Python package `6.0.0a5`, tag `v6.0.0-alpha.5`); previous release 6.0.0-alpha.4; Python 3.11, 3.12, 3.13, 3.14 |
 | Default Ruleset | Active Sensing (Alpha) (`bytefray-rules-6-alpha1`) |
 | Offered Rulesets | Active Sensing (Alpha) (`bytefray-rules-6-alpha1`) — experimental, the only Ruleset; used when no Ruleset is chosen |
@@ -35,7 +35,7 @@ Generated from [BYTEFRAY_6_0_0_ALPHA_5_COMPATIBILITY.json](BYTEFRAY_6_0_0_ALPHA_
 
 | Platform | Bytefray | Spectator |
 | --- | --- | --- |
-| Windows 11 AMD64 | Primary Windows 11 AMD64 target. Windows build 6.0.0.1050 uses the same AppId and data folder for in-place upgrades from Alpha 1–4. Classic 5.0.0 has a separate installation and data root. Use the session-local PATH line or the full executable path (INSTALL.md). | Published Spectator 0.1.0-alpha.3 (90592c0, tag v0.1.0-alpha.3) bundled. Owner hands-on acceptance in this distribution passed: adaptive Squad Roster, hover and pinned highlighting, perspective switching and File > Open. |
+| Windows 11 AMD64 | Primary Windows 11 AMD64 target. Windows build 6.0.0.1050 uses the same AppId and data folder for in-place upgrades from Alpha 1–4. Classic 5.0.0 has a separate installation and data root. Owner-confirmed Windows acceptance passed for clean install, Alpha 4 upgrade and data preservation, Classic side-by-side, repair, uninstall, CLI/Designer workflows and bundled Spectator launch. Use the session-local PATH line or the full executable path (INSTALL.md). | Published Spectator 0.1.0-alpha.3 (90592c0, tag v0.1.0-alpha.3) bundled unchanged from Alpha 4. Owner-confirmed Alpha 5 acceptance passed for bundled Spectator launch into Arena Broadcast; automated Windows and WSL2 checks verified exported presentation playback and the cue bank. Earlier Alpha 4 hands-on acceptance covered the unchanged binary's adaptive Squad Roster, hover and pinned highlighting, perspective switching and File > Open. |
 | Linux x86_64 | Headless-first wheel. Wheel, CLI, and evaluation contracts verified on hosted Linux CI and clean wheel installs. | Published Linux x86_64 evaluation companion (0.1.0-alpha.3, d929f99). Native Ubuntu desktop, GPU, audio and timing qualification remains deferred. |
 | macOS | Not qualified. | Not built or qualified. |
 | Windows ARM64 | Not supported (AMD64 packaging only). | Not built. |
@@ -55,7 +55,7 @@ Generated from [BYTEFRAY_6_0_0_ALPHA_5_COMPATIBILITY.json](BYTEFRAY_6_0_0_ALPHA_
 - Active Sensing (Alpha) is the only executable product Ruleset. Classic (`bytefray-rules-4`) is retired: a request for it is rejected as retired, never remapped. Bytefray 5.0.0 remains the historical stable release and 5.1.0-alpha.1 is the last alpha that executed Classic.
 - Active Sensing requires an arena larger than 64 cells.
 - Bytefray Spectator presents only completed two-entrant (A, B) matches; every other match opens in the Pygame viewer.
-- The Microsoft Visual C++ runtime redistribution grant under Visual Studio Community 2026 18.11.1 expires on January 13, 2027 at 17:00 UTC.
+- The Microsoft Visual C++ runtime redistribution grant under Visual Studio Community 2026 18.11.1 expires on January 13, 2027 at 17:00 UTC. Renewal remains unverified.
 
 **Unsupported**
 

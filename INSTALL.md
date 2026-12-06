@@ -54,7 +54,7 @@ $env:Path = "$env:LOCALAPPDATA\Programs\Bytefray 6 Alpha\bin\bytefray;$env:Path"
 bytefray --version
 ```
 
-For the Alpha 5 candidate, the output starts with `Bytefray 6.0.0-alpha.5 (package 6.0.0a5)`.
+The output starts with `Bytefray 6.0.0-alpha.5 (package 6.0.0a5)`.
 
 - The change lasts only for the current PowerShell session. Every new
   PowerShell window needs the `$env:Path` line again. Nothing is saved to your

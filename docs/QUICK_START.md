@@ -8,7 +8,7 @@ This walkthrough uses Bytefray `6.0.0-alpha.5` (`bytefray-rules-6-alpha1`, Agent
 
 ## Step 1: Obtain Bytefray 6.0 Alpha
 
-Use the **6.0.0-alpha.5** candidate assets to follow this walkthrough during release review. Published builds are listed on [Bytefray Releases](https://github.com/libertaine/Bytefray/releases).
+Download the **6.0.0-alpha.5** prerelease assets from [Bytefray Releases](https://github.com/libertaine/Bytefray/releases):
 
 - **Windows 11 x64 (all-in-one):** `Bytefray-6.0.0-alpha.5-Windows-x64-Setup.exe` — includes the CLI, Agent Designer, Replay Viewer, and **Bytefray Spectator 0.1.0-alpha.3**. No separate Python or Godot install is required.
 - **Python wheel (Windows or Linux, Python 3.11–3.14):** `bytefray-6.0.0a5-py3-none-any.whl` — lightweight headless-first install; pair with the standalone [Bytefray Spectator 0.1.0-alpha.3](https://github.com/libertaine/Bytefray-Spectator/releases/tag/v0.1.0-alpha.3) executable to watch broadcast presentations.

@@ -1,8 +1,12 @@
 # Bytefray Future Plans
 
 Bytefray Alpha 3 established the ten-agent Active Sensing roster and the
-Grand Tournament baseline. The published [Alpha 4 preview](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md)
-improves the authoring workflow and bundles Spectator 0.1.0-alpha.3.
+Grand Tournament baseline. Alpha 4 modernized the authoring workflow and
+bundled Spectator 0.1.0-alpha.3, and the published
+[Alpha 5 preview](releases/BYTEFRAY_6_0_0_ALPHA_5_RELEASE_NOTES.md) delivers
+the maintenance and reliability fixes (effective parameter validation, exact
+non-default arena reproduction, archived Python confirmation and identity
+verification, and the complete MIT license).
 The [Roadmap](ROADMAP.md) records delivered milestones and qualification.
 Pytest evidence protection is integrated and verified on development.
 [PR #32](https://github.com/libertaine/Bytefray/pull/32) resolved
@@ -67,7 +71,7 @@ The recorded release gate for the Visual Studio Community 2026 18.11.1 grant
 expires **January 13, 2027, at 17:00 UTC**. It is based on the installed
 Community instance's recorded `expirationDate` and the terms and runtime
 inventory used for the Windows installer. Renewal remains unverified.
-[Alpha 4 release notes](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md) ·
+[Alpha 5 release notes](releases/BYTEFRAY_6_0_0_ALPHA_5_RELEASE_NOTES.md) ·
 [Runtime pin](../tools/msvc_runtime.json)
 
 1. The owner updates the licensed Stable-channel Community 2026 instance

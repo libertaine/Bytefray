@@ -38,9 +38,22 @@ Classic Bytefray 5.0.0 remains stable and can be installed side by side.
 [Alpha 4](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.4)
 is the rollback release for the experimental preview line.
 
-## Compatibility and limitations
+## Qualification, compatibility and limitations
+
+Automated Windows, WSL2 and hosted CI qualification passed, and the owner
+confirmed all 13 Windows acceptance criteria (clean install, Alpha 4 upgrade
+and data preservation, Classic side-by-side, repair, uninstall, version
+display, CLI first match, effective parameter validation, non-default arena
+reproduction, archived Python warning and cancellation, trace inspection and
+bundled Spectator launch).
 
 The [compatibility record](BYTEFRAY_6_0_0_ALPHA_5_COMPATIBILITY.md) lists
 platforms and persisted format versions. Existing replay and Spectator
-presentation schemas are preserved. Native Ubuntu desktop, GPU, audio and
-timing qualification remain deferred. MAINT-X3 remains open and unreproduced.
+presentation schemas are preserved. **Python agent execution is not
+sandboxed.** Native Ubuntu desktop, GPU, audio and timing qualification remain
+deferred. MAINT-X3 remains open and unreproduced.
+
+The Windows installer redistributes unmodified Microsoft Visual C++ runtime
+`14.51.36247.0` under Visual Studio Community 2026 18.11.1 (terms ID
+`BYTEFRAY-6.0-MSVC-RUNTIME-TERMS-1`), verified valid through January 13, 2027
+at 17:00 UTC. Runtime grant renewal remains unverified.

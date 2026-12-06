@@ -79,7 +79,7 @@ def test_release_record_retires_classic_and_names_the_bundled_spectator_build(re
     """The Alpha 5 compatibility record describes the current runtime and the
     published Spectator 0.1.0-alpha.3 companion."""
 
-    assert record["status"] == "candidate"
+    assert record["status"] == "released"
     assert record["application"]["version"] == "6.0.0-alpha.5"
     assert record["application"]["python_package_version"] == "6.0.0a5"
     assert record["application"]["previous_release"] == "6.0.0-alpha.4"
