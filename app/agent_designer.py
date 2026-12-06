@@ -8,10 +8,6 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from battle_engine.agent_evaluation import (
-    ORIENTATION_CANDIDATE_FIRST,
-    ORIENTATION_OPPONENT_FIRST,
-)
 from battle_engine.agent_package import (
     PACKAGE_EXTENSION,
     AgentPackageError,
@@ -1150,69 +1146,44 @@ class AgentDesigner(QMainWindow):
 
     def _on_evaluation_test_in_agent_lab(
         self,
-        subject_id: str,
-        opponent_id: str,
-        seed: int,
-        ticks: int | None = None,
-        orientation: str = ORIENTATION_CANDIDATE_FIRST,
+        _subject_id: str,
+        _opponent_id: str,
+        _seed: int,
+        _ticks: int | None = None,
+        _orientation: str | None = None,
         recorded_cell: tuple[Path, str] | None = None,
     ) -> None:
         """Confirm archived execution before launching Agent Lab and Trace Inspector."""
         if self._proc is not None and self._proc.state() != QProcess.NotRunning:
             return
-        effective_ticks = ticks if ticks is not None else (self._evaluation_ticks or 200)
-        if orientation == ORIENTATION_CANDIDATE_FIRST:
-            tested_id, against_id = subject_id, opponent_id
-        elif orientation == ORIENTATION_OPPONENT_FIRST:
-            # ``agents test`` always puts its positional agent in physical
-            # slot A.  Swapping the arguments is the canonical way
-            # ``agent_evaluation.rerun_command`` reproduces an
-            # opponent-first cell byte for byte.
-            tested_id, against_id = opponent_id, subject_id
-        else:
-            QMessageBox.critical(
-                self,
-                "Agent Lab Test Failed",
-                f"Cannot reproduce evaluation cell with unknown orientation {orientation!r}.",
-            )
+        if recorded_cell is None:
+            QMessageBox.information(self, "Agent Lab Reproduction Unavailable", "No evaluation cell was supplied.")
+            return
+        try:
+            (first, first_revision), (second, second_revision) = recorded_cell_archives(*recorded_cell)
+        except (ArtifactReadError, KeyError, OSError, TypeError, ValueError) as exc:
+            QMessageBox.information(self, "Agent Lab Reproduction Unavailable", str(exc))
+            return
+        confirmation = QMessageBox(self)
+        confirmation.setIcon(QMessageBox.Warning)
+        confirmation.setWindowTitle("Run Archived Python in Agent Lab?")
+        confirmation.setTextFormat(Qt.PlainText)
+        confirmation.setText(f"Seat A  {first}\n{first_revision}\n\nSeat B  {second}\n{second_revision}")
+        confirmation.setInformativeText(
+            "This runs archived Python source that may differ from the installed revisions. "
+            "Identity verification checks which code will run. Code safety is unverified, "
+            "and execution is unsandboxed with your permissions. Proceed only if you trust both agents."
+        )
+        confirmation.setStandardButtons(QMessageBox.Yes | QMessageBox.Cancel)
+        confirmation.button(QMessageBox.Yes).setText("Run Archived Python")
+        confirmation.setDefaultButton(QMessageBox.Cancel)
+        confirmation.setEscapeButton(QMessageBox.Cancel)
+        if confirmation.exec() != QMessageBox.Yes:
             return
         arguments = [
-            tested_id,
-            "--opponent",
-            against_id,
-            "--seed",
-            str(seed),
-            "--ticks",
-            str(effective_ticks),
+            *recorded_rerun_arguments(*recorded_cell),
+            "--confirmed-revisions", first_revision, second_revision,
         ]
-        if recorded_cell is not None:
-            try:
-                (first, first_revision), (second, second_revision) = recorded_cell_archives(*recorded_cell)
-            except (ArtifactReadError, KeyError, OSError, TypeError, ValueError) as exc:
-                QMessageBox.information(self, "Agent Lab Reproduction Unavailable", str(exc))
-                return
-            confirmation = QMessageBox(self)
-            confirmation.setIcon(QMessageBox.Warning)
-            confirmation.setWindowTitle("Run Archived Python in Agent Lab?")
-            confirmation.setTextFormat(Qt.PlainText)
-            confirmation.setText(
-                f"Seat A  {first}\n{first_revision}\n\nSeat B  {second}\n{second_revision}"
-            )
-            confirmation.setInformativeText(
-                "This runs archived Python source that may differ from the installed revisions. "
-                "Identity verification checks which code will run. Code safety is unverified, "
-                "and execution is unsandboxed with your permissions. Proceed only if you trust both agents."
-            )
-            confirmation.setStandardButtons(QMessageBox.Yes | QMessageBox.Cancel)
-            confirmation.button(QMessageBox.Yes).setText("Run Archived Python")
-            confirmation.setDefaultButton(QMessageBox.Cancel)
-            confirmation.setEscapeButton(QMessageBox.Cancel)
-            if confirmation.exec() != QMessageBox.Yes:
-                return
-            arguments = [
-                *recorded_rerun_arguments(*recorded_cell),
-                "--confirmed-revisions", first_revision, second_revision,
-            ]
         try:
             command = build_agents_command("test", arguments)
         except FileNotFoundError as exc:
@@ -1220,7 +1191,7 @@ class AgentDesigner(QMainWindow):
             return
 
         self._active_workflow = "evaluation_agent_lab_test"
-        self._test_agent_id = tested_id
+        self._test_agent_id = first
         self._test_stdout = ""
         self._test_stderr = ""
         self.simple.setBusy(True)

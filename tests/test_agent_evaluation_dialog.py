@@ -1131,7 +1131,7 @@ def test_designer_present_evaluation_result_opens_results_dialog(monkeypatch, tm
 
 
 @pytest.mark.gui
-@pytest.mark.parametrize("action", ["cancel", "run", "incomplete"])
+@pytest.mark.parametrize("action", ["cancel", "run", "incomplete", "missing cell"])
 def test_designer_evaluation_test_in_agent_lab_uses_recorded_cell(
     monkeypatch, tmp_path, action,
 ):
@@ -1182,22 +1182,27 @@ def test_designer_evaluation_test_in_agent_lab_uses_recorded_cell(
             return QMessageBox.Yes if action == "run" else QMessageBox.Cancel
 
         monkeypatch.setattr(QMessageBox, "exec", _confirm)
+        recorded_cell = (state_path, cell.schedule_id)
         if action == "incomplete":
             state = json.loads(state_path.read_text(encoding="utf-8"))
             del state["planned_identities"]["candidate"]["local_source_fingerprint"]
             state_path.write_text(json.dumps(state), encoding="utf-8")
+        if action == "missing cell":
+            recorded_cell = None
+        if action in ("incomplete", "missing cell"):
             monkeypatch.setattr(
                 QMessageBox, "information",
                 lambda _parent, _title, message: captured.update(diagnostic=message),
             )
         designer._on_evaluation_test_in_agent_lab(
             "candidate", "opponent", cell.seed, summary.ticks, "opponent_first",
-            (state_path, cell.schedule_id),
+            recorded_cell,
         )
 
         if action != "run":
-            if action == "incomplete":
-                assert "source identity" in captured["diagnostic"]
+            if action in ("incomplete", "missing cell"):
+                expected = "source identity" if action == "incomplete" else "No evaluation cell was supplied"
+                assert expected in captured["diagnostic"]
                 assert set(captured) == {"diagnostic"}
             else:
                 assert captured == {"confirmed": True}
