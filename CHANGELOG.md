@@ -4,7 +4,23 @@ This changelog records notable user- and developer-visible changes to Bytefray.
 
 ## [Unreleased]
 
+## [6.0.0-alpha.5]
+
+Alpha 5 is a maintenance and reliability release for Active Sensing.
+
 ### Fixed
+
+- Agent validation applies declared defaults, then the selected preset, then
+  explicit overrides. The effective parameters are reported for inspection.
+- Designer and CLI reproduce a recorded evaluation cell using its original
+  arena size, seed, orientation, tick limit, weights and parameters. Both
+  archived source identities are verified before either entrant executes.
+  A successful rerun verifies the recorded replay fingerprint and writes a trace.
+- Designer asks before executing archived Python. Cancel leaves the current
+  workflow in place. Python agent execution is not sandboxed.
+- Restore the complete MIT license, including its original copyright notice.
+- Document wheel data-root isolation, session-local PowerShell PATH setup and
+  the recorded evaluation workflow.
 
 - Refuse pytest temporary directories that overlap retained E8/E9 evidence,
   including paths reached through junctions or symlinks.

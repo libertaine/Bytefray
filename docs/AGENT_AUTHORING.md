@@ -8,7 +8,12 @@ product Ruleset, which is also what an omitted `--ruleset` means.
 - Want a fast 10-step walkthrough with a `SENSE`-ready starter and valid typed YAML? Start with **[QUICK_START.md](QUICK_START.md)**.
 - Need the complete gameplay specification (core capture, reach contract, scheduling, `SENSE`, disruption, scoring)? Read **[RULES_ACTIVE_SENSING.md](RULES_ACTIVE_SENSING.md)**.
 
-> **Before running `bytefray` commands:** the commands in this guide need `bytefray` on `PATH`. With the Windows installer, run the session `PATH` line in [INSTALL.md](../INSTALL.md#use-the-bytefray-command-in-powershell) in each new PowerShell window. With the Python wheel, activate its virtual environment.
+> **Before running `bytefray` commands:** the commands in this guide need `bytefray` on `PATH`. With the Windows installer, run the session `PATH` line in [INSTALL.md](../INSTALL.md#use-the-bytefray-command-in-powershell) in each new PowerShell window. With the Python wheel, activate its virtual environment and set `BYTEFRAY_ROOT` before the first command to use a separate data root.
+
+Python agent execution is not sandboxed. Designer asks before executing
+archived Python during evaluation reproduction. Review the
+[recorded execution workflow](AGENT_LAB.md#inspecting-a-regression) and run
+agents you trust.
 
 ## Supported and retired agent forms
 

@@ -1,17 +1,17 @@
-# Bytefray Quick Start (6.0.0-alpha.4)
+# Bytefray Quick Start (6.0.0-alpha.5)
 
 Go from a fresh install to building, validating, evaluating, and watching your own **Active Sensing** Python agent in 10 steps.
 
-All commands below have been executed and verified against Bytefray `6.0.0-alpha.4` (`bytefray-rules-6-alpha1`, Agent API v2).
+This walkthrough uses Bytefray `6.0.0-alpha.5` (`bytefray-rules-6-alpha1`, Agent API v2). Python agent execution is not sandboxed. Run agents you trust.
 
 ---
 
 ## Step 1: Obtain Bytefray 6.0 Alpha
 
-Download the latest **6.0.0-alpha.4** prerelease assets from [Bytefray Releases](https://github.com/libertaine/Bytefray/releases):
+Use the **6.0.0-alpha.5** candidate assets to follow this walkthrough during release review. Published builds are listed on [Bytefray Releases](https://github.com/libertaine/Bytefray/releases).
 
-- **Windows 11 x64 (all-in-one):** `Bytefray-6.0.0-alpha.4-Windows-x64-Setup.exe` — includes the CLI, Agent Designer, Replay Viewer, and **Bytefray Spectator 0.1.0-alpha.3**. No separate Python or Godot install is required.
-- **Python wheel (Windows or Linux, Python 3.11–3.14):** `bytefray-6.0.0a4-py3-none-any.whl` — lightweight headless-first install; pair with the standalone [Bytefray Spectator 0.1.0-alpha.3](https://github.com/libertaine/Bytefray-Spectator/releases/tag/v0.1.0-alpha.3) executable to watch broadcast presentations.
+- **Windows 11 x64 (all-in-one):** `Bytefray-6.0.0-alpha.5-Windows-x64-Setup.exe` — includes the CLI, Agent Designer, Replay Viewer, and **Bytefray Spectator 0.1.0-alpha.3**. No separate Python or Godot install is required.
+- **Python wheel (Windows or Linux, Python 3.11–3.14):** `bytefray-6.0.0a5-py3-none-any.whl` — lightweight headless-first install; pair with the standalone [Bytefray Spectator 0.1.0-alpha.3](https://github.com/libertaine/Bytefray-Spectator/releases/tag/v0.1.0-alpha.3) executable to watch broadcast presentations.
 
 > **Release line note:** Bytefray `5.0.0` is the historical stable Classic release and supports Agent API v2 process agents. The `6.0.0-alpha.*` preview uses Agent API v2 with the Active Sensing ruleset.
 
@@ -27,16 +27,16 @@ $env:Path = "$env:LOCALAPPDATA\Programs\Bytefray 6 Alpha\bin\bytefray;$env:Path"
 bytefray --version
 ```
 
-The output starts with `Bytefray 6.0.0-alpha.4 (package 6.0.0a4)`. The `$env:Path` line affects only the current PowerShell session, so **run it again in every new PowerShell window** before Steps 4–10. If you chose another installation folder in Setup, use its `bin\bytefray` subfolder instead. You can also skip the `PATH` change and run `& "$env:LOCALAPPDATA\Programs\Bytefray 6 Alpha\bin\bytefray\bytefray.exe"` in place of `bytefray`. See [INSTALL.md](../INSTALL.md#use-the-bytefray-command-in-powershell) for details.
+The output starts with `Bytefray 6.0.0-alpha.5 (package 6.0.0a5)`. The `$env:Path` line affects only the current PowerShell session, so **run it again in every new PowerShell window** before Steps 4–10. If you chose another installation folder in Setup, use its `bin\bytefray` subfolder instead. You can also skip the `PATH` change and run `& "$env:LOCALAPPDATA\Programs\Bytefray 6 Alpha\bin\bytefray\bytefray.exe"` in place of `bytefray`. See [INSTALL.md](../INSTALL.md#use-the-bytefray-command-in-powershell) for details.
 
-For the Python wheel (recommended for Python agent development), create an isolated virtual environment and set a clean data directory (`BYTEFRAY_ROOT`) if you want your workspace kept separate from your system profile:
+For the Python wheel (recommended for Python agent development), create an isolated virtual environment and set a clean data directory (`BYTEFRAY_ROOT`) before the first catalog or match command to keep this walkthrough's agents and results separate from your system profile:
 
 ### PowerShell (Windows)
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install .\bytefray-6.0.0a4-py3-none-any.whl
+python -m pip install .\bytefray-6.0.0a5-py3-none-any.whl
 $env:BYTEFRAY_ROOT = "$PWD\bytefray-data"
 bytefray --version
 bytefray agents
@@ -47,7 +47,7 @@ bytefray agents
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install ./bytefray-6.0.0a4-py3-none-any.whl
+python -m pip install ./bytefray-6.0.0a5-py3-none-any.whl
 export BYTEFRAY_ROOT="$PWD/bytefray-data"
 bytefray --version
 bytefray agents
@@ -55,7 +55,7 @@ bytefray agents
 
 Activating the virtual environment is what makes `bytefray` available, and it lasts only for that terminal session. In a new terminal, activate it again (and set `BYTEFRAY_ROOT` again if you use one) before continuing.
 
-*(Add `[replay]` for the Pygame viewer or `[designer]` for the PySide6 Agent Designer, e.g. `pip install "./bytefray-6.0.0a4-py3-none-any.whl[replay,designer]"`.)*
+*(Add `[replay]` for the Pygame viewer or `[designer]` for the PySide6 Agent Designer, e.g. `pip install "./bytefray-6.0.0a5-py3-none-any.whl[replay,designer]"`.)*
 
 Running `bytefray agents` automatically populates `BYTEFRAY_ROOT/agents/` with the ten official Active Sensing sample agents.
 
@@ -271,7 +271,15 @@ Run the dry-run validator to verify your manifest schema, parameter bounds, pres
 bytefray agents validate my_pulse_scout
 ```
 
-You should see `status: valid` and exit code `0`.
+You should see `status: valid`, the effective `scan_stride: 54` and
+`strike_reach: 128`, and exit code `0`. A preset overlays the declared
+defaults. An explicit override takes precedence over the preset.
+
+```bash
+bytefray agents validate my_pulse_scout --preset wide --param scan_stride=80
+```
+
+The effective values are `scan_stride: 80` and `strike_reach: 192`.
 
 ---
 
@@ -325,6 +333,12 @@ bytefray agents evaluate my_pulse_scout \
   --ticks 200 \
   --arena 256
 ```
+
+In Designer, **Test in Agent Lab** reproduces the selected recorded cell at
+its original arena size. It asks before executing the verified archived
+Python revisions. Choose **Cancel** to return without running them. See
+[Inspecting a regression](AGENT_LAB.md#inspecting-a-regression) for the exact
+CLI equivalent and trace inspection.
 
 To review or deeply verify a completed evaluation later:
 

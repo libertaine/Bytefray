@@ -18,6 +18,14 @@ work and the Microsoft runtime renewal procedure.
 | Spectator Alpha 3 and Bytefray Alpha 4 | Published [Spectator 0.1.0-alpha.3](https://github.com/libertaine/Bytefray-Spectator/releases/tag/v0.1.0-alpha.3) separately and bundled it in the current [Bytefray preview](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.4). The adaptive Broadcast roster shows full rows up to seven processes, compact rows up to twelve, and a count beyond that. It supports hover and pinned process highlighting. Alpha 4 also closed the AUTHOR-R0–R3 cycle and shipped the authoring improvements, multi-arena evaluation and richer headless replay output. [Alpha 4 notes](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md) |
 | Maintenance | Integrated the W7 Replay History fix and closed its X11 qualification issue. Closed the superseded historical PRs. Integrated and verified pytest evidence protection on development through [PR #32](https://github.com/libertaine/Bytefray/pull/32), resolved [Issue #4](https://github.com/libertaine/Bytefray/issues/4), and closed the superseded [PR #5](https://github.com/libertaine/Bytefray/pull/5) without merging. Alpha 3 shipped the export corrections tracked as MAINT-X1 and MAINT-X2. Restored the complete MIT license text on development. [W7 integration](https://github.com/libertaine/Bytefray/pull/14) · [X11 qualification](https://github.com/libertaine/Bytefray/issues/7) · [MIT restoration](https://github.com/libertaine/Bytefray/pull/28) |
 
+## Alpha 5 release candidate
+
+Alpha 5 integrates effective parameter validation and recorded Designer and
+CLI reproduction at 256, 512 and 1,024 cells. Designer asks before running
+archived Python. Both entrants are verified before either runs. Alpha 4
+remains the published preview during owner review.
+[Alpha 5 notes](releases/BYTEFRAY_6_0_0_ALPHA_5_RELEASE_NOTES.md)
+
 ## Platform qualification and accepted limitations
 
 - **Published Alpha 4 Designer replay.** **Test in Agent Lab** uses a 512-cell
@@ -45,15 +53,6 @@ work and the Microsoft runtime renewal procedure.
   [Grand Tournament](research/agent_r1/AGENT_R1_GRAND_TOURNAMENT_REPORT.md) · [Frozen science qualification](releases/FROZEN_SCIENCE_QUALIFICATION.md)
 
 ## Development direction
-
-The development corrections in PR #31 apply effective parameter values during
-validation and reproduce recorded evaluation cells at their original arena
-size. Designer asks for confirmation before running archived Python. Both
-Designer and CLI reproduction require complete identity evidence for both
-entrants before either runs. These corrections are intended for the next
-maintenance and reliability preview, Alpha 5. Alpha 4 remains the published
-preview. [PR #31](https://github.com/libertaine/Bytefray/pull/31) ·
-[Agent Lab](AGENT_LAB.md#inspecting-a-regression)
 
 Use the ten-agent roster to help participants build a first agent, follow a
 match and share feedback. Human authoring and viewing sessions can identify
