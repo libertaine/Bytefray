@@ -12,14 +12,23 @@ Covers:
 from __future__ import annotations
 
 import json
+import os
 import random
 import shlex
+import shutil
+import subprocess
+import sys
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
 from battle_engine import agent_test, cli, evaluation_cli, tournament_cli
 from battle_engine.agent_api import ActionKindV2, MatchContextV2, ObservationV2
+from battle_engine.agent_revisions import (
+    OmittedAgentPath,
+    archive_agent_revision_from_walk,
+    walk_agent_files,
+)
 from battle_engine.agent_trace import read_trace_v2
 from battle_engine.command import main as cli_main
 from battle_engine.data.starter_agents.v6_window_scout.agent import (
@@ -607,7 +616,7 @@ def test_recorded_rerun_preserves_match_and_revisions(tmp_path, monkeypatch, cap
     live.write_text(drifted_code, encoding="utf-8")
     for cell in cells:
         original = json.loads((output / cell["artifact_dir"] / "result.json").read_text(encoding="utf-8"))
-        command = shlex.split(recorded_rerun_command(state, cell["schedule_id"]))
+        command = shlex.split(recorded_rerun_command(state, cell["schedule_id"], powershell=False))
         assert cli_main(command[1:]) == 0
         lines = capsys.readouterr().out.splitlines()
         result = Path(next(line.removeprefix("result: ") for line in lines if line.startswith("result: ")))
@@ -620,3 +629,141 @@ def test_recorded_rerun_preserves_match_and_revisions(tmp_path, monkeypatch, cap
         assert reproduced["reproducibility"]["weights"]["kill"] == 7.5
         assert reproduced["entrants"] == original["entrants"]
     assert live.read_text(encoding="utf-8") == drifted_code
+
+
+@pytest.fixture
+def marked_evaluation(tmp_path, monkeypatch, capsys):
+    _setup_starters(tmp_path, monkeypatch)
+    names = ("v6_window_scout", "v6_watchful_keeper")
+    sources = tuple(tmp_path / "agents" / name / "agent.py" for name in names)
+    markers = tuple(tmp_path / f"{name}-loaded.txt" for name in names)
+    for source, marker in zip(sources, markers, strict=True):
+        with source.open("a", encoding="utf-8") as stream:
+            stream.write(f"\nfrom pathlib import Path as MarkerPath\nMarkerPath({str(marker)!r}).touch()\n")
+    output = tmp_path / "reviewer's recorded evaluation"
+    assert cli_main([
+        "agents", "evaluate", names[0], "--opponents", names[1],
+        "--seeds", "17", "--ticks", "12", "--output", str(output),
+    ]) == 0
+    capsys.readouterr()
+    for marker in markers:
+        assert marker.is_file()
+        marker.unlink()
+    state = output / "evaluation.json"
+    return state, json.loads(state.read_text(encoding="utf-8")), markers
+
+
+@pytest.mark.parametrize("seat", [0, 1])
+@pytest.mark.parametrize("evidence", [
+    "missing identity", "empty identity", "partial identity", "malformed identity", "wrong source hash",
+    "missing archive", "incomplete archive", "changed source", "changed manifest file list",
+    "changed manifest revision", "partial manifest", "wrong effective parameters",
+])
+def test_recorded_rerun_checks_both_entrants_before_execution(
+    tmp_path, capsys, marked_evaluation, seat, evidence,
+):
+    state, data, markers = marked_evaluation
+    cell = next(row for row in data["cells"] if row["orientation"] == "candidate_first")
+    identities = data["planned_identities"]
+    identity = identities["candidate"] if seat == 0 else identities["opponents"][0]
+    revisions = data["agent_revisions"]
+    revision = revisions["candidate"] if seat == 0 else revisions["opponents"][0]
+    store = tmp_path / "agent_revisions"
+    snapshot = store / revision["agent_revision_id"]
+    manifest_path = snapshot / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if evidence == "missing identity":
+        if seat == 0:
+            del identities["candidate"]
+        else:
+            identities["opponents"].clear()
+        diagnostic = "source identity"
+    elif evidence == "empty identity":
+        identity.clear()
+        diagnostic = "source identity"
+    elif evidence == "partial identity":
+        del identity["local_source_fingerprint"]
+        diagnostic = "source identity"
+    elif evidence == "malformed identity":
+        identity["api_version"] = 2.0
+        diagnostic = "source identity"
+    elif evidence == "wrong source hash":
+        identity["source_sha256"] = "0" * 64
+        diagnostic = "identity"
+    elif evidence == "missing archive":
+        manifest_path.rename(snapshot / "removed-manifest.json")
+        diagnostic = "No archived revision found"
+    elif evidence == "incomplete archive":
+        walk = walk_agent_files(snapshot / "files")
+        incomplete = replace(walk, omitted=(OmittedAgentPath("omitted.py", "unreadable"),))
+        archived = archive_agent_revision_from_walk(incomplete, store_root=store)
+        assert archived.archived and not archived.complete
+        revision["agent_revision_id"] = archived.agent_revision_id
+        diagnostic = "is incomplete"
+    elif evidence == "changed source":
+        source = snapshot / "files" / "agent.py"
+        with source.open("a", encoding="utf-8") as stream:
+            stream.write("\n# changed archived bytes\n")
+        diagnostic = "does not verify"
+    elif evidence == "wrong effective parameters":
+        path = state.parent / cell["artifact_dir"] / "result.json"
+        result = json.loads(path.read_text(encoding="utf-8"))
+        parameters = result["entrants"][seat]["metadata"].setdefault("parameters", {})
+        if seat == 0:
+            parameters["search_interval"] = 5  # Valid override, but these evaluations use defaults.
+        else:
+            parameters["unused"] = 1
+        path.write_text(json.dumps(result), encoding="utf-8")
+        diagnostic = "recorded parameters"
+    else:
+        if evidence == "changed manifest file list":
+            manifest["files"].pop()
+        elif evidence == "changed manifest revision":
+            manifest["agent_revision_id"] = "agent-revision_" + "0" * 64
+        else:
+            assert evidence == "partial manifest"
+            del manifest["fingerprint_version"]
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        diagnostic = "does not verify"
+    state.write_text(json.dumps(data), encoding="utf-8")
+
+    assert cli_main([
+        "agents", "test", "--evaluation", str(state), "--cell", cell["schedule_id"],
+    ]) == 2
+    output = capsys.readouterr().err
+    assert "evaluation_cell_unavailable" in output
+    assert diagnostic in output
+    assert not any(marker.exists() for marker in markers)
+
+
+def test_recorded_rerun_generated_command_executes_with_quoted_path(marked_evaluation):
+    state, data, markers = marked_evaluation
+    windows = sys.platform == "win32"
+    shell = (shutil.which("pwsh") or shutil.which("powershell")) if windows else shutil.which("sh")
+    if shell is None:
+        pytest.skip("Command shell unavailable")
+    cell = data["cells"][0]
+    command = recorded_rerun_command(state, cell["schedule_id"])
+    prefix = [shell, "-NoProfile", "-NonInteractive", "-Command"] if windows else [shell, "-c"]
+    environment = dict(os.environ)
+    environment["PATH"] = os.pathsep.join([str(Path(sys.executable).parent), environment["PATH"]])
+    completed = subprocess.run(
+        [*prefix, command], capture_output=True, text=True, env=environment, check=False, timeout=60,
+    )
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    assert all(marker.is_file() for marker in markers)
+    original = json.loads((state.parent / cell["artifact_dir"] / "result.json").read_text(encoding="utf-8"))
+    path = next(line[8:] for line in completed.stdout.splitlines() if line.startswith("result: "))
+    result = json.loads(Path(path).read_text(encoding="utf-8"))
+    assert result["replay"]["sha256"] == original["replay"]["sha256"]
+
+
+def test_recorded_rerun_rejects_revisions_other_than_the_confirmed_pair(marked_evaluation, capsys):
+    state, data, markers = marked_evaluation
+    stale = "agent-revision_" + "0" * 64
+    assert cli_main([
+        "agents", "test", "--evaluation", str(state), "--cell", data["cells"][0]["schedule_id"],
+        "--confirmed-revisions", stale, stale,
+    ]) == 2
+    assert "revisions changed after confirmation" in capsys.readouterr().err
+    assert not any(marker.exists() for marker in markers)

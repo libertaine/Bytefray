@@ -806,6 +806,7 @@ class EvaluationResultsDialog(QDialog):
 
         actions = QHBoxLayout()
         self.btnTestAgentLab = QPushButton("Test in Agent Lab")
+        self.btnTestAgentLab.setToolTip("Reproduces the recorded match by running archived Python source.")
         self.btnTestAgentLab.setEnabled(False)
         if presentation.group:
             self.btnTestAgentLab.setToolTip(

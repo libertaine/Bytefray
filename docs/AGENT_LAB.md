@@ -768,6 +768,17 @@ arena, orientation, seed, tick limit, weights, effective parameters and verified
 archived agent revisions. Keep the original result, replay, and revision files
 available. The catalog’s live agent folders are unaffected.
 
+Reproduction runs archived Python source, which may differ from the installed
+revision. Both entrants must have complete source identity and archive evidence.
+Verification establishes which code will run. Code safety is unverified, and
+the agents run unsandboxed with your permissions. Proceed only when you trust
+both agents. Designer shows both agent IDs and archive revisions and asks you
+to confirm. The CLI runs without a prompt, including in automation.
+
+Generated commands use PowerShell quoting on Windows and POSIX shell quoting
+on Linux and macOS. Historical cells with insufficient evidence can still
+be inspected as replays when their replay artifacts are available.
+
 ```bash
 bytefray agents test --evaluation path/to/evaluation.json --cell <schedule-id>
 bytefray agents inspect <printed-run-dir>

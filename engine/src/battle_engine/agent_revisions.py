@@ -44,6 +44,7 @@ __all__ = [
     "agent_revisions_root",
     "archive_agent_revision",
     "archive_agent_revision_from_walk",
+    "is_valid_revision_id",
     "list_revisions",
     "local_python_subset_fingerprint",
     "read_manifest",
@@ -417,7 +418,7 @@ def agent_revision_id(fingerprint: str) -> str:
 _REVISION_ID_PATTERN = re.compile(r"^agent-revision_[0-9a-f]{64}$")
 
 
-def _is_valid_revision_id(revision_id: str) -> bool:
+def is_valid_revision_id(revision_id: str) -> bool:
     """Structural shape check for a caller-supplied ``revision_id`` used as
     a storage path component.
 
@@ -645,7 +646,7 @@ def _verify_snapshot_dir(snapshot_dir: Path, revision_id: str) -> bool:
     """
 
     manifest_path = snapshot_dir / "manifest.json"
-    if not manifest_path.is_file():
+    if _is_link_like(manifest_path) or not manifest_path.is_file():
         return False
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -653,9 +654,26 @@ def _verify_snapshot_dir(snapshot_dir: Path, revision_id: str) -> bool:
         return False
     if not isinstance(manifest, dict):
         return False
+    if (
+        manifest.get("schema") != _MANIFEST_SCHEMA
+        or type(manifest.get("schema_version")) is not int
+        or manifest["schema_version"] != _MANIFEST_SCHEMA_VERSION
+        or manifest.get("agent_revision_id") != revision_id
+        or type(manifest.get("fingerprint_version")) is not int
+        or manifest["fingerprint_version"] != AGENT_REVISION_FINGERPRINT_VERSION
+        or not isinstance(manifest.get("archived_at"), str)
+        or not manifest["archived_at"].endswith("Z")
+        or "source_agent_id" not in manifest
+        or (manifest["source_agent_id"] is not None and not isinstance(manifest["source_agent_id"], str))
+    ):
+        return False
+    try:
+        datetime.fromisoformat(manifest["archived_at"].removesuffix("Z") + "+00:00")
+    except ValueError:
+        return False
 
     files_dir = snapshot_dir / "files"
-    if not files_dir.is_dir():
+    if _is_link_like(files_dir) or not files_dir.is_dir():
         return False
 
     stored_walk = walk_agent_files(files_dir)
@@ -675,9 +693,15 @@ def _verify_snapshot_dir(snapshot_dir: Path, revision_id: str) -> bool:
         )
     except (KeyError, TypeError):
         return False
+    if any(
+        not isinstance(entry.relative_path, str)
+        or not isinstance(entry.reason, str)
+        or (entry.target is not None and not isinstance(entry.target, str))
+        for entry in omitted
+    ):
+        return False
 
-    fingerprint_version = manifest.get("fingerprint_version", AGENT_REVISION_FINGERPRINT_VERSION)
-    if not isinstance(fingerprint_version, int):
+    if raw_omitted != [entry.to_dict() for entry in omitted]:
         return False
 
     reconstructed = AgentFileWalkResult(stored_walk.entries, omitted)
@@ -711,15 +735,25 @@ def _verify_snapshot_dir(snapshot_dir: Path, revision_id: str) -> bool:
     if sorted(raw_files) != sorted(entry.relative_path for entry in stored_walk.entries):
         return False
 
-    recomputed = _hash_walk_result(fingerprint_version, reconstructed)
+    recomputed = _hash_walk_result(AGENT_REVISION_FINGERPRINT_VERSION, reconstructed)
     return agent_revision_id(recomputed) == revision_id
 
 
-def read_manifest(store_root: Path, revision_id: str) -> dict[str, Any] | None:
-    if not _is_valid_revision_id(revision_id):
+def _stored_snapshot_dir(store_root: Path, revision_id: str) -> Path | None:
+    if not is_valid_revision_id(revision_id):
         return None
-    manifest_path = store_root / revision_id / "manifest.json"
-    if not manifest_path.is_file():
+    candidate = store_root / revision_id
+    if _is_link_like(store_root) or _is_link_like(candidate):
+        return None
+    return candidate
+
+
+def read_manifest(store_root: Path, revision_id: str) -> dict[str, Any] | None:
+    snapshot = _stored_snapshot_dir(store_root, revision_id)
+    if snapshot is None:
+        return None
+    manifest_path = snapshot / "manifest.json"
+    if _is_link_like(manifest_path) or not manifest_path.is_file():
         return None
     try:
         data = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -748,19 +782,19 @@ def verify_revision(store_root: Path, revision_id: str) -> bool:
     this directory to its canonical path) -- see that function for what is
     actually reconstructed and compared. ``revision_id`` is validated
     against the exact content-address shape before being joined onto
-    ``store_root`` (see ``_is_valid_revision_id``) -- a caller-supplied
+    ``store_root`` (see ``is_valid_revision_id``) -- a caller-supplied
     value that doesn't match (e.g. sourced from untrusted persisted
     ``agent_revisions`` data) is reported as simply not verified, never
     joined onto the store path at all.
     """
 
-    if not _is_valid_revision_id(revision_id):
-        return False
-    return _verify_snapshot_dir(store_root / revision_id, revision_id)
+    snapshot = _stored_snapshot_dir(store_root, revision_id)
+    return snapshot is not None and _verify_snapshot_dir(snapshot, revision_id)
 
 
 def restore_revision(
-    store_root: Path, revision_id: str, target_dir: Path, *, force: bool = False
+    store_root: Path, revision_id: str, target_dir: Path, *,
+    force: bool = False, require_complete: bool = False,
 ) -> None:
     """Write a stored revision's files into ``target_dir``.
 
@@ -772,6 +806,9 @@ def restore_revision(
     hand-edited or corrupted ``manifest.json`` cannot escape either side.
     """
 
+    snapshot = _stored_snapshot_dir(store_root, revision_id)
+    if snapshot is None or _is_link_like(snapshot / "manifest.json") or _is_link_like(snapshot / "files"):
+        raise RevisionRestoreError(f"Invalid revision path or archive containment violation for {revision_id!r}.")
     manifest = read_manifest(store_root, revision_id)
     if manifest is None:
         raise RevisionNotFoundError(f"No archived revision found for {revision_id!r}.")
@@ -783,14 +820,16 @@ def restore_revision(
     # revision -- the same check `verify_revision`/`show` perform, run here
     # ahead of any file write rather than only offered as a separate,
     # skippable step.
-    if not _verify_snapshot_dir(store_root / revision_id, revision_id):
+    if not _verify_snapshot_dir(snapshot, revision_id):
         raise RevisionRestoreError(
             f"Refusing to restore {revision_id!r}: the stored snapshot does not verify "
             "against its own revision id (corrupted, tampered, or malformed). No files "
             "were written to the restore target."
         )
+    if require_complete and manifest["complete"] is not True:
+        raise RevisionRestoreError(f"Archived revision {revision_id!r} is incomplete.")
 
-    files_dir = store_root / revision_id / "files"
+    files_dir = snapshot / "files"
     if target_dir.exists() and target_dir.is_dir() and any(target_dir.iterdir()) and not force:
         raise RevisionRestoreError(f"Target directory is not empty: {target_dir}")
     if target_dir.exists() and not target_dir.is_dir():

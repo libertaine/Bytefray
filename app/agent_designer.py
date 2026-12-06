@@ -21,6 +21,8 @@ from battle_engine.agent_package import (
     inspect_package,
 )
 from battle_engine.evaluation_cli import recorded_rerun_arguments
+from battle_engine.evaluation_history import ArtifactReadError
+from battle_engine.evaluation_reproduction import recorded_cell_archives
 from battle_engine.launchers import (
     build_agents_command,
     build_designer_match_arguments,
@@ -1155,17 +1157,7 @@ class AgentDesigner(QMainWindow):
         orientation: str = ORIENTATION_CANDIDATE_FIRST,
         recorded_cell: tuple[Path, str] | None = None,
     ) -> None:
-        """Rerun one evaluation cell through
-        ``agents test`` and inspect it.
-
-        Reuses the Development tab's own ``agents test``/Trace Inspector
-        machinery unmodified -- an evaluation cell's rerun command is
-        byte-for-byte a plain ``agents test`` invocation
-        (docs/specs/agent_evaluation.md Sec 8/Sec 10), so this handler
-        launches exactly that, then opens the same ``TraceInspectorDialog``
-        Inspect Trace already uses, rather than inventing a second
-        inspection path. Recorded cells use their archived source and settings.
-        """
+        """Confirm archived execution before launching Agent Lab and Trace Inspector."""
         if self._proc is not None and self._proc.state() != QProcess.NotRunning:
             return
         effective_ticks = ticks if ticks is not None else (self._evaluation_ticks or 200)
@@ -1194,7 +1186,33 @@ class AgentDesigner(QMainWindow):
             str(effective_ticks),
         ]
         if recorded_cell is not None:
-            arguments = recorded_rerun_arguments(*recorded_cell)
+            try:
+                (first, first_revision), (second, second_revision) = recorded_cell_archives(*recorded_cell)
+            except (ArtifactReadError, KeyError, OSError, TypeError, ValueError) as exc:
+                QMessageBox.information(self, "Agent Lab Reproduction Unavailable", str(exc))
+                return
+            confirmation = QMessageBox(self)
+            confirmation.setIcon(QMessageBox.Warning)
+            confirmation.setWindowTitle("Run Archived Python in Agent Lab?")
+            confirmation.setTextFormat(Qt.PlainText)
+            confirmation.setText(
+                f"Seat A  {first}\n{first_revision}\n\nSeat B  {second}\n{second_revision}"
+            )
+            confirmation.setInformativeText(
+                "This runs archived Python source that may differ from the installed revisions. "
+                "Identity verification checks which code will run. Code safety is unverified, "
+                "and execution is unsandboxed with your permissions. Proceed only if you trust both agents."
+            )
+            confirmation.setStandardButtons(QMessageBox.Yes | QMessageBox.Cancel)
+            confirmation.button(QMessageBox.Yes).setText("Run Archived Python")
+            confirmation.setDefaultButton(QMessageBox.Cancel)
+            confirmation.setEscapeButton(QMessageBox.Cancel)
+            if confirmation.exec() != QMessageBox.Yes:
+                return
+            arguments = [
+                *recorded_rerun_arguments(*recorded_cell),
+                "--confirmed-revisions", first_revision, second_revision,
+            ]
         try:
             command = build_agents_command("test", arguments)
         except FileNotFoundError as exc:

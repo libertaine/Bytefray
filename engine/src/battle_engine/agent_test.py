@@ -1049,15 +1049,22 @@ def _parser() -> argparse.ArgumentParser:
             "v2 Python agents. Recorded in the match's result/replay artifacts."
         ),
     )
-    parser.add_argument("--evaluation", type=Path, help="evaluation.json for a recorded cell")
+    parser.add_argument(
+        "--evaluation", type=Path, help=(
+            "evaluation.json for a recorded cell. Runs archived Python revisions, which may "
+            "differ from installed source. Identity verification checks which code will run. "
+            "Code safety is unverified and execution is unsandboxed. Proceed only if you trust both agents."
+        ),
+    )
     parser.add_argument("--cell", help="schedule ID of the completed recorded cell to reproduce")
+    parser.add_argument("--confirmed-revisions", nargs=2, help=argparse.SUPPRESS)
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
-    if args.evaluation is not None or args.cell is not None:
+    if args.evaluation is not None or args.cell is not None or args.confirmed_revisions is not None:
         if args.evaluation is None or args.cell is None:
             parser.error("--evaluation and --cell must be used together")
         if any(value is not None for value in (
@@ -1070,6 +1077,10 @@ def main(argv: list[str] | None = None) -> int:
             recorded_outcome = reproduce_cell(
                 args.evaluation, args.cell, timeout=args.timeout or DEFAULT_AGENT_TIMEOUT,
                 trace=args.trace,
+                confirmed_revisions=(
+                    (args.confirmed_revisions[0], args.confirmed_revisions[1])
+                    if args.confirmed_revisions is not None else None
+                ),
             )
         except AgentTestError as exc:
             _print_tool_error(args.cell, exc)

@@ -54,14 +54,12 @@ without merging.
   uses a 512-cell arena even when the evaluation used 256 or 1,024 cells.
   Use the printed CLI rerun command to retain the arena size.
   [Alpha 4 limitations](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md#qualification-and-limitations)
-- **Pending PR #31 product corrections.** Parameter validation will apply
-  declared defaults, then the selected preset, then explicit overrides.
-  Designer and CLI reproduction will use the recorded evaluation cell and
-  verify the resulting replay fingerprint. The execution disclosure and
-  source identity checks remain pending. The disclosure needs to explain
-  that archived Python runs with the invoking user's permissions. The
-  identity checks need to bind the restored source to the recorded result
-  before either entrant runs.
+- **Development maintenance in PR #31.** Parameter validation applies declared
+  defaults, then the selected preset, then explicit overrides. Designer and
+  CLI reproduce the recorded cell and verify the replay fingerprint. Designer
+  discloses unsandboxed archived Python execution and asks for confirmation.
+  Reproduction binds both restored sources to the recorded result before
+  either entrant runs. Alpha 4 remains the published preview.
   [PR #31](https://github.com/libertaine/Bytefray/pull/31)
 - **Entrant IDs in results.** `bytefray run` and `bytefray agents test`
   record physical slot IDs in `winner` and `score`. Tournament results

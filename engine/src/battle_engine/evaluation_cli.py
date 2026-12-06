@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shlex
 import sys
 from collections.abc import Sequence
@@ -103,8 +104,19 @@ def recorded_rerun_arguments(evaluation_path: Path, schedule_id: str) -> list[st
     return ["--evaluation", evaluation_path.as_posix(), "--cell", schedule_id]
 
 
-def recorded_rerun_command(evaluation_path: Path, schedule_id: str) -> str:
-    return shlex.join(["bytefray", "agents", "test", *recorded_rerun_arguments(evaluation_path, schedule_id)])
+def recorded_rerun_command(
+    evaluation_path: Path, schedule_id: str, *, powershell: bool | None = None,
+) -> str:
+    cli = ["bytefray", "agents", "test"]
+    arguments = recorded_rerun_arguments(evaluation_path, schedule_id)
+    if powershell is None:
+        powershell = sys.platform == "win32"
+    if powershell:
+        evaluation_flag, path, cell_flag, cell = arguments
+        path = re.sub(r"['‘’]", lambda match: match[0] * 2, path)
+        cell = re.sub(r"['‘’]", lambda match: match[0] * 2, cell)
+        return f"bytefray agents test {evaluation_flag} '{path}' {cell_flag} '{cell}'"
+    return shlex.join([*cli, *arguments])
 
 
 def rerun_command(

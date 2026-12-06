@@ -868,6 +868,25 @@ def test_restore_round_trip_matches_original_fingerprint(tmp_path: Path) -> None
     assert restored_fingerprint == original_fingerprint
 
 
+@pytest.mark.parametrize("component", ["store", "snapshot", "files"])
+def test_restore_rejects_links_to_otherwise_valid_archives(tmp_path: Path, component: str) -> None:
+    agent_dir = _make_agent(tmp_path / "agent")
+    store = tmp_path / "store"
+    result = archive_agent_revision(agent_dir, store_root=store)
+    assert result.agent_revision_id is not None
+    revision_id = result.agent_revision_id
+    snapshot = store / revision_id
+    path = {"store": store, "snapshot": snapshot, "files": snapshot / "files"}[component]
+    moved = path.rename(tmp_path / "moved")
+    _make_directory_link(path, moved)
+
+    target = tmp_path / "restore-target"
+    assert not verify_revision(store, revision_id)
+    with pytest.raises(RevisionRestoreError, match="archive containment violation"):
+        restore_revision(store, revision_id, target, require_complete=True)
+    assert not target.exists()
+
+
 def test_restore_refuses_nonempty_target_without_force(tmp_path: Path) -> None:
     agent_dir = _make_agent(tmp_path / "agent")
     store = tmp_path / "store"

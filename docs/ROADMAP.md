@@ -46,11 +46,14 @@ work and the Microsoft runtime renewal procedure.
 
 ## Development direction
 
-The product corrections in [PR #31](https://github.com/libertaine/Bytefray/pull/31)
-await integration. They cover effective parameter validation defaults and
-exact reproduction of recorded evaluation cells. The archived-source
-execution disclosure and pre-execution source identity verification also
-remain pending. [Future Plans](FUTURE_PLANS.md#deferred-product-and-platform-items)
+The development corrections in PR #31 apply effective parameter values during
+validation and reproduce recorded evaluation cells at their original arena
+size. Designer asks for confirmation before running archived Python. Both
+Designer and CLI reproduction require complete identity evidence for both
+entrants before either runs. These corrections are intended for the next
+maintenance and reliability preview, Alpha 5. Alpha 4 remains the published
+preview. [PR #31](https://github.com/libertaine/Bytefray/pull/31) ·
+[Agent Lab](AGENT_LAB.md#inspecting-a-regression)
 
 Use the ten-agent roster to help participants build a first agent, follow a
 match and share feedback. Human authoring and viewing sessions can identify

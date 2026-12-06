@@ -1131,17 +1131,27 @@ def test_designer_present_evaluation_result_opens_results_dialog(monkeypatch, tm
 
 
 @pytest.mark.gui
+@pytest.mark.parametrize("action", ["cancel", "run", "incomplete"])
 def test_designer_evaluation_test_in_agent_lab_uses_recorded_cell(
-    monkeypatch, tmp_path
+    monkeypatch, tmp_path, action,
 ):
     _make_app()
+    from battle_engine.evaluation_history import adapt_any
+    from PySide6.QtWidgets import QMessageBox
+
     from app.agent_designer import AgentDesigner
 
-    monkeypatch.setenv("BYTEFRAY_ROOT", str(tmp_path / "data"))
+    state_path = _run_real_evaluation(tmp_path, baseline=False)
+    monkeypatch.setenv("BYTEFRAY_ROOT", str(tmp_path))
+    summary = adapt_any(state_path)
+    cell = next(cell for cell in summary.cells if cell.orientation.value == "opponent_first")
+    first_revision = cell.opponent_agent_revision_id.value
+    second_revision = summary.candidate_agent_revision_id.value
     designer = AgentDesigner()
     try:
         designer._evaluation_ticks = 999  # selected-cell ticks must win over stale state
         captured = {}
+        workflow_before = designer._active_workflow
 
         class _FakeProc:
             def start(self):
@@ -1154,11 +1164,46 @@ def test_designer_evaluation_test_in_agent_lab_uses_recorded_cell(
 
         monkeypatch.setattr(designer, "_start_process", _fake_start_process)
 
+        def _confirm(message):
+            captured["confirmed"] = True
+            assert "Seat A  opponent" in message.text()
+            assert "Seat B  candidate" in message.text()
+            assert first_revision in message.text()
+            assert second_revision in message.text()
+            disclosure = message.informativeText()
+            assert "archived Python" in disclosure
+            assert "may differ from the installed revisions" in disclosure
+            assert "Code safety is unverified" in disclosure
+            assert "unsandboxed" in disclosure
+            assert "trust both agents" in disclosure
+            assert message.defaultButton() == message.button(QMessageBox.Cancel)
+            assert message.escapeButton() == message.button(QMessageBox.Cancel)
+            assert "command" not in captured
+            return QMessageBox.Yes if action == "run" else QMessageBox.Cancel
+
+        monkeypatch.setattr(QMessageBox, "exec", _confirm)
+        if action == "incomplete":
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            del state["planned_identities"]["candidate"]["local_source_fingerprint"]
+            state_path.write_text(json.dumps(state), encoding="utf-8")
+            monkeypatch.setattr(
+                QMessageBox, "information",
+                lambda _parent, _title, message: captured.update(diagnostic=message),
+            )
         designer._on_evaluation_test_in_agent_lab(
-            "candidate", "opponent", 7, 40, "opponent_first",
-            (tmp_path / "evaluation.json", "saved-cell"),
+            "candidate", "opponent", cell.seed, summary.ticks, "opponent_first",
+            (state_path, cell.schedule_id),
         )
 
+        if action != "run":
+            if action == "incomplete":
+                assert "source identity" in captured["diagnostic"]
+                assert set(captured) == {"diagnostic"}
+            else:
+                assert captured == {"confirmed": True}
+            assert designer._active_workflow == workflow_before
+            return
+        assert captured["confirmed"]
         assert captured["label"] == "AgentLabTest"
         assert captured["started"] is True
         assert designer._active_workflow == "evaluation_agent_lab_test"
@@ -1166,9 +1211,12 @@ def test_designer_evaluation_test_in_agent_lab_uses_recorded_cell(
         test_index = command.index("test")
         assert command[test_index + 1 :] == [
             "--evaluation",
-            (tmp_path / "evaluation.json").as_posix(),
+            state_path.as_posix(),
             "--cell",
-            "saved-cell",
+            cell.schedule_id,
+            "--confirmed-revisions",
+            first_revision,
+            second_revision,
         ]
         assert designer._test_agent_id == "opponent"
     finally:

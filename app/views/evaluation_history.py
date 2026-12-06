@@ -133,7 +133,7 @@ _EMPTY_HISTORY_EXPLANATION = (
 )
 
 _RECORDED_AGENT_LAB_TOOLTIP = (
-    "Reruns the recorded match settings using archived agent revisions."
+    "Reruns the recorded match settings by executing Python from archived agent revisions."
 )
 
 
