@@ -54,7 +54,7 @@ $env:Path = "$env:LOCALAPPDATA\Programs\Bytefray 6 Alpha\bin\bytefray;$env:Path"
 bytefray --version
 ```
 
-The output starts with `Bytefray 6.0.0-alpha.4 (package 6.0.0a4)`.
+The output starts with `Bytefray 6.0.0-alpha.5 (package 6.0.0a5)`.
 
 - The change lasts only for the current PowerShell session. Every new
   PowerShell window needs the `$env:Path` line again. Nothing is saved to your
@@ -68,7 +68,7 @@ The output starts with `Bytefray 6.0.0-alpha.4 (package 6.0.0a4)`.
   & "$env:LOCALAPPDATA\Programs\Bytefray 6 Alpha\bin\bytefray\bytefray.exe" --version
   ```
 
-- If the version is not 6.0.0-alpha.4, another `bytefray` comes first, such as
+- If the version is not 6.0.0-alpha.5, another `bytefray` comes first, such as
   an activated virtual environment. `(Get-Command bytefray).Source` shows which
   one runs.
 - Python wheel users don't need this line. Activating the virtual environment

@@ -15,20 +15,21 @@ work and the Microsoft runtime renewal procedure.
 | Classic retirement and Alpha 1 | Published the standalone Active Sensing preview after the last Classic preview, 5.1.0-alpha.1. Historical Classic artifacts remain readable. [Classic retirement](releases/CLASSIC_RULESET_RETIREMENT.md) · [Alpha 1 notes](releases/BYTEFRAY_6_0_0_ALPHA_1_RELEASE_NOTES.md) |
 | Alpha 2 | Integrated Arena Broadcast, tactical feedback and bundled Spectator 0.1.0-alpha.2. [Alpha 2 notes](releases/BYTEFRAY_6_0_0_ALPHA_2_RELEASE_NOTES.md) |
 | Grand Tournament and Alpha 3 | Completed the [Grand Tournament](research/agent_r1/AGENT_R1_GRAND_TOURNAMENT_REPORT.md) and published ten official Active Sensing sample agents: three teaching starters, Practice Hunter and six competitive agents. Designer's **View Last Match** launches the bundled Spectator 0.1.0-alpha.2 for eligible matches. Alpha 3 is the rollback release for Alpha 4. [Alpha 3 notes](releases/BYTEFRAY_6_0_0_ALPHA_3_RELEASE_NOTES.md) |
-| Spectator Alpha 3 and Bytefray Alpha 4 | Published [Spectator 0.1.0-alpha.3](https://github.com/libertaine/Bytefray-Spectator/releases/tag/v0.1.0-alpha.3) separately and bundled it in the current [Bytefray preview](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.4). The adaptive Broadcast roster shows full rows up to seven processes, compact rows up to twelve, and a count beyond that. It supports hover and pinned process highlighting. Alpha 4 also closed the AUTHOR-R0–R3 cycle and shipped the authoring improvements, multi-arena evaluation and richer headless replay output. [Alpha 4 notes](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md) |
+| Spectator Alpha 3 and Bytefray Alpha 4 | Published [Spectator 0.1.0-alpha.3](https://github.com/libertaine/Bytefray-Spectator/releases/tag/v0.1.0-alpha.3) separately and bundled it in [Bytefray 6.0.0-alpha.4](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.4). The adaptive Broadcast roster shows full rows up to seven processes, compact rows up to twelve, and a count beyond that. It supports hover and pinned process highlighting. Alpha 4 also closed the AUTHOR-R0–R3 cycle and shipped the authoring improvements, multi-arena evaluation and richer headless replay output. Alpha 4 is the rollback release for Alpha 5. [Alpha 4 notes](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md) |
+| Alpha 5 maintenance and reliability | Published [Bytefray 6.0.0-alpha.5](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.5) as the current experimental preview. Applies effective parameter defaults, presets and overrides during validation; reproduces recorded evaluation cells at 256, 512 and 1,024 cells in Designer and CLI with replay fingerprint verification; verifies both archived source identities before execution; prompts before running archived Python in Designer; restores the complete MIT license; and retains bundled Spectator 0.1.0-alpha.3. [Alpha 5 notes](releases/BYTEFRAY_6_0_0_ALPHA_5_RELEASE_NOTES.md) |
 | Maintenance | Integrated the W7 Replay History fix and closed its X11 qualification issue. Closed the superseded historical PRs. Integrated and verified pytest evidence protection on development through [PR #32](https://github.com/libertaine/Bytefray/pull/32), resolved [Issue #4](https://github.com/libertaine/Bytefray/issues/4), and closed the superseded [PR #5](https://github.com/libertaine/Bytefray/pull/5) without merging. Alpha 3 shipped the export corrections tracked as MAINT-X1 and MAINT-X2. Restored the complete MIT license text on development. [W7 integration](https://github.com/libertaine/Bytefray/pull/14) · [X11 qualification](https://github.com/libertaine/Bytefray/issues/7) · [MIT restoration](https://github.com/libertaine/Bytefray/pull/28) |
 
 ## Platform qualification and accepted limitations
 
-- **Published Alpha 4 Designer replay.** **Test in Agent Lab** uses a 512-cell
-  arena for recorded evaluations that used 256 or 1,024 cells. The printed
-  CLI rerun command retains the original arena size.
-  [Alpha 4 limitations](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md#qualification-and-limitations)
-- **Windows x86-64** is the primary desktop target. Alpha 4 has Windows Sandbox
-  installer evidence and owner hands-on acceptance. The release notes record
-  the four diagnosed harness failures that preceded the accepted 322/322 run
-  and explain session-local CLI setup for installer users.
-  [Alpha 4 qualification](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md#qualification-and-limitations)
+- **Windows x86-64** is the primary desktop target. Alpha 5 passed automated
+  Windows qualification and owner-confirmed acceptance across all 13 Windows
+  lifecycle and hands-on criteria (clean install, Alpha 4 upgrade and data
+  preservation, Classic side-by-side, repair, uninstall, CLI/Designer
+  workflows and bundled Spectator launch). Python agent execution is not
+  sandboxed. Microsoft runtime redistribution (`14.51.36247.0`, terms
+  `BYTEFRAY-6.0-MSVC-RUNTIME-TERMS-1`) expires January 13, 2027 at 17:00 UTC
+  and renewal remains unverified.
+  [Alpha 5 qualification](releases/BYTEFRAY_6_0_0_ALPHA_5_RELEASE_NOTES.md#qualification-compatibility-and-limitations)
 - **Linux x86-64** has headless wheel checks, hosted Designer X11 smoke under
   Xvfb, and WSL2 Spectator coverage including software rendering. Native
   Ubuntu desktop, GPU, audio, timing and hands-on qualification remain
@@ -45,15 +46,6 @@ work and the Microsoft runtime renewal procedure.
   [Grand Tournament](research/agent_r1/AGENT_R1_GRAND_TOURNAMENT_REPORT.md) · [Frozen science qualification](releases/FROZEN_SCIENCE_QUALIFICATION.md)
 
 ## Development direction
-
-The development corrections in PR #31 apply effective parameter values during
-validation and reproduce recorded evaluation cells at their original arena
-size. Designer asks for confirmation before running archived Python. Both
-Designer and CLI reproduction require complete identity evidence for both
-entrants before either runs. These corrections are intended for the next
-maintenance and reliability preview, Alpha 5. Alpha 4 remains the published
-preview. [PR #31](https://github.com/libertaine/Bytefray/pull/31) ·
-[Agent Lab](AGENT_LAB.md#inspecting-a-regression)
 
 Use the ten-agent roster to help participants build a first agent, follow a
 match and share feedback. Human authoring and viewing sessions can identify

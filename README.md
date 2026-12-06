@@ -13,18 +13,19 @@ You write the agents: they maneuver, inspect, and rewrite memory while defending
 
 ## Bytefray 6 Alpha
 
-**Bytefray 6.0.0-alpha.4 (Candidate)** is the current experimental preview line for Windows x64 and Python 3.11–3.14. Its supported Ruleset is **Active Sensing (Alpha)** (`bytefray-rules-6-alpha1`): passive enemy visibility is disabled, so an agent must spend actions on `SENSE` and `READ` to locate opponents, disrupt enemy processes, defend its 8-cell core, and capture the enemy core. See the authoritative [Active Sensing Rules](docs/RULES_ACTIVE_SENSING.md) and the 10-step [Newcomer Quick Start](docs/QUICK_START.md).
+**Bytefray 6.0.0-alpha.5** is the current experimental preview line for Windows x64 and Python 3.11–3.14. Its supported Ruleset is **Active Sensing (Alpha)** (`bytefray-rules-6-alpha1`): passive enemy visibility is disabled, so an agent must spend actions on `SENSE` and `READ` to locate opponents, disrupt enemy processes, defend its 8-cell core, and capture the enemy core. See the authoritative [Active Sensing Rules](docs/RULES_ACTIVE_SENSING.md) and the 10-step [Newcomer Quick Start](docs/QUICK_START.md).
 
 | Release | What it is |
 | --- | --- |
-| **Bytefray 6.0.0-alpha.4 (Candidate)** | Developer experience modernization (`6.0.0a4`): authoritative Active Sensing rules, tested 10-step Quick Start, multi-arena evaluation (`256`/`512`/`1024`), enriched headless replay, five developer-facing defect fixes, and bundled **Bytefray Spectator 0.1.0-alpha.3**. Upgrades Alpha 1–3 in place. See the [candidate release notes](docs/releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md). |
+| **Bytefray 6.0.0-alpha.5** | Maintenance and reliability preview (`6.0.0a5`): corrects parameter validation and reproduces recorded evaluations at their original arena sizes. Designer asks before running archived Python. Both source identities and the replay fingerprint are checked. Includes the complete MIT license and Spectator 0.1.0-alpha.3. Upgrades Alpha 1–4 in place. [Download Alpha 5](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.5) · [Alpha 5 release notes](docs/releases/BYTEFRAY_6_0_0_ALPHA_5_RELEASE_NOTES.md) |
+| **Bytefray 6.0.0-alpha.4** | Rollback release for Alpha 5: introduced the developer-experience modernization and Spectator 0.1.0-alpha.3. [Download Alpha 4](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.4) |
 | **Bytefray 6.0.0-alpha.3** | Rollback release for the 6 Alpha line: introduced the ten official Active Sensing sample agents. [Download Alpha 3](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.3). |
 | **Bytefray 6.0.0-alpha.2** | Earlier 6 Alpha release with Arena Broadcast and tactical feedback. [Download Alpha 2](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.2). |
 | **Bytefray 5.1.0-alpha.1** | Historical Classic preview and the last release that runs the **Classic** Ruleset (`bytefray-rules-4`). Keep it installed if you want Classic: 6 Alpha installs side by side and leaves it untouched. |
 | **Bytefray 5.0.0** | Historical stable release (Classic). See the [stable `main` branch](https://github.com/libertaine/Bytefray/tree/main). |
 | **Bytefray Spectator 0.1.0-alpha.3** | Standalone Godot viewer bundled in the Windows installer and available separately for Windows/Linux wheel users ([Spectator v0.1.0-alpha.3](https://github.com/libertaine/Bytefray-Spectator/releases/tag/v0.1.0-alpha.3)). Adds the adaptive Broadcast Squad Roster (all processes shown), tactical action verbs, three-tick activity trails, and hover/pin arena process highlighting. |
 
-Component versions and compatibility boundaries are listed in the [6.0.0-alpha.4 compatibility record](docs/releases/BYTEFRAY_6_0_0_ALPHA_4_COMPATIBILITY.md).
+Component versions and compatibility boundaries are listed in the [6.0.0-alpha.5 compatibility record](docs/releases/BYTEFRAY_6_0_0_ALPHA_5_COMPATIBILITY.md).
 
 Bytefray 6 Alpha bundles ten official sample agents: three teaching starters (`v6_window_scout`, `v6_watchful_keeper`, `v6_roaming_reacquirer`), one practice opponent (`v6_practice_hunter`), and six competitive samples (`v6_lattice_architect`, `r0n_kudzu`, `r0n_mirage`, `r0n_riposte`, `v6_mirage_weaver`, `v6_pyre_berserker`). Lattice Architect won the [Grand Tournament](docs/research/agent_r1/AGENT_R1_GRAND_TOURNAMENT_REPORT.md) overall, and Kudzu won the 256-cell division. See the [agent authoring guide](docs/AGENT_AUTHORING.md#learning-from-the-bundled-agents) for agent IDs, strategies, and known weaknesses.
 
@@ -45,8 +46,8 @@ With Bytefray, you can:
 
 ## Downloads
 
-**Experimental Preview: [Bytefray 6.0.0-alpha.4](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.4)** (rollback: [6.0.0-alpha.3](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.3)):
-On Windows, download the `Windows-x64-Setup.exe` installer from the [6.0.0-alpha.4 release](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.4). It needs no administrator rights, Python, or Godot, and includes Agent Designer, the CLI, the Pygame replay viewer, and **Bytefray Spectator**. Python users on Windows or Linux can install the `.whl` wheel (`Python 3.11–3.14`; Bytefray is not published on PyPI) and optionally pair it with the standalone Windows or Linux executable from [Bytefray Spectator v0.1.0-alpha.3](https://github.com/libertaine/Bytefray-Spectator/releases/tag/v0.1.0-alpha.3).
+**Experimental Preview: [Bytefray 6.0.0-alpha.5](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.5)** (rollback: [6.0.0-alpha.4](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.4)):
+On Windows, download the `Windows-x64-Setup.exe` installer from the [6.0.0-alpha.5 release](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.5). It needs no administrator rights, Python, or Godot, and includes Agent Designer, the CLI, the Pygame replay viewer, and **Bytefray Spectator**. Python users on Windows or Linux can install the `.whl` wheel (`Python 3.11–3.14`; Bytefray is not published on PyPI) and optionally pair it with the standalone Windows or Linux executable from [Bytefray Spectator v0.1.0-alpha.3](https://github.com/libertaine/Bytefray-Spectator/releases/tag/v0.1.0-alpha.3).
 
 **Historical Stable: [Bytefray 5.0.0](https://github.com/libertaine/Bytefray/releases/tag/v5.0.0)** (Classic) ·
 **Classic Preview: [Bytefray 5.1.0-alpha.1](https://github.com/libertaine/Bytefray/releases/tag/v5.1.0-alpha.1)** ·
@@ -68,8 +69,7 @@ For the complete 10-step walkthrough — including a valid typed `agent.yaml` wi
 
 ### 1. Install
 
-**Windows:** run `Bytefray-6.0.0-alpha.4-Windows-x64-Setup.exe` (see
-**Downloads**), then open **Bytefray Agent Designer (6 Alpha)** from the Start
+**Windows:** run `Bytefray-6.0.0-alpha.5-Windows-x64-Setup.exe` (see **Downloads**), then open **Bytefray Agent Designer (6 Alpha)** from the Start
 Menu. The installer is not code-signed, so Windows SmartScreen will warn you
 first; [INSTALL.md](INSTALL.md) explains what it installs and where. The
 installer does not change `PATH`. To use the `bytefray` command from the
@@ -88,14 +88,13 @@ checking which `bytefray` runs, see
 
 **Python wheel (Windows or Linux, Python 3.11–3.14):**
 
-Check the [release list](https://github.com/libertaine/Bytefray/releases) for the
-current Alpha preview before choosing a wheel.
+Check the [release list](https://github.com/libertaine/Bytefray/releases) for the current Alpha preview before choosing a wheel.
 
 ```bash
 python -m venv .venv
 # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 # Linux (bash/sh):    source .venv/bin/activate
-python -m pip install "bytefray-6.0.0a4-py3-none-any.whl[replay,designer]"
+python -m pip install "bytefray-6.0.0a5-py3-none-any.whl[replay,designer]"
 ```
 
 The activated virtual environment provides the `bytefray` command. Activate it

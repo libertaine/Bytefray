@@ -1,8 +1,12 @@
 # Bytefray Future Plans
 
 Bytefray Alpha 3 established the ten-agent Active Sensing roster and the
-Grand Tournament baseline. The current [Alpha 4 preview](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md)
-improves the authoring workflow and bundles Spectator 0.1.0-alpha.3.
+Grand Tournament baseline. Alpha 4 modernized the authoring workflow and
+bundled Spectator 0.1.0-alpha.3, and the published
+[Alpha 5 preview](releases/BYTEFRAY_6_0_0_ALPHA_5_RELEASE_NOTES.md) delivers
+the maintenance and reliability fixes (effective parameter validation, exact
+non-default arena reproduction, archived Python confirmation and identity
+verification, and the complete MIT license).
 The [Roadmap](ROADMAP.md) records delivered milestones and qualification.
 Pytest evidence protection is integrated and verified on development.
 [PR #32](https://github.com/libertaine/Bytefray/pull/32) resolved
@@ -50,17 +54,6 @@ without merging.
   direction and the engine uses the clamped displacement.
   [Alpha 3 limitations](releases/BYTEFRAY_6_0_0_ALPHA_3_RELEASE_NOTES.md) ·
   [Agent maintenance backlog](research/agent_r1/AGENT_R1_MAINTENANCE_BACKLOG.md)
-- **Designer evaluation replay.** In published Alpha 4, **Test in Agent Lab**
-  uses a 512-cell arena even when the evaluation used 256 or 1,024 cells.
-  Use the printed CLI rerun command to retain the arena size.
-  [Alpha 4 limitations](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md#qualification-and-limitations)
-- **Development maintenance in PR #31.** Parameter validation applies declared
-  defaults, then the selected preset, then explicit overrides. Designer and
-  CLI reproduce the recorded cell and verify the replay fingerprint. Designer
-  discloses unsandboxed archived Python execution and asks for confirmation.
-  Reproduction binds both restored sources to the recorded result before
-  either entrant runs. Alpha 4 remains the published preview.
-  [PR #31](https://github.com/libertaine/Bytefray/pull/31)
 - **Entrant IDs in results.** `bytefray run` and `bytefray agents test`
   record physical slot IDs in `winner` and `score`. Tournament results
   use discovery IDs. A future schema revision would be needed to unify them.
@@ -78,7 +71,7 @@ The recorded release gate for the Visual Studio Community 2026 18.11.1 grant
 expires **January 13, 2027, at 17:00 UTC**. It is based on the installed
 Community instance's recorded `expirationDate` and the terms and runtime
 inventory used for the Windows installer. Renewal remains unverified.
-[Alpha 4 release notes](releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md) ·
+[Alpha 5 release notes](releases/BYTEFRAY_6_0_0_ALPHA_5_RELEASE_NOTES.md) ·
 [Runtime pin](../tools/msvc_runtime.json)
 
 1. The owner updates the licensed Stable-channel Community 2026 instance
