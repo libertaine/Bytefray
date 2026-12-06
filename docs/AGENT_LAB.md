@@ -57,6 +57,11 @@ schema-1 file is never rewritten. Any other version is rejected with
 
 ### Validation traces
 
+Validation uses declared defaults. Pass `--preset NAME` and repeat
+`--param KEY=VALUE` to check a particular configuration, with overrides taking
+precedence over preset values. Successful validation displays the effective
+parameters delivered to `reset()`.
+
 `bytefray agents validate <agent-id> --trace-path <file>` writes a
 schema-2 trace of its dry run. Earlier releases wrote schema 1 here,
 recasting the API v2 observation into API v1 fields such as `register_a`
@@ -638,8 +643,8 @@ comparison: 2 improved, 1 regressed, 6 unchanged, 1 inconclusive (of 20 matched 
 regressions:
   opponent=v6_lattice_architect seed=4 orientation=opponent_first placement=seed_4
     candidate: loss  baseline: tie
-    rerun candidate: bytefray agents test v6_lattice_architect --opponent my_agent_v2 --seed 4 --ticks 200
-    rerun baseline:  bytefray agents test v6_lattice_architect --opponent my_agent_v1 --seed 4 --ticks 200
+    rerun candidate: bytefray agents test --evaluation path/to/evaluation.json --cell <candidate-schedule-id>
+    rerun baseline:  bytefray agents test --evaluation path/to/evaluation.json --cell <baseline-schedule-id>
 ```
 
 `improved`/`regressed`/`unchanged` come from one deterministic rule: the
@@ -757,22 +762,28 @@ concentration metrics, a combined behavioral-distance scalar, clustering).
 
 ### Inspecting a regression
 
-Every regressed (or otherwise interesting) cell comes with the exact
-command to reproduce it, because an evaluation cell's inputs (candidate,
-opponent, seed, ticks) are the *entire* input `agents test` needs —
-there's no separate match-configuration surface for the two to disagree
-about:
+A completed regression cell comes with a command that selects it by schedule ID.
+Designer’s **Test in Agent Lab** uses the same command. It uses the recorded
+arena, orientation, seed, tick limit, weights, effective parameters and verified
+archived agent revisions. Keep the original result, replay, and revision files
+available. The catalog’s live agent folders are unaffected.
+
+Reproduction runs archived Python source, which may differ from the installed
+revision. Both entrants must have complete source identity and archive evidence.
+Verification establishes which code will run. Code safety is unverified, and
+the agents run unsandboxed with your permissions. Proceed only when you trust
+both agents. Designer shows both agent IDs and archive revisions and asks you
+to confirm. The CLI runs without a prompt, including in automation.
+
+Generated commands use PowerShell quoting on Windows and POSIX shell quoting
+on Linux and macOS. Historical cells with insufficient evidence can still
+be inspected as replays when their replay artifacts are available.
 
 ```bash
-bytefray agents test my_agent_v2 --opponent opponent_b --seed 4 --ticks 200
+bytefray agents test --evaluation path/to/evaluation.json --cell <schedule-id>
 bytefray agents inspect <printed-run-dir>
 ```
 
-(For a `candidate_first` cell, as here; an `opponent_first` cell's printed
-rerun command has the opponent and candidate positions swapped, as shown
-above.) This is the same `agents test`/`agents inspect` loop described
-earlier in this document — evaluation doesn't add a second tracing
-mechanism.
 Bulk evaluation itself always runs **untraced and unsupervised**
 (no `trace.jsonl`, no timeout) because tracing/supervision cost real wall
 time per match and most of a matrix's cells are never the ones you need

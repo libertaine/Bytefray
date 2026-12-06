@@ -78,11 +78,8 @@ The output starts with `Bytefray 6.0.0-alpha.4 (package 6.0.0a4)`.
 
 ## Historical Stable Windows Installer (Bytefray 5.0.0 — Classic)
 
-Download the Windows installer, `Bytefray-Setup-<version>.exe`, from the
-[current release](https://github.com/libertaine/Bytefray/releases) (see the
-"Windows" section of [README.md](README.md#windows) for the exact current
-filename and download link, which is kept up to date on every release). It
-installs four onedir applications beneath `C:\Program Files\Bytefray\bin`:
+Follow the **Historical Stable** entry in the [release downloads](README.md#downloads)
+to find the Windows installer for Bytefray 5.0.0. It installs four onedir applications beneath `C:\Program Files\Bytefray\bin`:
 `bytefray`, `bytefray-cli`, `bytefray-agent-designer`, and
 `bytefray-replay-viewer`. The v0.1 `match-runner` command was removed in
 v0.3; use `bytefray-replay-viewer` (or
@@ -116,14 +113,13 @@ The installed executables remain available by their full paths, for example:
 & 'C:\Program Files\Bytefray\bin\bytefray-replay-viewer\bytefray-replay-viewer.exe'
 ```
 
-## Portable Windows applications
+## Historical portable Windows applications
 
-Download the portable application archive, `bytefray-<version>-windows.zip`,
-from the [current release](https://github.com/libertaine/Bytefray/releases)
-(see the "Windows" section of [README.md](README.md#windows) for the exact
-current filename and download link) and extract the entire archive; do not
-copy only the top-level executables, since their adjacent DLLs, Qt plugins,
-and resources are required.
+For releases that include a portable archive, download it from the
+[matching release](https://github.com/libertaine/Bytefray/releases) and
+extract the entire archive so the executables have their adjacent DLLs, Qt
+plugins, and resources. Use the [Alpha installer](#windows-bytefray-6-alpha-current-experimental-preview)
+for the current preview.
 
 Each of the four extracted applications (`bytefray`, `bytefray-cli`,
 `bytefray-agent-designer`, `bytefray-replay-viewer`) is self-contained and, with
@@ -151,8 +147,7 @@ same process and therefore already shares its own adjacent data directory.
 ## Python wheel on Windows
 
 Python users can install the release wheel into an isolated environment (see
-the "Python" section of [README.md](README.md#python) for the exact current
-wheel filename and download link):
+the [release downloads](README.md#downloads) for the current wheel):
 
 ```powershell
 py -3.13 -m venv .venv

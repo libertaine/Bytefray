@@ -132,9 +132,8 @@ _EMPTY_HISTORY_EXPLANATION = (
     "and click \"Evaluate…\"."
 )
 
-_HISTORICAL_AGENT_LAB_TOOLTIP = (
-    "Reruns the selected seed, ticks, and orientation against the currently "
-    "installed agents. Historical agent source is not restored."
+_RECORDED_AGENT_LAB_TOOLTIP = (
+    "Reruns the recorded match settings by executing Python from archived agent revisions."
 )
 
 
@@ -599,7 +598,7 @@ class EvaluationComparisonDialog(QDialog):
       resolves a cell at all -- no action is ever enabled for one.
     """
 
-    testInAgentLabRequested = Signal(str, str, int, int, str)
+    testInAgentLabRequested = Signal(str, str, int, int, str, object)
     openReplayRequested = Signal(object)
 
     def __init__(self, result, parent: QWidget | None = None) -> None:
@@ -701,7 +700,7 @@ class EvaluationComparisonDialog(QDialog):
         actionsRow.addWidget(self.sideLabel)
         actionsRow.addWidget(self.sideCombo)
         self.testAgentLabButton = QPushButton("Test in Agent Lab")
-        self.testAgentLabButton.setToolTip(_HISTORICAL_AGENT_LAB_TOOLTIP)
+        self.testAgentLabButton.setToolTip(_RECORDED_AGENT_LAB_TOOLTIP)
         if self._group_comparison:
             self.testAgentLabButton.setToolTip(
                 "Agent Lab reruns only pairwise cells. Group cells remain available through Open Replay."
@@ -949,6 +948,7 @@ class EvaluationComparisonDialog(QDialog):
             cell.seed,
             summary.ticks,
             orientation,
+            (summary.location.evaluation_json_path, cell.schedule_id),
         )
 
     def _on_open_replay(self) -> None:
@@ -1057,7 +1057,7 @@ class EvaluationHistoryDialog(QDialog):
     see the module docstring.
     """
 
-    testInAgentLabRequested = Signal(str, str, int, int, str)
+    testInAgentLabRequested = Signal(str, str, int, int, str, object)
     openReplayRequested = Signal(object)
     agentCatalogChanged = Signal(str)
 
@@ -1123,7 +1123,7 @@ class EvaluationHistoryDialog(QDialog):
 
         cellActions = QHBoxLayout()
         self.testAgentLabButton = QPushButton("Test in Agent Lab")
-        self.testAgentLabButton.setToolTip(_HISTORICAL_AGENT_LAB_TOOLTIP)
+        self.testAgentLabButton.setToolTip(_RECORDED_AGENT_LAB_TOOLTIP)
         self.testAgentLabButton.setEnabled(False)
         self.openReplayButton = QPushButton("Open Replay")
         self.openReplayButton.setEnabled(False)
@@ -1278,7 +1278,7 @@ class EvaluationHistoryDialog(QDialog):
         self.testAgentLabButton.setToolTip(
             "Agent Lab reruns only pairwise cells. Group cells remain available through Open Replay."
             if summary_is_group(summary)
-            else _HISTORICAL_AGENT_LAB_TOOLTIP
+            else _RECORDED_AGENT_LAB_TOOLTIP
         )
         self.revisionButton.setEnabled(True)
         self.compareButton.setEnabled(True)
@@ -1339,6 +1339,7 @@ class EvaluationHistoryDialog(QDialog):
             cell.seed,
             self._current_summary.ticks,
             orientation,
+            (self._current_summary.location.evaluation_json_path, cell.schedule_id),
         )
 
     def _on_open_replay(self) -> None:
@@ -1459,6 +1460,7 @@ class EvaluationHistoryDialog(QDialog):
         seed: int,
         ticks: int,
         orientation: str,
+        recorded_cell: tuple[Path, str],
     ) -> None:
         """Forward through the shared handler and lock out restore this session."""
 
@@ -1469,6 +1471,7 @@ class EvaluationHistoryDialog(QDialog):
             seed,
             ticks,
             orientation,
+            recorded_cell,
         )
 
 

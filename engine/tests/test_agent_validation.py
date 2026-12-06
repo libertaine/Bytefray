@@ -1479,3 +1479,67 @@ def test_a_bundled_starter_resolves_as_the_first_command_in_a_fresh_data_root(tm
     result = _run(*command, env=env)
     assert result.returncode == 0, result.stdout + result.stderr
     assert "agent_unknown" not in result.stdout + result.stderr
+
+
+PARAMETER_SOURCE = VALID_SOURCE.replace(
+    "self.context = context",
+    'self.target = context.parameters["reach"] + 10 * context.parameters["stride"]',
+).replace("ActionKindV2.READ, 0", "ActionKindV2.READ, self.target")
+
+
+@pytest.fixture
+def parameter_agent(tmp_path: Path) -> Path:
+    _write_agent(
+        tmp_path, "parameter_agent", source=PARAMETER_SOURCE,
+        manifest={
+            "parameters": {
+                "reach": {"type": "integer", "default": 2, "minimum": 1, "maximum": 9},
+                "stride": {"type": "integer", "default": 1, "minimum": 1, "maximum": 5},
+            },
+            "presets": {
+                "wide": {"values": {"reach": 6, "stride": 3}},
+                "partial": {"values": {"reach": 4}},
+            },
+        },
+    )
+    return tmp_path
+
+
+@pytest.mark.parametrize("timeout", [None, 5.0])
+@pytest.mark.parametrize(("preset", "overrides", "expected"), [
+    (None, {}, {"reach": 2, "stride": 1}),
+    (None, {"stride": "4"}, {"reach": 2, "stride": 4}),
+    ("wide", {}, {"reach": 6, "stride": 3}),
+    ("partial", {}, {"reach": 4, "stride": 1}),
+    ("wide", {"reach": "8"}, {"reach": 8, "stride": 3}),
+])
+def test_validation_delivers_resolved_parameters(parameter_agent, timeout, preset, overrides, expected):
+    result = validate_agent(
+        "parameter_agent", data_root=parameter_agent, timeout=timeout,
+        preset=preset, parameter_overrides=overrides,
+    )
+    assert dict(result.parameters) == expected
+    assert result.dry_run_action.operand == expected["reach"] + 10 * expected["stride"]
+
+
+def test_validation_rejects_invalid_parameters_before_reset(parameter_agent):
+    with pytest.raises(AgentValidationFailedError) as error:
+        validate_agent("parameter_agent", data_root=parameter_agent, parameter_overrides={"reach": 10})
+    assert error.value.diagnostic.code == "agent_parameters_invalid"
+    assert error.value.diagnostic.stage == "configuration"
+
+
+def test_validation_output_reports_deterministic_effective_values(parameter_agent, monkeypatch, capsys):
+    monkeypatch.setenv("BYTEFRAY_ROOT", str(parameter_agent))
+    args = ["parameter_agent", "--preset", "partial", "--param", "stride=3", "--param", "stride=4"]
+    assert main(args) == 0
+    first = capsys.readouterr().out
+    assert 'parameters: {"reach": 4, "stride": 4}' in first
+    assert "dry_run_action: READ operand=44" in first
+    assert main(args) == 0
+    assert capsys.readouterr().out == first
+
+
+def test_validation_without_configurable_parameters_returns_empty_mapping(tmp_path):
+    _write_agent(tmp_path, "plain_agent", source=VALID_SOURCE)
+    assert validate_agent("plain_agent", data_root=tmp_path).parameters == {}

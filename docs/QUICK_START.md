@@ -13,7 +13,7 @@ Download the latest **6.0.0-alpha.4** prerelease assets from [Bytefray Releases]
 - **Windows 11 x64 (all-in-one):** `Bytefray-6.0.0-alpha.4-Windows-x64-Setup.exe` — includes the CLI, Agent Designer, Replay Viewer, and **Bytefray Spectator 0.1.0-alpha.3**. No separate Python or Godot install is required.
 - **Python wheel (Windows or Linux, Python 3.11–3.14):** `bytefray-6.0.0a4-py3-none-any.whl` — lightweight headless-first install; pair with the standalone [Bytefray Spectator 0.1.0-alpha.3](https://github.com/libertaine/Bytefray-Spectator/releases/tag/v0.1.0-alpha.3) executable to watch broadcast presentations.
 
-> **Release line note:** Bytefray `5.0.0` is the historical stable release (Classic / Agent API v1). Active Sensing and Agent API v2 live in the `6.0.0-alpha.*` experimental prerelease series.
+> **Release line note:** Bytefray `5.0.0` is the historical stable Classic release and supports Agent API v2 process agents. The `6.0.0-alpha.*` preview uses Agent API v2 with the Active Sensing ruleset.
 
 ---
 

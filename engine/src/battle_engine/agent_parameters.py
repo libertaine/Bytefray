@@ -55,6 +55,7 @@ __all__ = [
     "ParameterDeclaration",
     "ParameterPreset",
     "ParameterValue",
+    "parameter_assignment",
     "parse_parameter_schema",
     "resolve_entrant_parameters",
     "resolve_parameters",
@@ -655,6 +656,14 @@ def parse_parameter_schema(
         parameters=MappingProxyType(declarations),
         presets=MappingProxyType(presets),
     )
+
+
+def parameter_assignment(raw: str) -> tuple[str, str]:
+    """Split CLI KEY=VALUE text and leave coercion to the manifest schema."""
+    key, separator, value = raw.partition("=")
+    if not separator or not key.strip():
+        raise ValueError(f"Invalid parameter {raw!r}: expected KEY=VALUE.")
+    return key.strip(), value
 
 
 def resolve_parameters(

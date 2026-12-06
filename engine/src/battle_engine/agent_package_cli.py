@@ -176,7 +176,7 @@ def _cmd_import(args: argparse.Namespace) -> int:
     if result.local_archive_error:
         print(f"NOTE: local revision-store archival did not succeed ({result.local_archive_error}); the imported agent itself is unaffected.")
     print(
-        f"Use 'bytefray agents list' to confirm {result.agent_id!r}; validation "
+        f"Use 'bytefray agents' to confirm {result.agent_id!r}; validation "
         "is available only for compatible Agent API v2 Python agents."
     )
     return 0

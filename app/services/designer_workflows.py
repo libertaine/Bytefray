@@ -44,6 +44,7 @@ from battle_engine.evaluation_cli import (
     parse_opponents,
     parse_seed_list,
     parse_seed_range,
+    recorded_rerun_command,
     rerun_command,
 )
 from battle_engine.evaluation_group_analysis import (
@@ -878,16 +879,22 @@ def read_evaluation_presentation(state_path: Path) -> EvaluationPresentation:
             classification=str(row.get("classification", "")),
             candidate_outcome=row.get("candidate_outcome"),
             baseline_outcome=row.get("baseline_outcome"),
-            rerun_candidate=rerun_command(
-                candidate_id,
-                str(row.get("opponent_id", "")),
-                int(row.get("seed", 0)),
-                ticks,
-                str(row.get("orientation", ORIENTATION_CANDIDATE_FIRST)),
-                arena_size=arena_size,
+            rerun_candidate=(
+                recorded_rerun_command(path, row["candidate_schedule_id"])
+                if row.get("candidate_schedule_id") and row.get("candidate_outcome")
+                else rerun_command(
+                    candidate_id,
+                    str(row.get("opponent_id", "")),
+                    int(row.get("seed", 0)),
+                    ticks,
+                    str(row.get("orientation", ORIENTATION_CANDIDATE_FIRST)),
+                    arena_size=arena_size,
+                )
             ),
             rerun_baseline=(
-                rerun_command(
+                recorded_rerun_command(path, row["baseline_schedule_id"])
+                if row.get("baseline_schedule_id") and row.get("baseline_outcome")
+                else rerun_command(
                     str(baseline_id),
                     str(row.get("opponent_id", "")),
                     int(row.get("seed", 0)),

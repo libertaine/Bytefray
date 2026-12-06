@@ -115,6 +115,7 @@ Under `bytefray-rules-6-alpha1`:
 - There is **no upper cap below `arena_size - 1`**, **no action-budget cost**, and **no score or disruption penalty** tied to declaring a larger `reach`.
 - Because maximum circular distance on a ring of size $A$ is $\lfloor A / 2 \rfloor$, any process declaring `reach >= A // 2` can target every cell on the ring without moving.
 - Declaring `reach <= 0` or `reach >= arena_size` fails pre-match declaration validation (`agent_process_declaration_invalid`).
+- Long reach can remove the need to move before acting on a distant contact. The process still spends a slot to gather a contact, and the sensed window stays the same size.
 
 > **Note:** Official teaching starters use bounded reaches (such as `32` or `128`) to illustrate local movement and sensing patterns; competitive agents are free to use any legal reach in `[1, arena_size - 1]`.
 
@@ -212,11 +213,11 @@ Every `act(observation)` callback must return one `AgentAction(kind, operand, va
 
 ### `SENSE`
 
-- **Manifest requirement:** Any agent that executes `SENSE` must declare the `sense` capability in `agent.yaml`:
+- **Manifest compatibility:** An agent that depends on `SENSE` can declare `sense` in `agent.yaml` so preflight can reject a ruleset that lacks it:
   ```json
   "capabilities": { "version": 1, "required": ["sense"] }
   ```
-  (Under Active Sensing, `context.sensing_window` is `27`.)
+  Active Sensing makes `SENSE` available to all agents and sets `context.sensing_window` to `27`.
 - Target cell: `target = operand % arena_size`.
 - Reach-checked identically to `READ` and `WRITE`:
   - Out of reach → refused (`REJECTED_OUT_OF_REACH`), `previous_action_applied = False`, `previous_sense_anchors = None`.
@@ -261,7 +262,7 @@ Key guarantees:
 When an enemy `WRITE` lands on cell `target`, every live enemy process whose current anchor equals `target` is **disrupted**:
 
 - **Duration (`disruption_duration = 1`, `disruption_slot_limit = None`):** The hit process is marked `disrupted_until_tick = current_tick + 1`. It is suppressed for the **remainder of the current tick** and automatically recovers at the beginning of the **next tick**.
-- **Effect while disrupted:** The process cannot be chosen to act for the rest of the tick, and its remaining quota share is redistributed to its eligible sibling processes.
+- **Effect while disrupted:** The process cannot be chosen to act for the rest of the tick, and its remaining quota share is redistributed to its eligible sibling processes. Disrupting one attacker can give another attacker more actions in that tick.
 - **Friendly immunity:** Writing on a cell occupied by one of your own processes never disrupts your own process.
 - **Stacking:** Multiple hits on the same tick keep `disrupted_until_tick = current_tick + 1` (disruption does not stack across future ticks).
 - **Visibility:** A disrupted process retains its anchor position and can still be detected by an enemy `SENSE`.

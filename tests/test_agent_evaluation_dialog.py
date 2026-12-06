@@ -604,17 +604,20 @@ def test_results_dialog_comparison_mode_selection_and_signals(tmp_path):
         assert dialog.btnTestAgentLab.isEnabled()
         assert "candidate" in dialog.detailText.toPlainText()
 
-        captured_lab: list[tuple[str, str, int, int, str]] = []
+        captured_lab: list[tuple[str, str, int, int, str, tuple[Path, str]]] = []
         captured_replay = []
         dialog.testInAgentLabRequested.connect(
-            lambda s, o, seed, ticks, orientation: captured_lab.append(
-                (s, o, seed, ticks, orientation)
+            lambda s, o, seed, ticks, orientation, recorded_cell: captured_lab.append(
+                (s, o, seed, ticks, orientation, recorded_cell)
             )
         )
         dialog.openReplayRequested.connect(lambda p: captured_replay.append(p))
 
         dialog._on_test_agent_lab()
-        assert captured_lab == [("candidate", "opponent", 1, 15, "candidate_first")]
+        assert captured_lab == [(
+            "candidate", "opponent", 1, 15, "candidate_first",
+            (state_path, presentation.comparison[0].candidate_schedule_id),
+        )]
 
         dialog._on_open_replay()
         assert captured_replay
@@ -1128,17 +1131,27 @@ def test_designer_present_evaluation_result_opens_results_dialog(monkeypatch, tm
 
 
 @pytest.mark.gui
-def test_designer_evaluation_test_in_agent_lab_reproduces_ticks_and_orientation(
-    monkeypatch, tmp_path
+@pytest.mark.parametrize("action", ["cancel", "run", "incomplete", "missing cell"])
+def test_designer_evaluation_test_in_agent_lab_uses_recorded_cell(
+    monkeypatch, tmp_path, action,
 ):
     _make_app()
+    from battle_engine.evaluation_history import adapt_any
+    from PySide6.QtWidgets import QMessageBox
+
     from app.agent_designer import AgentDesigner
 
-    monkeypatch.setenv("BYTEFRAY_ROOT", str(tmp_path / "data"))
+    state_path = _run_real_evaluation(tmp_path, baseline=False)
+    monkeypatch.setenv("BYTEFRAY_ROOT", str(tmp_path))
+    summary = adapt_any(state_path)
+    cell = next(cell for cell in summary.cells if cell.orientation.value == "opponent_first")
+    first_revision = cell.opponent_agent_revision_id.value
+    second_revision = summary.candidate_agent_revision_id.value
     designer = AgentDesigner()
     try:
         designer._evaluation_ticks = 999  # selected-cell ticks must win over stale state
         captured = {}
+        workflow_before = designer._active_workflow
 
         class _FakeProc:
             def start(self):
@@ -1151,23 +1164,64 @@ def test_designer_evaluation_test_in_agent_lab_reproduces_ticks_and_orientation(
 
         monkeypatch.setattr(designer, "_start_process", _fake_start_process)
 
+        def _confirm(message):
+            captured["confirmed"] = True
+            assert "Seat A  opponent" in message.text()
+            assert "Seat B  candidate" in message.text()
+            assert first_revision in message.text()
+            assert second_revision in message.text()
+            disclosure = message.informativeText()
+            assert "archived Python" in disclosure
+            assert "may differ from the installed revisions" in disclosure
+            assert "Code safety is unverified" in disclosure
+            assert "unsandboxed" in disclosure
+            assert "trust both agents" in disclosure
+            assert message.defaultButton() == message.button(QMessageBox.Cancel)
+            assert message.escapeButton() == message.button(QMessageBox.Cancel)
+            assert "command" not in captured
+            return QMessageBox.Yes if action == "run" else QMessageBox.Cancel
+
+        monkeypatch.setattr(QMessageBox, "exec", _confirm)
+        recorded_cell = (state_path, cell.schedule_id)
+        if action == "incomplete":
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            del state["planned_identities"]["candidate"]["local_source_fingerprint"]
+            state_path.write_text(json.dumps(state), encoding="utf-8")
+        if action == "missing cell":
+            recorded_cell = None
+        if action in ("incomplete", "missing cell"):
+            monkeypatch.setattr(
+                QMessageBox, "information",
+                lambda _parent, _title, message: captured.update(diagnostic=message),
+            )
         designer._on_evaluation_test_in_agent_lab(
-            "candidate", "opponent", 7, 40, "opponent_first"
+            "candidate", "opponent", cell.seed, summary.ticks, "opponent_first",
+            recorded_cell,
         )
 
+        if action != "run":
+            if action in ("incomplete", "missing cell"):
+                expected = "source identity" if action == "incomplete" else "No evaluation cell was supplied"
+                assert expected in captured["diagnostic"]
+                assert set(captured) == {"diagnostic"}
+            else:
+                assert captured == {"confirmed": True}
+            assert designer._active_workflow == workflow_before
+            return
+        assert captured["confirmed"]
         assert captured["label"] == "AgentLabTest"
         assert captured["started"] is True
         assert designer._active_workflow == "evaluation_agent_lab_test"
         command = captured["command"]
         test_index = command.index("test")
         assert command[test_index + 1 :] == [
-            "opponent",
-            "--opponent",
-            "candidate",
-            "--seed",
-            "7",
-            "--ticks",
-            "40",
+            "--evaluation",
+            state_path.as_posix(),
+            "--cell",
+            cell.schedule_id,
+            "--confirmed-revisions",
+            first_revision,
+            second_revision,
         ]
         assert designer._test_agent_id == "opponent"
     finally:
