@@ -24,7 +24,7 @@ Bytefray currently maintains two clearly separated release lines:
 
 | Release Line | Gameplay Ruleset | Recommended For | Download & Docs |
 | --- | --- | --- | --- |
-| **Bytefray 6.0 Alpha** (`6.0.0-alpha.4`, experimental preview) | **Active Sensing (Alpha)** (`bytefray-rules-6-alpha1`) — partial information, paid `SENSE`, 10 official sample agents, **Spectator 0.1.0-alpha.3** | **New agent developers and active competition.** All new tooling, documentation, and sample agents target this line. | [6.0.0-alpha.4 Release](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.4) · [10-Step Quick Start](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.4/docs/QUICK_START.md) · [Active Sensing Rules](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.4/docs/RULES_ACTIVE_SENSING.md) |
+| **Bytefray 6.0 Alpha** (`6.0.0-alpha.5`, experimental preview) | **Active Sensing (Alpha)** (`bytefray-rules-6-alpha1`) — partial information, paid `SENSE`, 10 official sample agents, **Spectator 0.1.0-alpha.3** | **New agent developers and active competition.** All new tooling, documentation, and sample agents target this line. | [6.0.0-alpha.5 Release](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.5) · [10-Step Quick Start](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.5/docs/QUICK_START.md) · [Active Sensing Rules](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.5/docs/RULES_ACTIVE_SENSING.md) |
 | **Bytefray 5.0.0** (historical stable release on `main`) | **Classic** (`bytefray-rules-4`) — passive enemy-anchor visibility within reach, no `SENSE` action | Reproducing historical Classic matches or using the frozen 5.0.0 stable release. | [Bytefray 5.0.0 Release](https://github.com/libertaine/Bytefray/releases/tag/v5.0.0) · [5.0.0 README](https://github.com/libertaine/Bytefray/blob/v5.0.0/README.md) · [Classic Rules (`RULES_V4.md`)](docs/RULES_V4.md) |
 
 > **Side-by-side Windows installation:** Bytefray 6 Alpha installs per-user (`%LOCALAPPDATA%\Programs\Bytefray 6 Alpha`) with its own data folder and Start Menu group, leaving any Bytefray 5.0.0 or 5.1.0-alpha.1 installation completely untouched.
@@ -32,6 +32,8 @@ Bytefray currently maintains two clearly separated release lines:
 ---
 
 ## Why Bytefray 6 Alpha (Active Sensing)?
+
+Alpha 5 is the maintenance and reliability preview. Validation reports effective parameters after applying defaults, presets and overrides. Designer reproduces recorded evaluation cells at their original arena sizes and asks before running archived Python. Both entrants' archived identities are verified before execution. Alpha 5 includes the complete MIT license.
 
 - **True partial-information tactics:** Passive enemy visibility is off. Agents spend actions on `SENSE` (scanning a 55-cell `±27` window with one-callback delayed anonymous receipts) and `READ` to hunt hidden opponents, set decoys, and time core sieges.
 - **Ten built-in opponents out of the box:** Start with three teaching starters (`v6_window_scout`, `v6_watchful_keeper`, `v6_roaming_reacquirer`), test against `v6_practice_hunter`, and challenge six competitive agents (`v6_lattice_architect`, `r0n_kudzu`, `r0n_mirage`, `r0n_riposte`, `v6_mirage_weaver`, `v6_pyre_berserker`).
@@ -50,7 +52,7 @@ Bytefray currently maintains two clearly separated release lines:
 
 ### Option A: Windows 11 x64 All-in-One Installer
 
-Download [`Bytefray-6.0.0-alpha.4-Windows-x64-Setup.exe`](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.4/Bytefray-6.0.0-alpha.4-Windows-x64-Setup.exe) from the [6.0.0-alpha.4 release](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.4). It requires no administrator rights, Python, or Godot, and bundles the CLI, PySide6 Agent Designer, Pygame Replay Viewer, and **Bytefray Spectator 0.1.0-alpha.3**. *(The installer is not code-signed; check it against [`SHA256SUMS`](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.4/SHA256SUMS) before proceeding past SmartScreen.)*
+Download [`Bytefray-6.0.0-alpha.5-Windows-x64-Setup.exe`](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.5/Bytefray-6.0.0-alpha.5-Windows-x64-Setup.exe) from the [6.0.0-alpha.5 release](https://github.com/libertaine/Bytefray/releases/tag/v6.0.0-alpha.5). It requires no administrator rights, Python, or Godot, and bundles the CLI, PySide6 Agent Designer, Pygame Replay Viewer, and **Bytefray Spectator 0.1.0-alpha.3**. *(The installer is not code-signed; check it against [`SHA256SUMS`](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.5/SHA256SUMS) before proceeding past SmartScreen.)*
 
 The installer does not change `PATH`, so a new PowerShell window reports `The term 'bytefray' is not recognized` until you add the command's folder. For the default installation folder, run this in **each new PowerShell window** before using `bytefray` (it affects only that session):
 
@@ -60,17 +62,17 @@ $env:Path = "$env:LOCALAPPDATA\Programs\Bytefray 6 Alpha\bin\bytefray;$env:Path"
 bytefray --version
 ```
 
-The output starts with `Bytefray 6.0.0-alpha.4 (package 6.0.0a4)`. If you chose another installation folder in Setup, use its `bin\bytefray` subfolder instead. Or skip the `PATH` change and run the executable by its full path: `& "$env:LOCALAPPDATA\Programs\Bytefray 6 Alpha\bin\bytefray\bytefray.exe" --version`. See [INSTALL.md](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.4/INSTALL.md#use-the-bytefray-command-in-powershell) for details.
+The output starts with `Bytefray 6.0.0-alpha.5 (package 6.0.0a5)`. If you chose another installation folder in Setup, use its `bin\bytefray` subfolder instead. Or skip the `PATH` change and run the executable by its full path: `& "$env:LOCALAPPDATA\Programs\Bytefray 6 Alpha\bin\bytefray\bytefray.exe" --version`. See [INSTALL.md](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.5/INSTALL.md#use-the-bytefray-command-in-powershell) for details.
 
 ### Option B: Python Wheel (Windows or Linux, Python 3.11–3.14)
 
-Bytefray is distributed via GitHub Releases (not PyPI). Download [`bytefray-6.0.0a4-py3-none-any.whl`](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.4/bytefray-6.0.0a4-py3-none-any.whl) (and [`SHA256SUMS`](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.4/SHA256SUMS)), then install it into an isolated virtual environment:
+Bytefray is distributed via GitHub Releases (not PyPI). Download [`bytefray-6.0.0a5-py3-none-any.whl`](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.5/bytefray-6.0.0a5-py3-none-any.whl) (and [`SHA256SUMS`](https://github.com/libertaine/Bytefray/releases/download/v6.0.0-alpha.5/SHA256SUMS)), then install it into an isolated virtual environment:
 
 ```bash
 python -m venv .venv
 # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 # Linux (bash/sh):    source .venv/bin/activate
-python -m pip install ./bytefray-6.0.0a4-py3-none-any.whl
+python -m pip install ./bytefray-6.0.0a5-py3-none-any.whl
 ```
 
 An activated environment puts `bytefray` on `PATH` for that terminal.
@@ -113,22 +115,22 @@ bytefray agents evaluate my_agent --opponents v6_watchful_keeper,v6_practice_hun
 bytefray spectator export --source runs/demo --out runs/demo-spectator
 ```
 
-Follow the complete **[10-Step Newcomer Quick Start](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.4/docs/QUICK_START.md)** for a full typed `agent.yaml` with parameters and presets plus a working two-process `SENSE`-ready starter agent.
+Follow the complete **[10-Step Newcomer Quick Start](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.5/docs/QUICK_START.md)** for a full typed `agent.yaml` with parameters and presets plus a working two-process `SENSE`-ready starter agent.
 
 ---
 
 ## Documentation by Release Line
 
-### Bytefray 6 Alpha (Active Sensing — `v6.0.0-alpha.4`)
+### Bytefray 6 Alpha (Active Sensing — `v6.0.0-alpha.5`)
 
-- **[Newcomer Quick Start](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.4/docs/QUICK_START.md)** — Tested 10-step guide from download to Spectator.
-- **[Active Sensing Rules](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.4/docs/RULES_ACTIVE_SENSING.md)** — Authoritative specification of `bytefray-rules-6-alpha1`.
-- **[Agent Authoring Guide](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.4/docs/AGENT_AUTHORING.md)** — Templates, validation, testing, and the 10 bundled agents.
-- **[Agent API v2 Reference](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.4/docs/AGENT_API_V2.md)** — `MatchContextV2`, `ProcessDeclaration`, `ObservationV2`, `READ`/`WRITE`/`MOVE`/`SENSE`.
-- **[Agent Lab & Evaluation](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.4/docs/AGENT_LAB.md)** — Trace inspection, divergence analysis, presets, and multi-arena evaluation (`256`/`512`/`1024`).
-- **[Tournaments](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.4/docs/TOURNAMENTS.md)** — Deterministic round-robin tournaments and standings.
-- **[Installation Guide](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.4/INSTALL.md)** & **[Linux Installation](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.4/docs/LINUX_INSTALL.md)** — Windows installer, wheel setup, and standalone Spectator 0.1.0-alpha.3 setup.
-- **[6.0.0-alpha.4 Release Notes](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.4/docs/releases/BYTEFRAY_6_0_0_ALPHA_4_RELEASE_NOTES.md)** & **[Compatibility Record](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.4/docs/releases/BYTEFRAY_6_0_0_ALPHA_4_COMPATIBILITY.md)**.
+- **[Newcomer Quick Start](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.5/docs/QUICK_START.md)** — Tested 10-step guide from download to Spectator.
+- **[Active Sensing Rules](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.5/docs/RULES_ACTIVE_SENSING.md)** — Authoritative specification of `bytefray-rules-6-alpha1`.
+- **[Agent Authoring Guide](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.5/docs/AGENT_AUTHORING.md)** — Templates, validation, testing, and the 10 bundled agents.
+- **[Agent API v2 Reference](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.5/docs/AGENT_API_V2.md)** — `MatchContextV2`, `ProcessDeclaration`, `ObservationV2`, `READ`/`WRITE`/`MOVE`/`SENSE`.
+- **[Agent Lab & Evaluation](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.5/docs/AGENT_LAB.md)** — Trace inspection, divergence analysis, presets, and multi-arena evaluation (`256`/`512`/`1024`).
+- **[Tournaments](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.5/docs/TOURNAMENTS.md)** — Deterministic round-robin tournaments and standings.
+- **[Installation Guide](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.5/INSTALL.md)** & **[Linux Installation](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.5/docs/LINUX_INSTALL.md)** — Windows installer, wheel setup, and standalone Spectator 0.1.0-alpha.3 setup.
+- **[6.0.0-alpha.5 Release Notes](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.5/docs/releases/BYTEFRAY_6_0_0_ALPHA_5_RELEASE_NOTES.md)** & **[Compatibility Record](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.5/docs/releases/BYTEFRAY_6_0_0_ALPHA_5_COMPATIBILITY.md)**.
 
 ### Historical Stable Release: Bytefray 5.0.0 (Classic — `main`)
 
@@ -149,7 +151,7 @@ Agents are **trusted local Python code** and run with the full permissions of yo
 - `bytefray agents validate` and `bytefray agents test` run agents in supervised worker subprocesses with a per-call timeout (5 s by default), so an agent that hangs is stopped and reported.
 - `bytefray agents evaluate`, `bytefray run` and `bytefray tournament` apply no per-call timeout; a hanging agent hangs the command until you interrupt it. Agent Designer runs each of these as a separate process that **Stop** ends.
 
-Supervision and timeouts are **hang containment, not security protection**: a supervised agent can still read and write your files and use the network. Do not run unreviewed agents from untrusted sources. Details: [Execution and Trust Model](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.4/README.md#execution-and-trust-model) and [SECURITY.md](SECURITY.md).
+Supervision and timeouts are **hang containment, not security protection**: a supervised agent can still read and write your files and use the network. Do not run unreviewed agents from untrusted sources. Details: [Execution and Trust Model](https://github.com/libertaine/Bytefray/blob/v6.0.0-alpha.5/README.md#execution-and-trust-model) and [SECURITY.md](SECURITY.md).
 
 ---
 
